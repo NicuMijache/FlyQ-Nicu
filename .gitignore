@@ -1,0 +1,5 @@
+# Prototip Expo separat, cu propriul repo git
+boarding-pass-test/
+node_modules/
+.DS_Store
+Thumbs.db

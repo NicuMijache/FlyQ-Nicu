@@ -1,0 +1,1323 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirportApp — Schițe</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --font:"Inter","SF Pro Text","Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;
+  --mono:"JetBrains Mono","SF Mono","Cascadia Mono",Consolas,ui-monospace,monospace;
+  --doc-bg:#E7EAF0;--doc-ink:#0E1726;--doc-muted:#566173;--doc-line:#CBD2DC;
+}
+/* ───────── Theme tokens (identice cu src/theme din aplicație) ───────── */
+.light{
+  --bg:#F4F6F9;--surface:#FFFFFF;--surface-2:#EDF0F5;--surface-3:#DFE4EC;
+  --text:#0E1726;--text-2:#4B5668;--text-3:#7A8496;--border:#DCE2EA;
+  --accent:#FFC629;--on-accent:#14110A;--accent-ink:#8A5B00;--accent-soft:#FFF3CC;
+  --success:#11795A;--success-soft:#DDF3EA;--warning:#B25A00;--warning-soft:#FFEBD6;
+  --danger:#C22F2F;--danger-soft:#FBE1E1;--info:#1F5FD0;--info-soft:#E1EBFC;
+  --board:#0E1726;--on-board:#F1F4F9;--on-board-2:#9AA8BC;
+  --map-floor:#FFFFFF;--map-zone:#EEF1F6;--map-wall:#B8C2D1;--route-casing:#0E1726;--route-done:#B3BCC9;
+  --shadow:0 1px 2px rgba(14,23,38,.06),0 6px 16px rgba(14,23,38,.06);
+}
+.dark{
+  --bg:#0A101C;--surface:#121A29;--surface-2:#19233A;--surface-3:#26324B;
+  --text:#F1F4F9;--text-2:#A3AFC2;--text-3:#6E7B91;--border:#25314A;
+  --accent:#FFC629;--on-accent:#14110A;--accent-ink:#FFD45C;--accent-soft:#3A2F0E;
+  --success:#38D39F;--success-soft:#0F2E25;--warning:#FFA94D;--warning-soft:#3A2410;
+  --danger:#FF6E6E;--danger-soft:#3A1518;--info:#7AAEFF;--info-soft:#13254A;
+  --board:#19233A;--on-board:#F1F4F9;--on-board-2:#A3AFC2;
+  --map-floor:#141D2E;--map-zone:#1C2740;--map-wall:#36445F;--route-casing:#000000;--route-done:#4A5770;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 16px rgba(0,0,0,.3);
+}
+.light .only-dark,.dark .only-light{display:none!important}
+
+body{background:var(--doc-bg);color:var(--doc-ink);font-family:var(--font);-webkit-font-smoothing:antialiased;line-height:1.35}
+.wrap{max-width:1760px;margin:0 auto;padding:0 48px 96px}
+
+/* ───────── Document chrome ───────── */
+.doc-head{background:#0E1726;color:#F1F4F9;padding:56px 48px 48px;position:relative;overflow:hidden}
+.doc-head::after{content:"";position:absolute;right:-80px;top:-80px;width:420px;height:420px;border-radius:50%;border:56px solid #FFC629;opacity:.12}
+.doc-head .in{max-width:1760px;margin:0 auto;position:relative}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#FFC629}
+.doc-head h1{font-size:52px;font-weight:800;letter-spacing:-.03em;margin:10px 0 12px}
+.doc-head p{color:#A3AFC2;font-size:18px;max-width:880px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.meta span{border:1px solid #2A3753;border-radius:999px;padding:7px 14px;font-size:14px;color:#D5DCE7}
+.meta b{color:#FFC629}
+
+.flowbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:40px 0 8px;padding:20px 24px;background:#fff;border-radius:20px;border:1px solid var(--doc-line)}
+.flowbar .fb{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.flowbar .n{width:30px;height:30px;border-radius:50%;background:#FFC629;color:#14110A;display:grid;place-items:center;font-weight:800;font-size:14px}
+.flowbar .ar{color:#9AA5B5;font-size:22px;margin:0 6px}
+.flowbar small{color:var(--doc-muted);font-weight:500;margin-left:auto;font-size:14px}
+
+section.sec{margin-top:72px}
+.sec-h{display:flex;align-items:baseline;gap:16px;margin-bottom:28px;border-bottom:1px solid var(--doc-line);padding-bottom:14px}
+.sec-h h2{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.sec-h p{color:var(--doc-muted);font-size:16px}
+
+.row{display:flex;flex-wrap:wrap;gap:48px 28px;align-items:flex-start}
+.arrow{align-self:center;color:#9AA5B5;width:44px;height:44px;margin-top:80px}
+.arrow svg{width:44px;height:44px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+.shot{width:414px;display:flex;flex-direction:column;gap:16px}
+.shot figcaption{min-height:100px}
+.shot h3{font-size:19px;font-weight:750;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
+.shot h3 .n{width:28px;height:28px;border-radius:50%;background:#FFC629;color:#14110A;display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.shot h3 .n.sub{background:#fff;border:2px solid #FFC629}
+.shot h3 .tag{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:#0E1726;color:#fff}
+.shot h3 .tag.l{background:#fff;color:#0E1726;border:1px solid var(--doc-line)}
+.shot p.note{color:var(--doc-muted);font-size:14.5px;margin-top:6px}
+
+/* ───────── Device ───────── */
+.device{padding:12px;background:#0B0D12;border-radius:62px;box-shadow:inset 0 0 0 1.5px #2B303B,0 40px 80px -24px rgba(14,23,38,.45)}
+.phone{width:390px;height:844px;border-radius:50px;overflow:hidden;position:relative;background:var(--bg);color:var(--text);font-size:16px;font-family:var(--font)}
+.phone::before{content:"";position:absolute;top:16px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#000;z-index:20}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+.sb{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:4px 28px 0 32px;font-weight:650;font-size:15px}
+.sb .r{display:flex;gap:6px;align-items:center}
+.sb .ic{width:16px;height:16px;stroke-width:2.4}
+.sb .bat{width:24px;height:12px;border:1.6px solid currentColor;border-radius:3.5px;position:relative;opacity:.9}
+.sb .bat::after{content:"";position:absolute;inset:1.5px;right:5px;background:currentColor;border-radius:1.5px}
+.body{flex:1;min-height:0;padding:2px 16px 16px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.tabbar{flex:none;height:84px;padding:8px 4px 20px;display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--border)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;font-weight:650;color:var(--text-2)}
+.tab .pill{width:56px;height:30px;border-radius:15px;display:grid;place-items:center}
+.tab.on{color:var(--text)}
+.tab.on .pill{background:var(--accent);color:var(--on-accent)}
+.tab .ic{width:21px;height:21px}
+
+/* ───────── Primitives ───────── */
+.ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:inline-block}
+.ic.s{width:16px;height:16px}.ic.l{width:24px;height:24px}.ic.xl{width:32px;height:32px}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono)}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;flex:none}
+.hdr h1{font-size:28px;font-weight:780;letter-spacing:-.025em;line-height:1.1}
+.hdr h2{font-size:18px;font-weight:720}
+.hdr .sub{font-size:13px;color:var(--text-2);font-weight:600;margin-top:2px}
+.ibtn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--border);color:var(--text);flex:none}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+.lbl{font-size:11.5px;font-weight:720;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2)}
+.muted{color:var(--text-2)}
+.badge{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:720;white-space:nowrap}
+.badge .ic{width:13px;height:13px;stroke-width:2.6}
+.b-success{background:var(--success-soft);color:var(--success)}
+.b-warning{background:var(--warning-soft);color:var(--warning)}
+.b-danger{background:var(--danger-soft);color:var(--danger)}
+.b-info{background:var(--info-soft);color:var(--info)}
+.b-accent{background:var(--accent);color:var(--on-accent)}
+.b-neutral{background:var(--surface-2);color:var(--text-2)}
+.btn{height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:720;font-size:16px;border:0;width:100%;font-family:inherit}
+.btn-primary{background:var(--accent);color:var(--on-accent)}
+.btn-secondary{background:var(--surface-2);color:var(--text)}
+.btn-ghost{background:transparent;color:var(--text);border:1.5px solid var(--border)}
+.btn-danger{background:transparent;color:var(--danger);border:1.5px solid var(--danger)}
+.btn-sm{height:44px;font-size:14px;border-radius:12px;padding:0 14px;width:auto}
+.chips{display:flex;gap:8px;overflow:hidden;flex:none;margin:0 -16px;padding:0 16px}
+.chip{height:36px;padding:0 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border);display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:650;white-space:nowrap;color:var(--text)}
+.chip .ic{width:16px;height:16px}
+.chip.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.tg{width:52px;height:32px;border-radius:16px;background:var(--surface-3);position:relative;flex:none}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.tg.on{background:var(--accent)}
+.tg.on::after{left:23px;background:var(--on-accent)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface-2);border-radius:14px;padding:4px;gap:4px}
+.seg span{height:40px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;font-size:14px;font-weight:650;color:var(--text-2)}
+.seg .on{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;border-bottom:1px solid var(--border)}
+.li:last-child{border-bottom:0}
+.li .tx{flex:1;min-width:0}
+.li .t1{font-weight:680;font-size:15.5px}
+.li .t2{font-size:13px;color:var(--text-2);margin-top:1px}
+.tile{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;background:var(--surface-2);color:var(--text)}
+.tile.acc{background:var(--accent);color:var(--on-accent)}
+.prog{height:8px;border-radius:4px;background:var(--surface-3);overflow:hidden}
+.prog b{display:block;height:100%;background:var(--accent);border-radius:4px}
+.divider{height:1px;background:var(--border)}
+
+/* ───────── Onboarding ───────── */
+.brand{display:flex;align-items:center;gap:10px;font-weight:720;font-size:15px}
+.brand .tile{width:36px;height:36px;border-radius:11px}
+.hero{position:relative;height:178px;flex:none;margin-top:6px}
+.mini-pass{position:absolute;width:230px;height:118px;border-radius:18px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between}
+.mini-pass.back{left:118px;top:16px;transform:rotate(7deg);background:var(--surface-2)}
+.mini-pass.front{left:34px;top:44px;transform:rotate(-5deg)}
+.mini-pass .rt{display:flex;align-items:center;gap:10px;font-size:30px;font-weight:800;letter-spacing:-.02em}
+.mini-pass .rt .ic{color:var(--accent-ink)}
+.mini-pass .ln{display:flex;justify-content:space-between;font-size:12px;color:var(--text-2);font-weight:600}
+.hero .spark{position:absolute;right:42px;top:6px;width:46px;height:46px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;box-shadow:0 6px 20px rgba(255,198,41,.5)}
+.opt{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow)}
+.opt .tile{width:48px;height:48px}
+.opt .t1{font-weight:720;font-size:16.5px}
+.opt .t2{font-size:13.5px;color:var(--text-2);margin-top:2px}
+.opt>.ic{color:var(--text-3)}
+.opt.hl{border:2px solid var(--accent)}
+
+/* ───────── Camera ───────── */
+.cam-screen{background:#05070B;color:#F1F4F9}
+.cam-screen .sb{color:#fff}
+.cam-top{display:flex;align-items:center;gap:12px;padding:4px 16px 0}
+.cam-top .ibtn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.14);color:#fff}
+.cam-top h2{font-size:18px;font-weight:720}
+.cam-feed{position:relative;flex:1;margin:14px 0 0;overflow:hidden;background:radial-gradient(120% 80% at 40% 30%,#3A3A36 0%,#1A1B1C 55%,#0B0C0E 100%)}
+.paper{position:absolute;left:40px;top:150px;width:320px;height:250px;background:linear-gradient(160deg,#F3F1EA,#D9D6CC);border-radius:6px;transform:rotate(-8deg);box-shadow:0 30px 60px rgba(0,0,0,.6);padding:18px}
+.paper .pl{height:9px;border-radius:3px;background:#B9B5A9;margin-bottom:9px}
+.pdf417{height:62px;margin-top:22px;border-radius:2px;
+  background:
+   repeating-linear-gradient(90deg,#111 0 3px,transparent 3px 5px,#111 5px 6px,transparent 6px 10px,#111 10px 14px,transparent 14px 15px,#111 15px 17px,transparent 17px 21px) 0 0/100% 25% no-repeat,
+   repeating-linear-gradient(90deg,#111 0 1px,transparent 1px 4px,#111 4px 8px,transparent 8px 9px,#111 9px 12px,transparent 12px 14px,#111 14px 15px,transparent 15px 19px) 0 33%/100% 25% no-repeat,
+   repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 3px,#111 3px 7px,transparent 7px 10px,#111 10px 11px,transparent 11px 13px,#111 13px 16px,transparent 16px 20px) 0 66%/100% 25% no-repeat,
+   repeating-linear-gradient(90deg,#111 0 4px,transparent 4px 6px,#111 6px 7px,transparent 7px 9px,#111 9px 11px,transparent 11px 15px,#111 15px 18px,transparent 18px 19px) 0 100%/100% 25% no-repeat}
+.vf{position:absolute;left:50px;top:200px;width:290px;height:170px}
+.vf i{position:absolute;width:38px;height:38px;border:4px solid #FFC629}
+.vf i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-radius:12px 0 0 0}
+.vf i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-radius:0 12px 0 0}
+.vf i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 12px}
+.vf i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 12px 0}
+.scanline{position:absolute;left:10px;right:10px;top:45%;height:3px;border-radius:2px;background:#FFC629;box-shadow:0 0 18px 4px rgba(255,198,41,.55);animation:scan 2.4s ease-in-out infinite}
+@keyframes scan{0%,100%{top:10%}50%{top:86%}}
+.cam-hint{position:absolute;left:0;right:0;top:96px;text-align:center}
+.cam-hint .p{display:inline-flex;align-items:center;gap:8px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.15);padding:9px 14px;border-radius:999px;font-size:14px;font-weight:600}
+.cam-hint .live{width:8px;height:8px;border-radius:50%;background:#38D39F;box-shadow:0 0 0 4px rgba(56,211,159,.25)}
+.cam-bottom{padding:18px 16px 30px;display:flex;flex-direction:column;gap:12px;background:#05070B}
+.cam-bottom .fmt{text-align:center;font-size:13px;color:#A3AFC2}
+.cam-bottom .row2{display:flex;gap:10px}
+.cam-bottom .btn-secondary{background:#19233A;color:#fff}
+
+/* ───────── BCBP paste ───────── */
+.bcbp{font-family:var(--mono);font-size:14.5px;line-height:1.55;background:var(--surface);border:2px solid var(--accent);border-radius:16px;padding:14px;white-space:pre-wrap;word-break:break-all;letter-spacing:.02em}
+.bcbp em{font-style:normal;background:var(--accent-soft);border-radius:3px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;font-size:14.5px}
+.kv dt{color:var(--text-2);font-weight:600}
+.kv dd{font-weight:680;text-align:right}
+.kv .pos{font-family:var(--mono);font-size:11.5px;color:var(--text-3);font-weight:500;margin-right:6px}
+
+/* ───────── Boarding pass ───────── */
+.pass{border-radius:24px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;position:relative}
+.pass .top{background:var(--board);color:var(--on-board);padding:16px 18px 18px}
+.pass .air{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:650;color:var(--on-board-2)}
+.pass .air b{color:var(--on-board)}
+.pass .route{display:flex;align-items:flex-end;justify-content:space-between;margin-top:14px}
+.pass .code{font-size:54px;font-weight:820;letter-spacing:-.03em;line-height:.95}
+.pass .city{font-size:13px;color:var(--on-board-2);font-weight:600;margin-top:6px}
+.pass .time{font-size:20px;font-weight:750;margin-top:2px}
+.pass .mid{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 10px 30px;color:var(--accent)}
+.pass .mid .dash{width:100%;border-top:2px dashed #3A4766}
+.pass .mid small{font-size:12px;color:var(--on-board-2);font-weight:600}
+.pass .perf{height:24px;position:relative;margin:0 -1px}
+.pass .perf::before,.pass .perf::after{content:"";position:absolute;top:0;width:24px;height:24px;border-radius:50%;background:var(--bg);border:1px solid var(--border)}
+.pass .perf::before{left:-13px}.pass .perf::after{right:-13px}
+.pass .perf i{position:absolute;left:20px;right:20px;top:11px;border-top:2px dashed var(--border)}
+.pass .grid{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:14px 10px;padding:4px 18px 16px}
+.pass .grid .v{font-size:20px;font-weight:760;margin-top:3px}
+.pass .gate .v{font-size:40px;line-height:1;color:var(--text)}
+.pass .bar{margin:0 18px 18px;height:56px;border-radius:8px;background:#fff;padding:8px 10px;border:1px solid var(--border)}
+.pass .bar div{height:100%;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 4px,#111 4px 5px,transparent 5px 8px,#111 8px 11px,transparent 11px 12px,#111 12px 13px,transparent 13px 17px,#111 17px 19px,transparent 19px 20px)}
+.toast{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--success-soft);color:var(--success);font-weight:680;font-size:14.5px}
+
+/* ───────── Journey ───────── */
+.board{border-radius:20px;padding:16px 18px;background:var(--board);color:var(--on-board);display:flex;align-items:center;gap:14px;flex:none}
+.board .lbl{color:var(--on-board-2)}
+.board .big{font-size:38px;font-weight:820;letter-spacing:-.025em;color:var(--accent);line-height:1.05;margin-top:2px}
+.board .sm{font-size:13.5px;color:var(--on-board-2);font-weight:600;margin-top:4px}
+.board .g{margin-left:auto;text-align:center;border-left:1px solid #2E3B57;padding-left:16px}
+.board .g .gn{font-size:44px;font-weight:820;line-height:1;color:var(--on-board)}
+.board.urgent{background:var(--danger-soft);border:1.5px solid var(--danger)}
+.board.urgent .big{color:var(--danger)}
+.board.urgent .g{border-color:rgba(255,110,110,.35)}
+.tl{display:flex;flex-direction:column}
+.step{display:grid;grid-template-columns:34px 1fr;gap:12px}
+.rail{display:flex;flex-direction:column;align-items:center}
+.dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;border:2px solid var(--border);background:var(--surface);color:var(--text-3)}
+.dot .ic{width:16px;height:16px;stroke-width:2.4}
+.rail .line{flex:1;width:2px;background:var(--border);margin:3px 0;min-height:10px}
+.step:last-child .line{display:none}
+.step.done .dot{background:var(--success);border-color:var(--success);color:#fff}
+.step.done .line{background:var(--success)}
+.step.skip .dot{border-style:dashed}
+.step.cur .dot{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:0 0 0 5px var(--accent-soft)}
+.step .c{padding:5px 0 12px;min-width:0}
+.step .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.step h4{font-size:16px;font-weight:720}
+.step .when{font-size:13px;color:var(--text-2);font-weight:650;white-space:nowrap}
+.step .meta{font-size:13px;color:var(--text-2);margin-top:2px}
+.step.skip h4{color:var(--text-2)}
+.prep{margin-top:10px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
+.prep ul{list-style:none;display:flex;flex-direction:column;gap:7px;margin:8px 0 12px}
+.prep li{display:flex;gap:9px;font-size:14px;align-items:flex-start}
+.prep li .ic{width:17px;height:17px;color:var(--accent-ink);margin-top:1px}
+
+/* ───────── Map ───────── */
+.map-wrap{position:relative;flex:1;min-height:0;margin:0 -16px}
+.map-wrap>svg{position:absolute;inset:0;width:100%;height:100%}
+.floors{position:absolute;right:14px;top:12px;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.floors span{width:44px;height:44px;display:grid;place-items:center;font-weight:760;font-size:15px}
+.floors .on{background:var(--text);color:var(--bg)}
+.locate{position:absolute;right:14px;bottom:14px;width:44px;height:44px;border-radius:14px;background:var(--surface);border:1px solid var(--border);display:grid;place-items:center;box-shadow:var(--shadow);color:var(--info)}
+.offroute{position:absolute;left:14px;right:72px;top:12px;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--warning-soft);color:var(--warning);border:1.5px solid var(--warning);font-size:14px;font-weight:700}
+.debug{position:absolute;left:14px;bottom:14px;font-family:var(--mono);font-size:12px;line-height:1.5;background:rgba(0,0,0,.78);color:#B9F6CA;padding:10px 12px;border-radius:10px;border:1px solid #2F3B52}
+.debug b{color:#fff;font-weight:600}
+.sheet{flex:none;margin:0 -16px -16px;background:var(--surface);border-radius:26px 26px 0 0;padding:10px 16px 16px;box-shadow:0 -10px 30px rgba(0,0,0,.1);border-top:1px solid var(--border);position:relative;z-index:2}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--surface-3);margin:0 auto 12px}
+.instr{display:flex;gap:14px;align-items:center}
+.instr .tile{width:56px;height:56px;border-radius:16px}
+.instr .big{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.instr .sm{font-size:14px;color:var(--text-2);font-weight:600;margin-top:3px}
+.sheet .foot{display:flex;align-items:center;gap:12px;margin-top:14px}
+.sheet .foot .prog{flex:1}
+.sheet .foot span{font-size:13.5px;font-weight:700;white-space:nowrap}
+.map-title{display:flex;align-items:center;gap:8px}
+.map-title .hint{font-size:11px;font-weight:650;color:var(--text-3);border:1px dashed var(--border);padding:2px 6px;border-radius:6px}
+.poi circle{fill:var(--surface);stroke:var(--border);stroke-width:1.5}
+.poi use{stroke:var(--text-2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.poi.hl circle{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.5}
+.poi.hl use{stroke:var(--accent-ink)}
+.zone{fill:var(--map-zone)}
+.ztxt{font:700 9.5px var(--font);letter-spacing:.08em;fill:var(--text-2);text-transform:uppercase}
+.dtxt{font:700 10px var(--font);fill:var(--text-2)}
+.desk{fill:var(--surface-3);stroke:var(--map-wall);stroke-width:1}
+
+/* ───────── Flight ───────── */
+.air-toggle{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--surface);border:1px solid var(--border)}
+.air-toggle .t1{font-weight:740;font-size:16px}
+.air-toggle .t2{font-size:13px;color:var(--text-2)}
+.air-toggle.on{border:1.5px solid var(--accent)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
+.metric{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:11px 14px 12px}
+.metric .v{font-size:34px;font-weight:800;letter-spacing:-.025em;line-height:1.05;margin-top:4px}
+.metric .u{font-size:15px;color:var(--text-2);font-weight:650;margin-left:3px;letter-spacing:0}
+.metric .h{font-size:12px;color:var(--text-3);font-weight:600;margin-top:2px}
+.metric.hide .v{color:var(--text-3)}
+.progrow{display:flex;align-items:center;gap:10px;font-weight:760;font-size:14px;flex:none}
+.progrow .prog{flex:1;height:10px;border-radius:5px}
+.fmap{border-radius:20px;background:var(--surface);border:1px solid var(--border);overflow:hidden;flex:none;position:relative}
+.fmap svg{display:block;width:100%}
+.fmap .gl{stroke:var(--border);stroke-width:1;stroke-dasharray:2 4}
+.fmap .lm circle{fill:var(--surface-3);stroke:var(--text-3);stroke-width:1.5}
+.fmap .lm text{font:600 10.5px var(--font);fill:var(--text-2)}
+.fmap .ap text{font:800 11px var(--font);fill:var(--text)}
+.fact{display:flex;gap:12px;align-items:flex-start}
+.fact .tile{background:var(--accent-soft);color:var(--accent-ink)}
+.fact .t1{font-weight:740;font-size:15.5px}
+.fact .t2{font-size:13.5px;color:var(--text-2);margin-top:3px;line-height:1.4}
+.gps{display:inline-flex;align-items:center;gap:6px}
+.window-banner{display:flex;gap:12px;align-items:center;padding:14px;border-radius:18px;background:var(--warning-soft);border:1.5px solid var(--warning);color:var(--text)}
+.window-banner .tile{background:var(--warning);color:#14110A}
+.window-banner .t1{font-weight:760;font-size:15.5px}
+.window-banner .t2{font-size:13px;color:var(--text-2);margin-top:2px}
+
+/* ───────── Chat ───────── */
+.offline{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;background:var(--success-soft);color:var(--success);font-size:12.5px;font-weight:720}
+.ctx{font-size:12.5px;color:var(--text-2);background:var(--surface);border:1px dashed var(--border);border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center}
+.msgs{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:hidden;justify-content:flex-end}
+.bubble{max-width:84%;padding:10px 14px;border-radius:20px;font-size:15px;line-height:1.42}
+.bubble.me{align-self:flex-end;background:var(--accent);color:var(--on-accent);border-bottom-right-radius:6px;font-weight:600}
+.bubble.ai{align-self:flex-start;background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:6px}
+.bubble .who{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:720;color:var(--text-2);margin-bottom:4px;letter-spacing:.04em;text-transform:uppercase}
+.caret{display:inline-block;width:8px;height:17px;background:var(--accent);vertical-align:-3px;border-radius:2px;animation:blink 1s steps(1) infinite;margin-left:2px}
+@keyframes blink{50%{opacity:0}}
+.sugs{display:flex;gap:8px;flex-wrap:nowrap;overflow:hidden;margin:0 -16px;padding:0 16px;flex:none}
+.inbar{display:flex;gap:10px;align-items:center;flex:none}
+.inbar .in{flex:1;height:50px;border-radius:25px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;padding:0 18px;color:var(--text-3);font-size:15px}
+.inbar .send{width:50px;height:50px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center}
+
+/* ───────── Tools ───────── */
+.toolcard{display:flex;flex-direction:column;gap:12px}
+.toolcard .top{display:flex;gap:14px;align-items:center}
+.toolcard .tile{width:52px;height:52px;border-radius:16px}
+.toolcard .t1{font-weight:760;font-size:18px}
+.toolcard .t2{font-size:13.5px;color:var(--text-2);margin-top:2px}
+.bagcam{position:relative;height:300px;flex:none;border-radius:22px;overflow:hidden;margin:0;background:linear-gradient(180deg,#2B2F36 0%,#3B3F45 58%,#55575A 58.2%,#6A6B6C 100%)}
+.bagcam svg{position:absolute;inset:0;width:100%;height:100%}
+.dimtag{font:800 12px var(--font);fill:#14110A}
+.res{display:flex;align-items:center;gap:14px}
+.res .tile{width:52px;height:52px;border-radius:50%;background:var(--success);color:#fff}
+.res .big{font-size:26px;font-weight:820;color:var(--success);letter-spacing:-.02em;line-height:1}
+.dims{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.dims div{background:var(--surface-2);border-radius:12px;padding:8px 10px}
+.dims .v{font-size:17px;font-weight:780;margin-top:2px}
+.dims .v small{font-size:12px;color:var(--text-2);font-weight:600}
+.dims .w{box-shadow:inset 0 0 0 1.5px var(--warning)}
+.proof{border-radius:24px;overflow:hidden}
+.proof .ph{height:150px;background:linear-gradient(180deg,#2B2F36,#3B3F45 60%,#5A5B5D 60.5%,#6A6B6C);position:relative}
+.proof .ph svg{position:absolute;inset:0;width:100%;height:100%}
+.proof .stamp{position:absolute;right:14px;top:14px}
+.hash{font-family:var(--mono);font-size:13px;background:var(--surface-2);border-radius:12px;padding:10px 12px;line-height:1.5;word-break:break-all;color:var(--text)}
+.rule{display:flex;flex-direction:column;gap:8px}
+.rule .rr{display:flex;align-items:center;gap:10px}
+.rule .k{width:56px;font-size:12px;font-weight:760;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2)}
+.rule .val{flex:1;height:46px;border-radius:12px;background:var(--surface-2);display:flex;align-items:center;gap:10px;padding:0 12px;font-weight:680;font-size:15px}
+.rule .val .ic:last-child{margin-left:auto;color:var(--text-3)}
+.wa{color:#1FAF5A}
+.note-box{display:flex;gap:10px;padding:12px 14px;border-radius:16px;background:var(--info-soft);color:var(--text);font-size:13.5px;line-height:1.4}
+.note-box .ic{color:var(--info);margin-top:1px}
+
+/* ───────── Landing ───────── */
+.land-hero{text-align:center;padding:10px 0 4px}
+.land-hero .ring{width:84px;height:84px;border-radius:50%;margin:0 auto 14px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;box-shadow:0 0 0 10px var(--accent-soft)}
+.land-hero h1{font-size:28px;font-weight:800;letter-spacing:-.025em;line-height:1.15}
+.land-hero p{color:var(--text-2);font-weight:600;margin-top:6px}
+.tz{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center}
+.tz .v{font-size:32px;font-weight:820;letter-spacing:-.02em}
+.tz .d{font-size:13px;font-weight:760;color:var(--accent-ink);background:var(--accent-soft);padding:4px 8px;border-radius:8px}
+.wa-preview{background:var(--surface-2);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.wa-bubble{align-self:flex-end;background:#D9FDD3;color:#111B21;padding:8px 12px;border-radius:12px 12px 4px 12px;font-size:15px;font-weight:500}
+.dark .wa-bubble{background:#005C4B;color:#E9EDEF}
+
+/* ───────── Profile ───────── */
+.avatar{width:56px;height:56px;border-radius:50%;background:var(--board);color:var(--accent);display:grid;place-items:center;font-weight:820;font-size:20px}
+.sect{display:flex;flex-direction:column;gap:8px}
+
+/* ───────── Design system ───────── */
+.ds{display:grid;grid-template-columns:repeat(12,1fr);gap:24px}
+.panel{background:#fff;border:1px solid var(--doc-line);border-radius:24px;padding:28px}
+.panel h3{font-size:20px;font-weight:780;margin-bottom:6px;letter-spacing:-.01em}
+.panel>p{color:var(--doc-muted);font-size:14.5px;margin-bottom:18px}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
+@media (max-width:1200px){.c8,.c7,.c6,.c5,.c4{grid-column:span 12}}
+.accent-hero{display:grid;grid-template-columns:260px 1fr;gap:28px;align-items:stretch}
+.accent-sw{border-radius:20px;background:#FFC629;color:#14110A;padding:22px;display:flex;flex-direction:column;justify-content:space-between;min-height:220px}
+.accent-sw .nm{font-size:30px;font-weight:820;letter-spacing:-.02em}
+.accent-sw .hx{font-family:var(--mono);font-size:15px;font-weight:600}
+.accent-why h4{font-size:16px;margin:0 0 6px}
+.accent-why ul{padding-left:18px;color:#2C3646;font-size:15px;display:flex;flex-direction:column;gap:6px}
+.sign{display:inline-flex;align-items:center;gap:10px;background:#111;color:#FFC629;font-weight:800;padding:10px 16px;border-radius:8px;font-size:18px;margin-top:14px}
+.sign .ic{width:22px;height:22px;stroke-width:2.6}
+.pal{width:100%;border-collapse:collapse;font-size:14px}
+.pal th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--doc-muted);font-weight:700;padding:0 8px 10px}
+.pal td{padding:7px 8px;border-top:1px solid #EDF0F4;vertical-align:middle}
+.pal .tk{font-family:var(--mono);font-size:13px;font-weight:600}
+.pal .sw{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:13px}
+.pal .sw i{width:28px;height:28px;border-radius:8px;border:1px solid rgba(0,0,0,.12);display:inline-block}
+.pal .use{color:var(--doc-muted)}
+.type-row{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:baseline;padding:10px 0;border-top:1px solid #EDF0F4}
+.type-row .spec{font-family:var(--mono);font-size:12.5px;color:var(--doc-muted)}
+.demo{border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px;background:var(--bg);color:var(--text)}
+.demo-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.iconsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.iconsg div{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px;border-radius:14px;background:#F4F6F9;font-size:11.5px;color:var(--doc-muted);font-weight:600;text-align:center}
+.iconsg .ic{width:24px;height:24px;color:#0E1726}
+.space{display:flex;flex-direction:column;gap:10px}
+.space div{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:13px}
+.space b{display:inline-block;height:16px;background:#FFC629;border-radius:3px}
+.radii{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.radii div{width:76px;height:76px;background:#EDF0F5;border:2px solid #0E1726;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-family:var(--mono);font-size:12px}
+.target{display:flex;align-items:center;gap:18px;margin-top:18px}
+.target .box{width:88px;height:88px;border:2px dashed #E05A00;border-radius:12px;display:grid;place-items:center;position:relative}
+.target .box::after{content:"44 pt";position:absolute;bottom:-22px;font-family:var(--mono);font-size:12px;color:#E05A00}
+.states{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.state{border-radius:20px;background:var(--bg);padding:20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;min-height:240px;justify-content:center}
+.state .ill{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--surface-2);color:var(--text-2)}
+.state h4{font-size:16px;font-weight:760;color:var(--text)}
+.state p{font-size:13.5px;color:var(--text-2);max-width:240px}
+.skel{width:100%;display:flex;flex-direction:column;gap:10px}
+.skel b{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--surface-2) 0%,var(--surface-3) 50%,var(--surface-2) 100%);background-size:200% 100%;animation:sh 1.4s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.principles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.principles div{background:#F4F6F9;border-radius:16px;padding:18px}
+.principles b{display:block;font-size:16px;margin-bottom:6px}
+.principles span{color:var(--doc-muted);font-size:14px}
+@media (max-width:1200px){.principles,.states{grid-template-columns:1fr 1fr}}
+
+/* ───────── Single-screen export (?screen=id) ───────── */
+body.single{background:#000;margin:0;padding:0;overflow:hidden}
+body.single .device{padding:0;border-radius:0;box-shadow:none;background:none}
+body.single .phone{border-radius:0}
+body.single .phone::before{display:none}
+body.single *{animation:none!important}
+</style>
+</head>
+<body>
+
+<!-- ───────── Icon sprite (stil lucide, 24×24, stroke 2) ───────── -->
+<svg id="sprite" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+  <symbol id="i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.1 4.6 9.9 2.4a2 2 0 0 0-1.8 0L3.6 4.7A1 1 0 0 0 3 5.6v14.8a1 1 0 0 0 1.4.9l4.5-2.3a2 2 0 0 1 1.8 0l4.2 2.1a2 2 0 0 0 1.8 0l4.5-2.3a1 1 0 0 0 .6-.9V3.6a1 1 0 0 0-1.4-.9l-4.5 2.3a2 2 0 0 1-1.8 0Z"/><path d="M15 5.8v15M9 3.2v15"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chev-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-luggage" viewBox="0 0 24 24"><path d="M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2"/><path d="M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14M10 20h4"/><circle cx="16" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-passport" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17h8"/></symbol>
+  <symbol id="i-gate" viewBox="0 0 24 24"><path d="M13 4h3a2 2 0 0 1 2 2v14M2 20h3M13 20h9M10 12v.01"/><path d="M13 4.56v16.16a1 1 0 0 1-1.24.97L5 20V5.56a2 2 0 0 1 1.52-1.94l4-1A2 2 0 0 1 13 4.56Z"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6M9 10h.01M15 10h.01"/></symbol>
+  <symbol id="i-toilet" viewBox="0 0 24 24"><circle cx="7" cy="4.5" r="1.6"/><circle cx="17" cy="4.5" r="1.6"/><path d="M5 9h4l1 6H8v6H6v-6H4z"/><path d="M15 9h4v6h-1v6h-2v-6h-1z"/><path d="M12 3v18"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></symbol>
+  <symbol id="i-cig" viewBox="0 0 24 24"><path d="M17 12H3a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h14M18 8c0-2.5-2-2.5-2-5M21 16a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M22 8c0-2.5-2-2.5-2-5M7 12v4"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5M9 8V2M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.13 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/><path d="M20 3v4M22 5h-4"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+  <symbol id="i-mountain" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></symbol>
+  <symbol id="i-turn-left" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5V20"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></symbol>
+  <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+  <symbol id="i-satellite" viewBox="0 0 24 24"><path d="M13 7 9 3 5 7l4 4M17 11l4 4-4 4-4-4"/><path d="m8 12 4 4 6-6-4-4Z"/><path d="m16 8 3-3M9 21a6 6 0 0 0-6-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M12 20h.01M8.5 16.43a5 5 0 0 1 7 0M2 8.82a15 15 0 0 1 4.17-2.65M10.66 5c4.01-.36 8.14.9 11.34 3.76M16.85 11.25a10 10 0 0 1 2.22 1.68M5 13a10 10 0 0 1 5.24-2.76M2 2l20 20"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-landing" viewBox="0 0 24 24"><path d="M2 22h20"/><path d="M3.77 10.77 2 9l2-4.5 1.1.55c.55.28.9.84.9 1.45s.35 1.17.9 1.45L8 8.5l3-6 1.05.53a2 2 0 0 1 1.09 1.52l.72 5.4a2 2 0 0 0 1.09 1.52l4.4 2.2c.42.22.78.55 1.01.96l.6 1.03c.49.88-.06 1.98-1.06 2.1l-1.18.15c-.47.06-.95-.02-1.37-.24L4.29 11.15a2 2 0 0 1-.52-.38Z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 20h20"/></symbol>
+  <symbol id="i-stairs" viewBox="0 0 24 24"><path d="M3 21h5v-5h5v-5h5V6h3"/></symbol>
+  <symbol id="i-elevator" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m9 9 3-3 3 3M9 15l3 3 3-3"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 24 24"><path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 4v16"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20h.01M2 8.82a15 15 0 0 1 20 0M5 12.86a10 10 0 0 1 14 0M8.5 16.43a5 5 0 0 1 7 0"/></symbol>
+  <symbol id="i-flash" viewBox="0 0 24 24"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/><path d="M6 6h12M12 12v.01"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></symbol>
+  <symbol id="i-accessibility" viewBox="0 0 24 24"><circle cx="16" cy="4" r="1"/><path d="m18 19 1-7-6 1M5 8l3-3 5.5 3-2.36 3.5M4.24 14.5a5 5 0 0 0 6.88 6M13.76 17.5a5 5 0 0 0-6.88-6"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></symbol>
+  </defs>
+</svg>
+
+<header class="doc-head">
+  <div class="in">
+    <div class="kicker">Craiova Hackathon V2.0 · Aeroportul Internațional Craiova</div>
+    <h1>AirportApp: schițe v1</h1>
+    <p>O aplicație pentru pasageri care te duce de la intrarea în aeroport până la sosire: bilet, pașii prin terminal, hartă indoor, mod avion cu asistent offline și automatizări la aterizare.</p>
+    <div class="meta">
+      <span><b>16</b> ecrane · <b>18</b> cadre light + dark</span>
+      <span>Cadru 390 × 844 pt</span>
+      <span>Zbor demo: <b>W6 3541</b> Craiova → Londra Luton · 31.10.2026</span>
+      <span>Accent: <b>Semnal #FFC629</b></span>
+      <span>React Native CLI · Android</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="flowbar">
+    <span class="fb"><span class="n">1</span>Adaugă bilet</span><span class="ar">→</span>
+    <span class="fb"><span class="n">2</span>Călătorie</span><span class="ar">→</span>
+    <span class="fb"><span class="n">3</span>Hartă</span><span class="ar">→</span>
+    <span class="fb"><span class="n">4</span>Zbor</span><span class="ar">→</span>
+    <span class="fb"><span class="n">5</span>Aterizare</span>
+    <small>Cercurile galbene numerotate de pe ecrane urmează acest flux.</small>
+  </div>
+
+  <!-- ═════════════════════ FLUX PRINCIPAL ═════════════════════ -->
+  <section class="sec">
+    <div class="sec-h"><h2>Fluxul principal</h2><p>De la „nu am niciun zbor” până la „am aterizat”. Toate datele sunt mock.</p></div>
+    <div class="row">
+
+      <!-- 1 · Onboarding -->
+      <figure class="shot" data-id="onboarding">
+        <figcaption><h3><span class="n">1</span>Adaugă bilet</h3><p class="note">Apare când nu există niciun zbor în următoarele 3 zile. Ai trei variante; „Bilet demo” ajută la prezentarea pentru juriu.</p></figcaption>
+        <div class="device"><div class="phone light"><div class="screen">
+          <div class="sb" data-t="08:02"></div>
+          <div class="body" style="gap:12px">
+            <div class="hdr"><div class="brand"><span class="tile acc"><i data-i="plane" class="s"></i></span>Aeroportul Craiova</div><span class="ibtn"><i data-i="globe"></i></span></div>
+            <div class="hero">
+              <div class="mini-pass back"><div class="rt" style="justify-content:flex-end">CRA</div><div class="ln"><span>7 NOV</span><span>W6 3542</span></div></div>
+              <div class="mini-pass front"><div class="rt">CRA<i data-i="plane"></i>LTN</div><div class="ln"><span>31 OCT · 10:40</span><span>Poarta 3</span></div></div>
+              <div class="spark"><i data-i="sparkles"></i></div>
+            </div>
+            <div>
+              <h1 style="font-size:30px;font-weight:800;letter-spacing:-.025em;line-height:1.15">Adaugă biletul tău</h1>
+              <p class="muted" style="font-size:15.5px;margin-top:8px">Nu ai niciun zbor în următoarele 3 zile. Adaugă cartea de îmbarcare și te ghidăm prin aeroport, pas cu pas.</p>
+            </div>
+            <div class="opt hl"><span class="tile acc"><i data-i="scan" class="l"></i></span><div class="tx" style="flex:1"><div class="t1">Scanează</div><div class="t2">Codul de pe bilet sau din aplicația companiei</div></div><i data-i="chev"></i></div>
+            <div class="opt"><span class="tile"><i data-i="clipboard" class="l"></i></span><div class="tx" style="flex:1"><div class="t1">Lipește codul</div><div class="t2">Textul BCBP primit pe e-mail</div></div><i data-i="chev"></i></div>
+            <div class="opt"><span class="tile"><i data-i="ticket" class="l"></i></span><div class="tx" style="flex:1"><div class="t1">Bilet demo <span class="badge b-neutral" style="margin-left:4px">Demo</span></div><div class="t2">W6 3541 Craiova → Londra Luton · 31.10</div></div><i data-i="chev"></i></div>
+            <p style="display:flex;gap:8px;align-items:center;justify-content:center;font-size:12.5px;color:var(--text-2);margin-top:auto"><i data-i="lock" class="s"></i>Biletul rămâne pe telefon. Nu trimitem nimic pe internet.</p>
+          </div>
+        </div></div></div>
+      </figure>
+
+      <div class="arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+
+      <!-- 1a · Scan -->
+      <figure class="shot" data-id="scan">
+        <figcaption><h3><span class="n sub">1a</span>Scanează</h3><p class="note">Imaginea de cameră e simulată, cu linie de scanare animată. Recunoaște PDF417, Aztec și QR (deocamdată mock).</p></figcaption>
+        <div class="device"><div class="phone light"><div class="screen cam-screen">
+          <div class="sb" data-t="08:03"></div>
+          <div class="cam-top"><span class="ibtn"><i data-i="chev-left"></i></span><h2>Scanează biletul</h2></div>
+          <div class="cam-feed">
+            <div class="paper"><div class="pl" style="width:55%"></div><div class="pl" style="width:80%"></div><div class="pl" style="width:40%"></div><div class="pdf417"></div><div class="pl" style="width:65%;margin-top:14px"></div><div class="pl" style="width:30%"></div></div>
+            <div class="vf"><i></i><i></i><i></i><i></i><div class="scanline"></div></div>
+            <div class="cam-hint"><span class="p"><span class="live"></span>Ține codul în cadru: se scanează singur</span></div>
+          </div>
+          <div class="cam-bottom">
+            <div class="fmt">PDF417 · Aztec · QR</div>
+            <div class="row2">
+              <span class="btn btn-secondary" style="flex:1"><i data-i="flash"></i>Lanternă</span>
+              <span class="btn btn-secondary" style="flex:1"><i data-i="clipboard"></i>Lipește codul</span>
+            </div>
+          </div>
+        </div></div></div>
+      </figure>
+
+      <div class="arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+
+      <!-- 1b · Paste BCBP -->
+      <figure class="shot" data-id="paste">
+        <figcaption><h3><span class="n sub">1b</span>Lipește codul</h3><p class="note">Codul BCBP e parsat în TypeScript după pozițiile fixe din standardul IATA. Pozițiile apar lângă fiecare câmp, ca să poată fi verificate.</p></figcaption>
+        <div class="device"><div class="phone light"><div class="screen">
+          <div class="sb" data-t="08:04"></div>
+          <div class="body">
+            <div class="hdr"><span class="ibtn"><i data-i="chev-left"></i></span><h2 style="flex:1">Lipește codul</h2></div>
+            <div>
+              <div class="lbl" style="margin-bottom:8px">Cod BCBP</div>
+              <div class="bcbp">M1<em>POPESCU/ANDREI      </em>E<em>K7XQ2M </em>CRALTN<em>W6 </em>3541 <em>304</em>Y<em>014C</em>0042 100</div>
+              <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px">
+                <span class="badge b-success"><i data-i="check"></i>Cod valid</span>
+                <span class="muted num">60 / 60 caractere obligatorii</span>
+              </div>
+            </div>
+            <div class="card" style="padding:14px 16px">
+              <div class="lbl" style="margin-bottom:10px">Ce am citit</div>
+              <dl class="kv">
+                <dt><span class="pos">2–21</span>Pasager</dt><dd>POPESCU/ANDREI</dd>
+                <dt><span class="pos">23–29</span>PNR</dt><dd class="mono">K7•••2M</dd>
+                <dt><span class="pos">30–35</span>Ruta</dt><dd>CRA → LTN</dd>
+                <dt><span class="pos">36–43</span>Zbor</dt><dd>W6 3541</dd>
+                <dt><span class="pos">44–46</span>Data</dt><dd>31 oct <span class="muted" style="font-weight:500">(ziua 304)</span></dd>
+                <dt><span class="pos">48–51</span>Loc</dt><dd>14C</dd>
+                <dt><span class="pos">52–56</span>Secvență</dt><dd class="num">0042</dd>
+              </dl>
+            </div>
+            <span class="btn btn-primary" style="margin-top:auto"><i data-i="plus"></i>Adaugă biletul</span>
+            <p style="font-size:12px;color:var(--text-2);text-align:center;margin-top:-4px">Standard IATA Resolution 792 · se citesc doar primele 60 de caractere</p>
+          </div>
+        </div></div></div>
+      </figure>
+
+      <div class="arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+
+      <!-- 1c · Boarding pass -->
+      <figure class="shot" data-id="pass">
+        <figcaption><h3><span class="n sub">1c</span>Biletul tău</h3><p class="note">Card în stil boarding pass. Ruta, ora și poarta au tipografie mare, iar PNR-ul e mascat.</p></figcaption>
+        <div class="device"><div class="phone light"><div class="screen">
+          <div class="sb" data-t="08:05"></div>
+          <div class="body">
+            <div class="hdr"><div><h1>Biletul tău</h1><div class="sub">Sâmbătă, 31 octombrie 2026</div></div><span class="ibtn"><i data-i="share"></i></span></div>
+            <div class="toast"><i data-i="check"></i>Bilet adăugat · îl găsești și în Profil</div>
+            <div class="pass">
+              <div class="top">
+                <div class="air"><span><b>Wizz Air</b> · W6 3541</span><span>Airbus A321neo</span></div>
+                <div class="route">
+                  <div><div class="code">CRA</div><div class="city">Craiova</div><div class="time num">10:40</div></div>
+                  <div class="mid"><i data-i="plane" class="l"></i><div class="dash"></div><small>3 h 10 min</small></div>
+                  <div style="text-align:right"><div class="code">LTN</div><div class="city">Londra Luton</div><div class="time num">11:50</div></div>
+                </div>
+              </div>
+              <div class="perf"><i></i></div>
+              <div class="grid">
+                <div class="gate"><div class="lbl">Poarta</div><div class="v">3</div></div>
+                <div><div class="lbl">Îmbarcare</div><div class="v num">10:00</div></div>
+                <div><div class="lbl">Loc</div><div class="v">14C</div></div>
+                <div><div class="lbl">Pasager</div><div class="v" style="font-size:14.5px">POPESCU/ANDREI</div></div>
+                <div><div class="lbl">Clasa</div><div class="v">Y</div></div>
+                <div><div class="lbl">PNR</div><div class="v mono" style="font-size:16px">K7•••2M</div></div>
+              </div>
+              <div class="bar"><div></div></div>
+            </div>
+            <span class="btn btn-primary" style="margin-top:auto"><i data-i="route"></i>Începe călătoria</span>
+            <p style="font-size:12px;color:var(--text-2);text-align:center;margin-top:-4px">Orele sunt locale: Craiova EET, Londra GMT</p>
+          </div>
+        </div></div></div>
+      </figure>
+
+      <div class="arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+
+      <!-- 2 · Journey -->
+      <figure class="shot" data-id="journey">
+        <figcaption><h3><span class="n">2</span>Călătorie</h3><p class="note">Pașii prin aeroport, ca un timeline. Controlul pașapoartelor apare pentru că LTN e în afara Schengen. Check-in-ul e sărit, pentru că e făcut online.</p></figcaption>
+        <div class="device"><div class="phone light"><div class="screen">
+          <div class="sb" data-t="08:22"></div>
+          <div class="body" style="gap:12px">
+            <div class="hdr"><div><h1>Călătorie</h1><div class="sub">W6 3541 · CRA → LTN · 14C</div></div><span class="ibtn"><i data-i="ticket"></i></span></div>
+            <div class="board only-light">
+              <div><div class="lbl">Poarta se închide în</div><div class="big num">1 h 58 min</div><div class="sm">la 10:20 · îmbarcarea începe la 10:00</div></div>
+              <div class="g"><div class="lbl">Poarta</div><div class="gn">3</div></div>
+            </div>
+            <div class="board urgent only-dark">
+              <div><div class="lbl" style="color:var(--danger)">Poarta se închide în</div><div class="big num">24 min</div><div class="sm" style="color:var(--text)">Grăbește-te: mai ai ~9 min de mers</div></div>
+              <div class="g"><div class="lbl">Poarta</div><div class="gn">3</div></div>
+            </div>
+            <div class="tl">
+              <div class="step done"><div class="rail"><span class="dot"><i data-i="check"></i></span><span class="line"></span></div><div class="c"><div class="t"><h4>Ajungi la aeroport</h4><span class="when num">08:14</span></div><div class="meta">Intrarea principală, etaj 0</div></div></div>
+              <div class="step skip"><div class="rail"><span class="dot"><i data-i="luggage"></i></span><span class="line"></span></div><div class="c"><div class="t"><h4>Check-in / Bag drop</h4><span class="badge b-neutral">Sărit</span></div><div class="meta">Check-in online făcut · doar bagaj de mână</div></div></div>
+              <div class="step cur"><div class="rail"><span class="dot"><i data-i="shield"></i></span><span class="line"></span></div><div class="c"><div class="t"><h4>Securitate</h4><span class="badge b-accent">Acum · ~10 min</span></div>
+                <div class="prep">
+                  <div class="lbl">Pregătește</div>
+                  <ul>
+                    <li><i data-i="droplet"></i>Lichide de max 100 ml, într-o pungă transparentă de 1 L</li>
+                    <li><i data-i="laptop"></i>Laptopul și tableta separat, în tavă</li>
+                  </ul>
+                  <span class="btn btn-secondary btn-sm" style="width:100%"><i data-i="map" class="s"></i>Arată pe hartă</span>
+                </div>
+              </div></div>
+              <div class="step"><div class="rail"><span class="dot"><i data-i="passport"></i></span><span class="line"></span></div><div class="c"><div class="t"><h4>Control pașapoarte</h4><span class="when">~8 min</span></div><div class="meta">LTN e în afara Schengen · pașaport sau CI</div></div></div>
+              <div class="step"><div class="rail"><span class="dot"><i data-i="gate"></i></span><span class="line"></span></div><div class="c"><div class="t"><h4>Poarta 3</h4><span class="when">~4 min</span></div><div class="meta">Etaj 1 · lângă duty-free</div></div></div>
+              <div class="step"><div class="rail"><span class="dot"><i data-i="plane"></i></span><span class="line"></span></div><div class="c"><div class="t"><h4>Îmbarcare</h4><span class="when num">10:00</span></div><div class="meta">Prioritate: grupa 2 · rândurile 11–20</div></div></div>
+            </div>
+          </div>
+          <nav class="tabbar" data-a="journey"></nav>
+        </div></div></div>
+      </figure>
+
+      <div class="arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+
+      <!-- 3 · Map -->
+      <figure class="shot" data-id="map">
+        <figcaption><h3><span class="n">3</span>Hartă indoor</h3><p class="note">Terminalul e desenat din terminal.json, iar ruta e calculată cu A*. Partea parcursă e gri. Punctul are un cerc de incertitudine (raza = σ). Instrucțiunile se leagă de repere.</p></figcaption>
+        <div class="device"><div class="phone light"><div class="screen">
+          <div class="sb" data-t="08:24"></div>
+          <div class="body" style="gap:10px">
+            <div class="hdr"><div><div class="map-title"><h1>Hartă</h1><span class="hint">apăsare lungă = debug</span></div><div class="sub">Etaj 0 · Plecări · spre Poarta 3</div></div><span class="ibtn"><i data-i="layers"></i></span></div>
+            <div class="chips">
+              <span class="chip on"><i data-i="toilet"></i>Toalete</span>
+              <span class="chip"><i data-i="gate"></i>Porți</span>
+              <span class="chip"><i data-i="bag"></i>Magazine</span>
+              <span class="chip"><i data-i="cig"></i>Fumat</span>
+              <span class="chip"><i data-i="plug"></i>Prize</span>
+            </div>
+            <div class="map-wrap">
+              <svg viewBox="0 0 390 452" preserveAspectRatio="xMidYMid meet" aria-label="Harta etajului 0">
+                <!-- outer shell -->
+                <rect x="14" y="10" width="362" height="430" rx="18" fill="var(--map-floor)" stroke="var(--map-wall)" stroke-width="2.5"/>
+                <rect x="166" y="436" width="58" height="8" fill="var(--map-floor)"/>
+                <path d="M166 432v12M224 432v12" stroke="var(--map-wall)" stroke-width="2.5"/>
+                <!-- airside corridor -->
+                <rect class="zone" x="30" y="24" width="330" height="58" rx="10"/>
+                <text class="ztxt" x="178" y="46">Zona de plecări</text>
+                <text class="dtxt" x="178" y="62">↑ Etaj 1 · Porți 1–4</text>
+                <!-- security -->
+                <rect x="58" y="104" width="200" height="56" rx="10" fill="var(--info-soft)"/>
+                <path d="M98 112v40M138 112v40M178 112v40M218 112v40" stroke="var(--info)" stroke-width="1.5" stroke-dasharray="3 3" opacity=".6"/>
+                <text class="ztxt" x="170" y="99" style="fill:var(--info)">Securitate · sens unic ↑</text>
+                <!-- passport hint to floor 1 -->
+                <rect class="zone" x="276" y="104" width="84" height="56" rx="10"/>
+                <text class="dtxt" x="288" y="128">Personal</text><text class="dtxt" x="288" y="142">autorizat</text>
+                <!-- toilets / cafe -->
+                <rect class="zone" x="30" y="190" width="74" height="56" rx="10"/>
+                <rect class="zone" x="286" y="190" width="74" height="56" rx="10"/>
+                <text class="ztxt" x="298" y="262">Cafenea</text>
+                <!-- check-in hall -->
+                <rect class="zone" x="30" y="268" width="330" height="120" rx="12"/>
+                <text class="ztxt" x="42" y="286">Check-in</text>
+                <g>
+                  <rect class="desk" x="44" y="298" width="32" height="18" rx="4"/><text class="dtxt" x="57" y="311">1</text>
+                  <rect class="desk" x="84" y="298" width="32" height="18" rx="4"/><text class="dtxt" x="97" y="311">2</text>
+                  <rect class="desk" x="124" y="298" width="32" height="18" rx="4"/><text class="dtxt" x="137" y="311">3</text>
+                  <rect class="desk" x="236" y="298" width="32" height="18" rx="4"/><text class="dtxt" x="249" y="311">4</text>
+                  <rect class="desk" x="276" y="298" width="32" height="18" rx="4"/><text class="dtxt" x="289" y="311">5</text>
+                  <rect class="desk" x="316" y="298" width="32" height="18" rx="4"/><text class="dtxt" x="329" y="311">6</text>
+                </g>
+                <rect x="236" y="338" width="112" height="34" rx="6" fill="var(--surface-3)" stroke="var(--map-wall)"/>
+                <path d="M244 355h96" stroke="var(--map-wall)" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 7"/>
+                <text class="ztxt" x="244" y="386">Bag drop</text>
+                <text class="ztxt" x="206" y="428">Intrare</text>
+                <!-- route: walked + remaining -->
+                <path d="M195 436V292" fill="none" stroke="var(--route-done)" stroke-width="6" stroke-linecap="round"/>
+                <path d="M195 292V214H158V52H80" fill="none" stroke="var(--route-casing)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M195 292V214H158V52H80" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M158 150v-14M152 142l6-7 6 7" fill="none" stroke="var(--route-casing)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- POIs -->
+                <g class="poi hl" transform="translate(67 218)"><circle r="14"/><use href="#i-toilet" x="-8" y="-8" width="16" height="16"/></g>
+                <g class="poi" transform="translate(323 218)"><circle r="14"/><use href="#i-bag" x="-8" y="-8" width="16" height="16"/></g>
+                <g class="poi" transform="translate(252 226)"><circle r="12"/><use href="#i-plug" x="-7" y="-7" width="14" height="14"/></g>
+                <g class="poi" transform="translate(110 410)"><circle r="12"/><use href="#i-info" x="-7" y="-7" width="14" height="14"/></g>
+                <g class="poi" transform="translate(306 53)"><circle r="13"/><use href="#i-elevator" x="-8" y="-8" width="16" height="16"/></g>
+                <!-- destination on this floor: stairs -->
+                <g transform="translate(66 52)">
+                  <circle r="17" fill="var(--accent)" stroke="var(--route-casing)" stroke-width="2"/>
+                  <use href="#i-stairs" x="-9" y="-9" width="18" height="18" stroke="var(--on-accent)" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+                <!-- user (on route) -->
+                <g class="only-light" transform="translate(195 292)">
+                  <circle r="22" fill="var(--info)" opacity=".16"><animate attributeName="r" values="18;24;18" dur="2.2s" repeatCount="indefinite"/></circle>
+                  <circle r="22" fill="none" stroke="var(--info)" stroke-opacity=".45" stroke-width="1.5"/>
+                  <path d="M0 -17 6 -9H-6Z" fill="var(--info)"/>
+                  <circle r="8" fill="var(--info)" stroke="#fff" stroke-width="3"/>
+                </g>
+                <!-- user (off route, dark variant) -->
+                <g class="only-dark">
+                  <path d="M262 330 L210 330 L195 300" fill="none" stroke="var(--warning)" stroke-width="2.5" stroke-dasharray="5 5"/>
+                  <g transform="translate(262 330)">
+                    <circle r="30" fill="var(--warning)" opacity=".16"><animate attributeName="r" values="26;32;26" dur="2.2s" repeatCount="indefinite"/></circle>
+                    <circle r="30" fill="none" stroke="var(--warning)" stroke-opacity=".55" stroke-width="1.5"/>
+                    <circle r="8" fill="var(--warning)" stroke="#fff" stroke-width="3"/>
+                  </g>
+                </g>
+              </svg>
+              <div class="offroute only-dark"><i data-i="alert"></i>Ai deviat de la rută · recalculez…</div>
+              <div class="debug only-dark"><b>x</b> 62.4 m  <b>y</b> 30.8 m<br><b>σ</b> 7.5 m   <b>etaj</b> 0<br><b>status</b> offRoute<br><b>s</b> 41.0 / 227 m</div>
+              <div class="floors"><span>1</span><span class="on">0</span></div>
+              <div class="locate"><i data-i="locate"></i></div>
+            </div>
+            <div class="sheet">
+              <div class="grab"></div>
+              <div class="instr only-light"><span class="tile acc"><i data-i="turn-left" class="xl"></i></span><div><div class="big">În 20 m, la stânga</div><div class="sm">spre Securitate, după ghișeul 3</div></div></div>
+              <div class="instr only-dark"><span class="tile" style="background:var(--warning);color:#14110A"><i data-i="undo" class="xl"></i></span><div><div class="big">Întoarce-te 15 m</div><div class="sm">spre culoarul dintre ghișeele 3 și 4</div></div></div>
+              <div class="foot"><div class="prog"><b style="width:18%"></b></div><span class="num">Rămas 186 m · ~3 min</span></div>
+            </div>
+          </div>
+          <nav class="tabbar" data-a="map"></nav>
+        </div></div></div>
+      </figure>
+
+      <div class="arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+
+      <!-- 4 · Flight tracker -->
+      <figure class="shot" data-id="flight">
+        <figcaption><h3><span class="n">4</span>Zbor: tracker</h3><p class="note">Cu „Sunt în avion” activ, aplicația trece pe tema întunecată. Datele vin din GPS-ul telefonului, fără internet (aici mock pe un arc de cerc mare, accelerat).</p></figcaption>
+        <div class="device"><div class="phone dark"><div class="screen">
+          <div class="sb" data-t="11:38" data-air="1"></div>
+          <div class="body" style="gap:10px">
+            <div class="hdr"><div><h1>Zbor</h1><div class="sub">W6 3541 · CRA → LTN</div></div><span class="ibtn" style="background:var(--accent);color:var(--on-accent);border-color:var(--accent)"><i data-i="sparkles"></i></span></div>
+            <div class="air-toggle on"><span class="tile acc" style="width:40px;height:40px;border-radius:12px"><i data-i="plane"></i></span><div style="flex:1"><div class="t1">Sunt în avion</div><div class="t2 gps"><i data-i="satellite" class="s" style="color:var(--success)"></i>GPS ±12 m · 9 sateliți</div></div><span class="tg on"></span></div>
+            <div class="metrics">
+              <div class="metric"><div class="lbl">Altitudine</div><div class="v num">11 280<span class="u">m</span></div><div class="h">FL370</div></div>
+              <div class="metric"><div class="lbl">Viteză la sol</div><div class="v num">846<span class="u">km/h</span></div><div class="h">vânt din față slab</div></div>
+              <div class="metric"><div class="lbl">Timp rămas</div><div class="v num">1 h 14<span class="u">min</span></div><div class="h">ETA 11:52 ora Londrei</div></div>
+              <div class="metric"><div class="lbl">Distanță rămasă</div><div class="v num">962<span class="u">km</span></div><div class="h">din 1 975 km</div></div>
+            </div>
+            <div class="progrow"><span>CRA</span><div class="prog"><b style="width:51%"></b></div><span>LTN</span></div>
+            <div class="fmap">
+              <svg viewBox="0 0 340 176">
+                <path class="gl" d="M0 35h340M0 88h340M0 141h340M85 0v176M170 0v176M255 0v176"/>
+                <path d="M306 153Q165 55 19 19" fill="none" stroke="var(--text-3)" stroke-width="2" stroke-dasharray="4 5"/>
+                <path d="M306 153Q235.5 104 163.75 70.5" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round"/>
+                <g class="lm"><circle cx="217" cy="92" r="4"/><text x="224" y="96">Viena</text></g>
+                <g class="lm"><circle cx="160" cy="88" r="4"/><text x="118" y="104">München</text></g>
+                <g class="lm"><use href="#i-mountain" x="146" y="112" width="18" height="18" stroke="var(--text-2)" fill="none" stroke-width="2"/><text x="168" y="125">Alpi</text></g>
+                <g class="lm"><circle cx="77" cy="42" r="4"/><text x="84" y="46">Bruxelles</text></g>
+                <g class="ap"><circle cx="306" cy="153" r="6" fill="var(--text)"/><text x="282" y="172">CRA</text></g>
+                <g class="ap"><circle cx="19" cy="19" r="6" fill="var(--text)"/><text x="30" y="16">LTN</text></g>
+                <g transform="translate(163.75 70.5) rotate(205)">
+                  <circle r="15" fill="var(--accent)" opacity=".18"/>
+                  <path d="M11 0 4-2-1-10h-3l2 8h-8l-2-3h-2l1 5-1 5h2l2-3h8l-2 8h3l5-8z" fill="var(--accent)" stroke="var(--route-casing)" stroke-width="1"/>
+                </g>
+              </svg>
+            </div>
+            <div class="card fact" style="padding:13px 14px"><span class="tile"><i data-i="mountain"></i></span><div><div class="t1">Zbori deasupra Bavariei, lângă München</div><div class="t2">Pe partea stângă se văd Alpii. Zugspitze (2&nbsp;962&nbsp;m) e cel mai înalt vârf al Germaniei.</div></div></div>
+          </div>
+          <nav class="tabbar" data-a="flight"></nav>
+        </div></div></div>
+      </figure>
+
+      <div class="arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+
+      <!-- 4a · Assistant -->
+      <figure class="shot" data-id="assistant">
+        <figcaption><h3><span class="n sub">4a</span>Asistent offline</h3><p class="note">Rulează pe telefon, fără internet. Contextul zborului se trimite odată cu întrebarea, iar răspunsul apare token cu token.</p></figcaption>
+        <div class="device"><div class="phone dark"><div class="screen">
+          <div class="sb" data-t="11:40" data-air="1"></div>
+          <div class="body" style="gap:10px">
+            <div class="hdr"><span class="ibtn"><i data-i="chev-left"></i></span><div style="flex:1"><h2>Asistent de zbor</h2></div><span class="offline"><i data-i="cpu" class="s"></i>Offline · rulează pe telefon</span></div>
+            <div class="ctx"><i data-i="info" class="s"></i>Context trimis: W6 3541 · loc 14C · 11 280 m · 962 km rămași · ETA 11:52</div>
+            <div class="msgs">
+              <div class="bubble me">Când aterizăm?</div>
+              <div class="bubble ai"><div class="who"><i data-i="sparkles" class="s" style="color:var(--accent)"></i>Asistent</div>Pe la <b>11:52 ora Londrei</b> (13:52 ora României). Mai sunt 962 km, iar vântul din față e slab, deci zborul e în grafic.</div>
+              <div class="bubble me">Ce înseamnă turbulența?</div>
+              <div class="bubble ai"><div class="who"><i data-i="sparkles" class="s" style="color:var(--accent)"></i>Asistent</div>E aer care se mișcă neregulat, cam ca valurile sub o barcă. Avionul e construit să o suporte fără probleme. Ține centura legată cât stai jos<span class="caret"></span></div>
+            </div>
+            <div class="sugs">
+              <span class="chip">Pot folosi telefonul?</span>
+              <span class="chip">Când aterizăm?</span>
+              <span class="chip">Ce înseamnă turbulența?</span>
+            </div>
+            <div class="inbar"><div class="in">Întreabă ceva despre zbor…</div><span class="send"><i data-i="send"></i></span></div>
+            <p style="font-size:11.5px;color:var(--text-3);text-align:center;margin-top:-4px">Răspunsurile sunt generate local și pot conține erori.</p>
+          </div>
+        </div></div></div>
+      </figure>
+
+      <div class="arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+
+      <!-- 5 · Landing -->
+      <figure class="shot" data-id="landing">
+        <figcaption><h3><span class="n">5</span>Aterizare</h3><p class="note">Automatizările pornesc singure. Mesajul pe WhatsApp e pregătit, dar trimiterea cere o atingere (limitare WhatsApp).</p></figcaption>
+        <div class="device"><div class="phone light"><div class="screen">
+          <div class="sb" data-t="11:49"></div>
+          <div class="body">
+            <div class="land-hero"><div class="ring"><i data-i="landing" class="xl"></i></div><h1>Ai aterizat la<br>Londra Luton</h1><p>11:49 ora locală · cu 3 min mai devreme</p></div>
+            <div class="card tz" style="padding:14px 10px"><div><div class="lbl">Londra</div><div class="v num">11:49</div></div><span class="d">−2 h</span><div><div class="lbl">România</div><div class="v num" style="color:var(--text-2)">13:49</div></div></div>
+            <div class="card" style="display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;align-items:center;gap:10px"><span class="tile acc" style="width:36px;height:36px;border-radius:11px"><i data-i="zap" class="s"></i></span><div style="flex:1;font-weight:740">Automatizare: mesaj pentru Tata</div><span class="badge b-warning">Așteaptă atingere</span></div>
+              <div class="wa-preview"><span class="lbl" style="font-size:10.5px">Previzualizare WhatsApp · Tata</span><div class="wa-bubble">Am aterizat la Londra ✈️</div></div>
+              <span class="btn btn-primary"><i data-i="msg" class="wa" style="color:var(--on-accent)"></i>Atinge ca să trimiți pe WhatsApp</span>
+            </div>
+            <div class="list card" style="padding:4px 16px">
+              <div class="li"><span class="tile"><i data-i="signal"></i></span><div class="tx"><div class="t1">Poți opri modul avion</div><div class="t2">Ți-am amintit automat la aterizare</div></div><span class="badge b-success"><i data-i="check"></i>Gata</span></div>
+              <div class="li"><span class="tile"><i data-i="passport"></i></span><div class="tx"><div class="t1">Control la sosire</div><div class="t2">Regatul Unit nu e în UE: pregătește pașaportul</div></div><i data-i="chev" style="color:var(--text-3)"></i></div>
+            </div>
+          </div>
+          <nav class="tabbar" data-a="flight"></nav>
+        </div></div></div>
+      </figure>
+
+    </div>
+  </section>
+
+  <!-- ═════════════════════ LIGHT & DARK ═════════════════════ -->
+  <section class="sec">
+    <div class="sec-h"><h2>Light și dark: ecranele principale</h2><p>Aceleași componente, doar alt set de tokeni. Variantele dark arată în plus stări alternative.</p></div>
+    <div class="row">
+      <figure class="shot" data-id="journey-light" data-clone="journey" data-theme="light">
+        <figcaption><h3><span class="tag l">Light</span>Călătorie</h3><p class="note">Stare normală: banner bleumarin, ca un panou de aeroport, cu timpul în galben.</p></figcaption>
+      </figure>
+      <figure class="shot" data-id="journey-dark" data-clone="journey" data-theme="dark">
+        <figcaption><h3><span class="tag">Dark</span>Călătorie · sub 30 min</h3><p class="note">Sub 30 de minute până la închiderea porții, bannerul devine roșu și arată cât mai ai de mers.</p></figcaption>
+      </figure>
+      <figure class="shot" data-id="map-light" data-clone="map" data-theme="light">
+        <figcaption><h3><span class="tag l">Light</span>Hartă</h3><p class="note">Pe rută: traseul e galben cu contur închis, ca semnalistica aeroportului. Filtrul activ e „Toalete”.</p></figcaption>
+      </figure>
+      <figure class="shot" data-id="map-dark" data-clone="map" data-theme="dark">
+        <figcaption><h3><span class="tag">Dark</span>Hartă · ai deviat + debug</h3><p class="note">Statusul e offRoute: apare bannerul, cercul de incertitudine se mărește (σ 7,5 m), iar overlay-ul de debug e deschis.</p></figcaption>
+      </figure>
+
+      <!-- Flight light: pre-flight -->
+      <figure class="shot" data-id="flight-light">
+        <figcaption><h3><span class="tag l">Light</span>Zbor · înainte de decolare</h3><p class="note">Cu comutatorul oprit, vezi detaliile zborului și ruta. Când îl activezi, se pornește trackerul și tema trece pe dark.</p></figcaption>
+        <div class="device"><div class="phone light"><div class="screen">
+          <div class="sb" data-t="09:48"></div>
+          <div class="body" style="gap:12px">
+            <div class="hdr"><div><h1>Zbor</h1><div class="sub">W6 3541 · CRA → LTN</div></div><span class="ibtn"><i data-i="sparkles"></i></span></div>
+            <div class="air-toggle"><span class="tile" style="width:40px;height:40px;border-radius:12px"><i data-i="plane"></i></span><div style="flex:1"><div class="t1">Sunt în avion</div><div class="t2">Activează după ce se închid ușile</div></div><span class="tg"></span></div>
+            <div class="card" style="padding:16px">
+              <div style="display:flex;justify-content:space-between;align-items:flex-end">
+                <div><div class="lbl">Decolare</div><div style="font-size:34px;font-weight:820;letter-spacing:-.02em" class="num">10:40</div><div class="muted" style="font-size:13px;font-weight:600">Craiova · EET</div></div>
+                <div style="text-align:center;color:var(--accent-ink);padding-bottom:16px"><i data-i="plane" class="l"></i><div style="font-size:12px;font-weight:700;color:var(--text-2)">3 h 10 min</div></div>
+                <div style="text-align:right"><div class="lbl">Aterizare</div><div style="font-size:34px;font-weight:820;letter-spacing:-.02em" class="num">11:50</div><div class="muted" style="font-size:13px;font-weight:600">Londra · GMT</div></div>
+              </div>
+              <div class="divider" style="margin:14px 0"></div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+                <div><div class="lbl">Distanță</div><div style="font-weight:760;font-size:16px;margin-top:2px" class="num">1 975 km</div></div>
+                <div><div class="lbl">Avion</div><div style="font-weight:760;font-size:16px;margin-top:2px">A321neo</div></div>
+                <div><div class="lbl">Loc</div><div style="font-weight:760;font-size:16px;margin-top:2px">14C · culoar</div></div>
+              </div>
+            </div>
+            <div class="fmap">
+              <svg viewBox="0 0 340 176">
+                <path class="gl" d="M0 35h340M0 88h340M0 141h340M85 0v176M170 0v176M255 0v176"/>
+                <path d="M306 153Q165 55 19 19" fill="none" stroke="var(--text-3)" stroke-width="2" stroke-dasharray="4 5"/>
+                <g class="lm"><circle cx="217" cy="92" r="4"/><text x="224" y="96">Viena</text></g>
+                <g class="lm"><circle cx="160" cy="88" r="4"/><text x="118" y="104">München</text></g>
+                <g class="lm"><use href="#i-mountain" x="146" y="112" width="18" height="18" stroke="var(--text-2)" fill="none" stroke-width="2"/><text x="168" y="125">Alpi</text></g>
+                <g class="lm"><circle cx="77" cy="42" r="4"/><text x="84" y="46">Bruxelles</text></g>
+                <g class="ap"><circle cx="19" cy="19" r="6" fill="var(--text)"/><text x="30" y="16">LTN</text></g>
+                <g class="ap"><text x="282" y="172">CRA</text></g>
+                <g transform="translate(306 153) rotate(215)">
+                  <circle r="15" fill="var(--accent)" opacity=".3"/>
+                  <path d="M11 0 4-2-1-10h-3l2 8h-8l-2-3h-2l1 5-1 5h2l2-3h8l-2 8h3l5-8z" fill="var(--accent)" stroke="var(--route-casing)" stroke-width="1"/>
+                </g>
+              </svg>
+            </div>
+            <div class="card fact" style="padding:13px 14px"><span class="tile" style="background:var(--success-soft);color:var(--success)"><i data-i="cpu"></i></span><div><div class="t1">Asistentul merge și fără semnal</div><div class="t2">Întreabă-l orice despre zbor. Rulează direct pe telefon.</div></div></div>
+          </div>
+          <nav class="tabbar" data-a="flight"></nav>
+        </div></div></div>
+      </figure>
+      <figure class="shot" data-id="flight-dark" data-clone="flight" data-theme="dark">
+        <figcaption><h3><span class="tag">Dark</span>Zbor · în aer</h3><p class="note">Cifre mari, bară de progres, hartă schematică cu repere și un card cu un detaliu despre locul de dedesubt.</p></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ═════════════════════ ZBOR: STĂRI ═════════════════════ -->
+  <section class="sec">
+    <div class="sec-h"><h2>Zbor: precizie GPS</h2><p>Când poziția nu e sigură, ascundem cifrele nesigure în loc să afișăm date greșite.</p></div>
+    <div class="row">
+      <figure class="shot" data-id="gps-weak">
+        <figcaption><h3><span class="tag">Dark</span>GPS imprecis</h3><p class="note">Viteza și distanța se ascund. Timpul rămas trece pe estimarea din orar. Avionul de pe hartă devine o zonă estompată.</p></figcaption>
+        <div class="device"><div class="phone dark"><div class="screen">
+          <div class="sb" data-t="11:21" data-air="1"></div>
+          <div class="body" style="gap:10px">
+            <div class="hdr"><div><h1>Zbor</h1><div class="sub">W6 3541 · CRA → LTN</div></div><span class="ibtn" style="background:var(--accent);color:var(--on-accent);border-color:var(--accent)"><i data-i="sparkles"></i></span></div>
+            <div class="window-banner"><span class="tile"><i data-i="satellite"></i></span><div><div class="t1">Apropie-te de geam pentru o poziție mai bună</div><div class="t2">Semnal GPS slab · ±2,4 km · 3 sateliți</div></div></div>
+            <div class="metrics">
+              <div class="metric hide"><div class="lbl">Altitudine</div><div class="v">—</div><div class="h">ascuns · precizie slabă</div></div>
+              <div class="metric hide"><div class="lbl">Viteză la sol</div><div class="v">—</div><div class="h">ascuns · precizie slabă</div></div>
+              <div class="metric"><div class="lbl">Timp rămas</div><div class="v num">~1 h 31<span class="u">min</span></div><div class="h">estimat după orar</div></div>
+              <div class="metric hide"><div class="lbl">Distanță rămasă</div><div class="v">—</div><div class="h">ascuns · precizie slabă</div></div>
+            </div>
+            <div class="progrow"><span>CRA</span><div class="prog"><b style="width:42%;opacity:.45"></b></div><span>LTN</span></div>
+            <div class="fmap">
+              <svg viewBox="0 0 340 176">
+                <path class="gl" d="M0 35h340M0 88h340M0 141h340M85 0v176M170 0v176M255 0v176"/>
+                <path d="M306 153Q165 55 19 19" fill="none" stroke="var(--text-3)" stroke-width="2" stroke-dasharray="4 5"/>
+                <g class="lm"><circle cx="217" cy="92" r="4"/><text x="224" y="96">Viena</text></g>
+                <g class="lm"><circle cx="160" cy="88" r="4"/><text x="118" y="104">München</text></g>
+                <g class="lm"><circle cx="77" cy="42" r="4"/><text x="84" y="46">Bruxelles</text></g>
+                <g class="ap"><circle cx="306" cy="153" r="6" fill="var(--text)"/><text x="282" y="172">CRA</text></g>
+                <g class="ap"><circle cx="19" cy="19" r="6" fill="var(--text)"/><text x="30" y="16">LTN</text></g>
+                <ellipse cx="190" cy="80" rx="42" ry="26" fill="var(--warning)" opacity=".14" stroke="var(--warning)" stroke-dasharray="4 4"/>
+                <text x="190" y="84" text-anchor="middle" style="font:700 11px var(--font);fill:var(--warning)">poziție aproximativă</text>
+              </svg>
+            </div>
+            <div class="note-box"><i data-i="info"></i><span>Ascundem datele nesigure ca să nu-ți arătăm valori greșite. Trackerul revine automat când semnalul se îmbunătățește.</span></div>
+          </div>
+          <nav class="tabbar" data-a="flight"></nav>
+        </div></div></div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ═════════════════════ INSTRUMENTE & PROFIL ═════════════════════ -->
+  <section class="sec">
+    <div class="sec-h"><h2>Instrumente și Profil</h2><p>Verificarea bagajului cu camera, automatizări la aterizare și setări.</p></div>
+    <div class="row">
+
+      <figure class="shot" data-id="tools">
+        <figcaption><h3>Instrumente</h3><p class="note">Punctul de intrare pentru unelte, cu rezumatul regulilor de bagaj ale companiei.</p></figcaption>
+        <div class="device"><div class="phone light"><div class="screen">
+          <div class="sb" data-t="08:30"></div>
+          <div class="body">
+            <div class="hdr"><div><h1>Instrumente</h1><div class="sub">Pentru zborul W6 3541</div></div></div>
+            <div class="card toolcard">
+              <div class="top"><span class="tile acc"><i data-i="cube" class="l"></i></span><div><div class="t1">Verifică bagajul</div><div class="t2">Măsoară cu camera și compară cu regulile Wizz Air</div></div></div>
+              <span class="btn btn-primary"><i data-i="camera"></i>Deschide camera</span>
+            </div>
+            <div class="card toolcard">
+              <div class="top"><span class="tile" style="background:var(--info-soft);color:var(--info)"><i data-i="zap" class="l"></i></span><div style="flex:1"><div class="t1">Automatizări la aterizare</div><div class="t2">3 active · Mesaj pentru Tata pe WhatsApp</div></div><i data-i="chev" style="color:var(--text-3)"></i></div>
+            </div>
+            <div class="card">
+              <div class="lbl" style="margin-bottom:6px">Reguli bagaj · Wizz Air</div>
+              <div class="list">
+                <div class="li"><span class="tile"><i data-i="bag"></i></span><div class="tx"><div class="t1">Obiect personal</div><div class="t2">Sub scaunul din față · inclus</div></div><span class="num" style="font-weight:760">40×30×20</span></div>
+                <div class="li"><span class="tile"><i data-i="luggage"></i></span><div class="tx"><div class="t1">Bagaj de cabină</div><div class="t2">Plătit · max 10 kg</div></div><span class="num" style="font-weight:760">55×40×23</span></div>
+              </div>
+              <p style="font-size:12px;color:var(--text-2);margin-top:6px">Dimensiuni în cm. Verifică pe site-ul companiei înainte de zbor.</p>
+            </div>
+          </div>
+          <nav class="tabbar" data-a="tools"></nav>
+        </div></div></div>
+      </figure>
+
+      <figure class="shot" data-id="bag">
+        <figcaption><h3>Verifică bagajul</h3><p class="note">Camera e simulată, cu un cub 3D desenat în SVG peste valiză. Rezultatul poate fi Încape, La limită sau Nu încape, cu detalii pe fiecare dimensiune.</p></figcaption>
+        <div class="device"><div class="phone light"><div class="screen">
+          <div class="sb" data-t="08:31"></div>
+          <div class="body" style="gap:12px">
+            <div class="hdr"><span class="ibtn"><i data-i="chev-left"></i></span><h2 style="flex:1">Verifică bagajul</h2><span class="chip" style="height:40px"><b style="width:10px;height:10px;border-radius:50%;background:#C6007E;display:inline-block"></b>Wizz Air<i data-i="chev-down"></i></span></div>
+            <div class="bagcam">
+              <svg viewBox="0 0 358 300">
+                <!-- suitcase -->
+                <ellipse cx="185" cy="268" rx="104" ry="12" fill="#000" opacity=".35"/>
+                <path d="M118 84h20v-16a8 8 0 0 1 8-8h44a8 8 0 0 1 8 8v16h20" fill="none" stroke="#1E2732" stroke-width="7" stroke-linejoin="round"/>
+                <path d="M238 92l40-26v158l-40 34z" fill="#2B4A5E"/>
+                <rect x="104" y="92" width="134" height="166" rx="14" fill="#3D6A86"/>
+                <path d="M104 92h134l40-26H146z" fill="#4E7F9E"/>
+                <path d="M130 100v150M171 100v150M212 100v150" stroke="#2F566E" stroke-width="3"/>
+                <!-- 3D cube overlay -->
+                <g fill="none" stroke="#FFC629" stroke-width="2.5" stroke-linejoin="round">
+                  <path d="M96 84h150v180H96z"/>
+                  <path d="M144 54h150v180" stroke-dasharray="6 5"/>
+                  <path d="M144 54v180H96" stroke-dasharray="6 5" opacity=".7"/>
+                  <path d="M96 84l48-30M246 84l48-30M246 264l48-30"/>
+                </g>
+                <g fill="#FFC629"><circle cx="96" cy="84" r="4.5"/><circle cx="246" cy="84" r="4.5"/><circle cx="96" cy="264" r="4.5"/><circle cx="246" cy="264" r="4.5"/><circle cx="294" cy="54" r="4.5"/><circle cx="294" cy="234" r="4.5"/><circle cx="144" cy="54" r="4.5"/></g>
+                <g><rect x="145" y="270" width="52" height="22" rx="11" fill="#FFC629"/><text class="dimtag" x="155" y="285">29 cm</text></g>
+                <g><rect x="30" y="162" width="52" height="22" rx="11" fill="#FFC629"/><text class="dimtag" x="40" y="177">38 cm</text></g>
+                <g><rect x="282" y="110" width="52" height="22" rx="11" fill="#FFC629"/><text class="dimtag" x="292" y="125">19 cm</text></g>
+              </svg>
+              <div class="cam-hint" style="top:12px"><span class="p" style="font-size:12.5px;color:#fff"><span class="live"></span>Valiză detectată · ține telefonul nemișcat</span></div>
+            </div>
+            <div class="seg"><span class="on">Obiect personal</span><span>Cabină 10 kg</span></div>
+            <div class="card" style="padding:14px 16px">
+              <div class="res"><span class="tile"><i data-i="check" class="l"></i></span><div style="flex:1"><div class="big">Încape</div><div class="muted" style="font-size:13.5px;font-weight:600;margin-top:4px">limita: 40&nbsp;×&nbsp;30&nbsp;×&nbsp;20&nbsp;cm</div></div><span class="badge b-warning">1 cm marjă</span></div>
+              <div class="dims">
+                <div><div class="lbl">Înălțime</div><div class="v num">38 <small>/ 40</small></div></div>
+                <div class="w"><div class="lbl">Lățime</div><div class="v num">29 <small>/ 30</small></div></div>
+                <div><div class="lbl">Adâncime</div><div class="v num">19 <small>/ 20</small></div></div>
+              </div>
+            </div>
+            <span class="btn btn-primary" style="margin-top:auto"><i data-i="hash"></i>Generează dovadă</span>
+          </div>
+        </div></div></div>
+      </figure>
+
+      <figure class="shot" data-id="proof">
+        <figcaption><h3>Dovadă generată</h3><p class="note">Un card cu data, ora și hash-ul fotografiei, care poate fi arătat la poartă. Deocamdată e mock, iar companiile nu îl recunosc oficial.</p></figcaption>
+        <div class="device"><div class="phone light"><div class="screen">
+          <div class="sb" data-t="08:31"></div>
+          <div class="body">
+            <div class="hdr"><span class="ibtn"><i data-i="chev-left"></i></span><h2 style="flex:1">Dovadă bagaj</h2><span class="ibtn"><i data-i="share"></i></span></div>
+            <div class="card proof" style="padding:0">
+              <div class="ph">
+                <svg viewBox="0 0 358 150"><ellipse cx="179" cy="136" rx="60" ry="7" fill="#000" opacity=".35"/><rect x="138" y="46" width="78" height="90" rx="9" fill="#3D6A86"/><path d="M216 50l22-14v88l-22 18z" fill="#2B4A5E"/><path d="M138 46h78l22-14h-78z" fill="#4E7F9E"/><g fill="none" stroke="#FFC629" stroke-width="2"><path d="M132 40h90v100h-90z"/><path d="M132 40l26-16h90v100l-26 16M222 40l26-16"/></g></svg>
+                <span class="stamp badge b-success" style="height:28px;font-size:13px"><i data-i="check"></i>Încape</span>
+              </div>
+              <div style="padding:16px;display:flex;flex-direction:column;gap:12px">
+                <dl class="kv">
+                  <dt>Companie</dt><dd>Wizz Air</dd>
+                  <dt>Categorie</dt><dd>Obiect personal</dd>
+                  <dt>Limită</dt><dd class="num">40 × 30 × 20 cm</dd>
+                  <dt>Măsurat</dt><dd class="num">38 × 29 × 19 cm</dd>
+                  <dt>Data și ora</dt><dd class="num">31.10.2026 · 08:31:07</dd>
+                  <dt>Zbor</dt><dd>W6 3541 · CRA → LTN</dd>
+                </dl>
+                <div><div class="lbl" style="margin-bottom:6px">SHA-256 (fotografie + măsurători)</div><div class="hash">9f3a7c21 e84b55d0 1c6f2a9e 7b40d3c8 a21e9f04 66bd7e13 c08a4f5b 2d910d6e</div></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:auto"><span class="btn btn-secondary"><i data-i="download"></i>Salvează</span><span class="btn btn-primary"><i data-i="share"></i>Distribuie</span></div>
+          </div>
+        </div></div></div>
+      </figure>
+
+      <figure class="shot" data-id="automations">
+        <figcaption><h3>Automatizări la aterizare</h3><p class="note">Toggle-uri și un editor simplu de forma „Când → Fă → Către → Mesaj”. UI-ul explică de ce WhatsApp cere o atingere.</p></figcaption>
+        <div class="device"><div class="phone light"><div class="screen">
+          <div class="sb" data-t="08:33"></div>
+          <div class="body" style="gap:12px">
+            <div class="hdr"><span class="ibtn"><i data-i="chev-left"></i></span><h2 style="flex:1">Automatizări la aterizare</h2></div>
+            <div class="list card" style="padding:2px 16px">
+              <div class="li"><span class="tile" style="color:#1FAF5A"><i data-i="msg"></i></span><div class="tx"><div class="t1">Mesaj pentru Tata</div><div class="t2">WhatsApp · „Am aterizat la Londra”</div></div><span class="tg on"></span></div>
+              <div class="li"><span class="tile"><i data-i="clock"></i></span><div class="tx"><div class="t1">Ora locală și fusul orar</div><div class="t2">Arată diferența față de România</div></div><span class="tg on"></span></div>
+              <div class="li"><span class="tile"><i data-i="bell"></i></span><div class="tx"><div class="t1">Amintește-mi de modul avion</div><div class="t2">Notificare după aterizare</div></div><span class="tg on"></span></div>
+              <div class="li"><span class="tile"><i data-i="map"></i></span><div class="tx"><div class="t1">Harta aeroportului de sosire</div><div class="t2">Indisponibilă pentru LTN</div></div><span class="tg"></span></div>
+            </div>
+            <div class="card rule" style="border:1.5px solid var(--accent)">
+              <div style="display:flex;align-items:center;justify-content:space-between"><span class="lbl">Editează: Mesaj pentru Tata</span><i data-i="edit" class="s" style="color:var(--text-2)"></i></div>
+              <div class="rr"><span class="k">Când</span><span class="val"><i data-i="landing" class="s"></i>Aterizez<i data-i="chev-down" class="s"></i></span></div>
+              <div class="rr"><span class="k">Fă</span><span class="val"><i data-i="msg" class="s wa"></i>Trimite pe WhatsApp<i data-i="chev-down" class="s"></i></span></div>
+              <div class="rr"><span class="k">Către</span><span class="val"><i data-i="user" class="s"></i>Tata<i data-i="chev-down" class="s"></i></span></div>
+              <div class="rr"><span class="k">Mesaj</span><span class="val" style="background:var(--surface);border:1.5px solid var(--border)">Am aterizat la Londra ✈️</span></div>
+            </div>
+            <div class="note-box"><i data-i="info"></i><span><b>De ce o atingere?</b> WhatsApp nu permite aplicațiilor să trimită mesaje singure. Pregătim mesajul, iar tu îl trimiți dintr-o atingere.</span></div>
+          </div>
+          <nav class="tabbar" data-a="tools"></nav>
+        </div></div></div>
+      </figure>
+
+      <figure class="shot" data-id="profile">
+        <figcaption><h3>Profil și setări</h3><p class="note">Limbă, temă, biletele salvate și ștergerea datelor locale. Textul se mărește după setările sistemului.</p></figcaption>
+        <div class="device"><div class="phone light"><div class="screen">
+          <div class="sb" data-t="08:35"></div>
+          <div class="body" style="gap:14px">
+            <div class="hdr" style="justify-content:flex-start;gap:14px"><span class="avatar">AP</span><div><h1 style="font-size:24px">Profil</h1><div class="sub">Datele rămân doar pe acest telefon</div></div></div>
+            <div class="sect"><span class="lbl">Limbă</span><div class="seg"><span class="on">🇷🇴 Română</span><span>🇬🇧 English</span></div></div>
+            <div class="sect"><span class="lbl">Temă</span><div class="seg"><span class="on"><i data-i="refresh" class="s"></i>Auto</span><span><i data-i="sun" class="s"></i>Luminoasă</span><span><i data-i="moon" class="s"></i>Întunecată</span></div></div>
+            <div class="sect"><span class="lbl">Bilete salvate</span>
+              <div class="list card" style="padding:2px 16px">
+                <div class="li"><span class="tile acc"><i data-i="ticket"></i></span><div class="tx"><div class="t1">CRA → LTN · W6 3541</div><div class="t2">Sâm, 31 oct · 10:40 · 14C</div></div><span class="badge b-accent">Activ</span></div>
+                <div class="li"><span class="tile"><i data-i="ticket"></i></span><div class="tx"><div class="t1">LTN → CRA · W6 3542</div><div class="t2">Sâm, 7 nov · 12:35 · 22A</div></div><i data-i="chev" style="color:var(--text-3)"></i></div>
+              </div>
+            </div>
+            <div class="list card" style="padding:2px 16px">
+              <div class="li"><span class="tile"><i data-i="accessibility"></i></span><div class="tx"><div class="t1">Mărime text</div><div class="t2">Urmează setarea sistemului</div></div><i data-i="chev" style="color:var(--text-3)"></i></div>
+            </div>
+            <span class="btn btn-danger" style="margin-top:auto"><i data-i="trash"></i>Șterge toate datele locale</span>
+            <p style="font-size:12px;color:var(--text-3);text-align:center;margin-top:-6px">v0.1 · Craiova Hackathon V2.0</p>
+          </div>
+          <nav class="tabbar" data-a="profile"></nav>
+        </div></div></div>
+      </figure>
+
+    </div>
+  </section>
+
+  <!-- ═════════════════════ DESIGN SYSTEM ═════════════════════ -->
+  <section class="sec">
+    <div class="sec-h"><h2>Design system</h2><p>Tokenii de aici devin <code>src/theme/</code>. Nicio culoare nu e scrisă direct în componente.</p></div>
+    <div class="ds">
+
+      <div class="panel c12">
+        <h3>Accentul: Semnal #FFC629</h3>
+        <p>Un singur accent puternic, folosit doar pentru „ce faci acum”: pasul curent, ruta, butonul principal, timpul rămas.</p>
+        <div class="accent-hero">
+          <div class="accent-sw"><div><div class="nm">Semnal</div><div class="hx">#FFC629</div></div><div class="hx">text pe accent: #14110A · contrast ≈ 12 : 1</div></div>
+          <div class="accent-why">
+            <h4>De ce galben?</h4>
+            <ul>
+              <li><b>E limbajul aeroportului.</b> Indicatoarele de orientare din terminale sunt galben pe negru, deci pasagerii asociază deja galbenul cu „pe aici e drumul meu”.</li>
+              <li><b>Merge pe ambele teme.</b> Iese în evidență pe bleumarinul panourilor și în modul avion, fără să se schimbe între light și dark.</li>
+              <li><b>E calm.</b> Nu e roșu, deci nu sperie. Roșul îl păstrăm doar pentru urgențe reale, cum ar fi poarta care se închide în sub 30 de minute.</li>
+              <li><b>Regulă:</b> pe galben scriem mereu cu text închis. Galbenul nu apare niciodată ca text pe fundal alb; acolo folosim <code>accent-ink #8A5B00</code> (contrast 5,6 : 1).</li>
+            </ul>
+            <span class="sign"><i data-i="arrow-right"></i>Poarta 3 · Gate 3</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel c7">
+        <h3>Paleta</h3>
+        <p>Tokeni semantici, fiecare cu o valoare pentru light și una pentru dark.</p>
+        <table class="pal">
+          <thead><tr><th>Token</th><th>Light</th><th>Dark</th><th>Folosire</th></tr></thead>
+          <tbody>
+            <tr><td class="tk">bg</td><td><span class="sw"><i style="background:#F4F6F9"></i>#F4F6F9</span></td><td><span class="sw"><i style="background:#0A101C"></i>#0A101C</span></td><td class="use">Fundalul ecranului</td></tr>
+            <tr><td class="tk">surface</td><td><span class="sw"><i style="background:#FFFFFF"></i>#FFFFFF</span></td><td><span class="sw"><i style="background:#121A29"></i>#121A29</span></td><td class="use">Carduri, sheet, tab bar</td></tr>
+            <tr><td class="tk">surface-2</td><td><span class="sw"><i style="background:#EDF0F5"></i>#EDF0F5</span></td><td><span class="sw"><i style="background:#19233A"></i>#19233A</span></td><td class="use">Butoane secundare, câmpuri</td></tr>
+            <tr><td class="tk">text</td><td><span class="sw"><i style="background:#0E1726"></i>#0E1726</span></td><td><span class="sw"><i style="background:#F1F4F9"></i>#F1F4F9</span></td><td class="use">Text principal</td></tr>
+            <tr><td class="tk">text-2</td><td><span class="sw"><i style="background:#4B5668"></i>#4B5668</span></td><td><span class="sw"><i style="background:#A3AFC2"></i>#A3AFC2</span></td><td class="use">Text secundar, etichete</td></tr>
+            <tr><td class="tk">border</td><td><span class="sw"><i style="background:#DCE2EA"></i>#DCE2EA</span></td><td><span class="sw"><i style="background:#25314A"></i>#25314A</span></td><td class="use">Contururi, separatoare</td></tr>
+            <tr><td class="tk">board</td><td><span class="sw"><i style="background:#0E1726"></i>#0E1726</span></td><td><span class="sw"><i style="background:#19233A"></i>#19233A</span></td><td class="use">Panou „aeroport”: banner, boarding pass</td></tr>
+            <tr><td class="tk">accent</td><td><span class="sw"><i style="background:#FFC629"></i>#FFC629</span></td><td><span class="sw"><i style="background:#FFC629"></i>#FFC629</span></td><td class="use">Acțiunea curentă, ruta</td></tr>
+            <tr><td class="tk">accent-ink</td><td><span class="sw"><i style="background:#8A5B00"></i>#8A5B00</span></td><td><span class="sw"><i style="background:#FFD45C"></i>#FFD45C</span></td><td class="use">Accent folosit ca text sau iconiță</td></tr>
+            <tr><td class="tk">success</td><td><span class="sw"><i style="background:#11795A"></i>#11795A</span></td><td><span class="sw"><i style="background:#38D39F"></i>#38D39F</span></td><td class="use">Făcut, Încape, Offline OK</td></tr>
+            <tr><td class="tk">warning</td><td><span class="sw"><i style="background:#B25A00"></i>#B25A00</span></td><td><span class="sw"><i style="background:#FFA94D"></i>#FFA94D</span></td><td class="use">La limită, ai deviat, GPS slab</td></tr>
+            <tr><td class="tk">danger</td><td><span class="sw"><i style="background:#C22F2F"></i>#C22F2F</span></td><td><span class="sw"><i style="background:#FF6E6E"></i>#FF6E6E</span></td><td class="use">Sub 30 min, Nu încape, ștergere</td></tr>
+            <tr><td class="tk">info</td><td><span class="sw"><i style="background:#1F5FD0"></i>#1F5FD0</span></td><td><span class="sw"><i style="background:#7AAEFF"></i>#7AAEFF</span></td><td class="use">Poziția ta pe hartă, explicații</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel c5">
+        <h3>Tipografie</h3>
+        <p>Fontul sistemului: Roboto pe Android, SF Pro pe iOS. Cifrele sunt tabulare, iar dimensiunile urmează setarea sistemului de mărire a textului.</p>
+        <div class="type-row"><span class="spec">display · 56/800</span><span style="font-size:56px;font-weight:820;letter-spacing:-.03em;line-height:1">CRA → LTN</span></div>
+        <div class="type-row"><span class="spec">countdown · 38/800</span><span style="font-size:38px;font-weight:820;letter-spacing:-.025em;color:#8A5B00">1 h 58 min</span></div>
+        <div class="type-row"><span class="spec">title · 28/780</span><span style="font-size:28px;font-weight:780;letter-spacing:-.025em">Călătorie</span></div>
+        <div class="type-row"><span class="spec">headline · 18/720</span><span style="font-size:18px;font-weight:720">Control pașapoarte</span></div>
+        <div class="type-row"><span class="spec">body · 16/400</span><span style="font-size:16px">Lichide de max 100 ml, într-o pungă transparentă.</span></div>
+        <div class="type-row"><span class="spec">caption · 13/600</span><span style="font-size:13px;font-weight:600;color:#4B5668">Etaj 1 · lângă duty-free</span></div>
+        <div class="type-row"><span class="spec">label · 11.5/720 caps</span><span style="font-size:11.5px;font-weight:720;letter-spacing:.08em;text-transform:uppercase;color:#4B5668">Poarta · Îmbarcare</span></div>
+        <div class="type-row"><span class="spec">mono · 14.5/400</span><span style="font-family:var(--mono);font-size:14.5px">M1POPESCU/ANDREI</span></div>
+      </div>
+
+      <div class="panel c6">
+        <h3>Butoane, chip-uri, comutatoare</h3>
+        <p>Înălțime minimă 44 pt. Butonul principal (galben) apare o singură dată pe ecran.</p>
+        <div class="demo light">
+          <div class="demo-row"><span class="btn btn-primary" style="width:auto;padding:0 20px"><i data-i="route"></i>Începe călătoria</span><span class="btn btn-secondary" style="width:auto;padding:0 20px">Secundar</span><span class="btn btn-ghost" style="width:auto;padding:0 20px">Contur</span></div>
+          <div class="demo-row"><span class="btn btn-danger" style="width:auto;padding:0 20px"><i data-i="trash"></i>Șterge</span><span class="btn btn-secondary btn-sm"><i data-i="map" class="s"></i>Arată pe hartă</span><span class="tg on"></span><span class="tg"></span></div>
+          <div class="demo-row"><span class="chip on"><i data-i="toilet"></i>Toalete</span><span class="chip"><i data-i="gate"></i>Porți</span><span class="chip"><i data-i="plug"></i>Prize</span></div>
+        </div>
+        <div class="demo dark" style="margin-top:12px">
+          <div class="demo-row"><span class="btn btn-primary" style="width:auto;padding:0 20px"><i data-i="route"></i>Începe călătoria</span><span class="btn btn-secondary" style="width:auto;padding:0 20px">Secundar</span><span class="btn btn-ghost" style="width:auto;padding:0 20px">Contur</span></div>
+          <div class="demo-row"><span class="chip on"><i data-i="toilet"></i>Toalete</span><span class="chip"><i data-i="gate"></i>Porți</span><span class="tg on"></span><span class="tg"></span></div>
+        </div>
+      </div>
+
+      <div class="panel c6">
+        <h3>Badge-uri și carduri</h3>
+        <p>Statusurile au întotdeauna text și iconiță, nu doar culoare.</p>
+        <div class="demo light">
+          <div class="demo-row">
+            <span class="badge b-success"><i data-i="check"></i>Făcut</span>
+            <span class="badge b-accent">Acum</span>
+            <span class="badge b-neutral">Urmează</span>
+            <span class="badge b-neutral">Sărit</span>
+            <span class="badge b-success"><i data-i="check"></i>Încape</span>
+            <span class="badge b-warning"><i data-i="alert"></i>La limită</span>
+            <span class="badge b-danger"><i data-i="alert"></i>Nu încape</span>
+            <span class="badge b-info"><i data-i="info"></i>Non-Schengen</span>
+            <span class="offline" style="height:24px;font-size:12px"><i data-i="cpu" class="s"></i>Offline · pe telefon</span>
+          </div>
+          <div class="card" style="display:flex;gap:12px;align-items:center"><span class="tile acc"><i data-i="shield"></i></span><div style="flex:1"><div style="font-weight:720">Securitate</div><div class="muted" style="font-size:13px">Card: surface · rază 20 · umbră sm</div></div><span class="badge b-accent">~10 min</span></div>
+          <div class="board" style="padding:14px 16px"><div><div class="lbl">Board · panou aeroport</div><div class="big num" style="font-size:30px">1 h 58 min</div></div><div class="g"><div class="lbl">Poarta</div><div class="gn" style="font-size:36px">3</div></div></div>
+        </div>
+      </div>
+
+      <div class="panel c7">
+        <h3>Iconițe</h3>
+        <p>Set lucide-react-native, 24 pt, stroke 2, colțuri rotunjite. Fiecare are <code>accessibilityLabel</code> când nu are text alături.</p>
+        <div class="iconsg">
+          <div><i data-i="route"></i>Călătorie</div><div><i data-i="map"></i>Hartă</div><div><i data-i="plane"></i>Zbor</div><div><i data-i="wrench"></i>Instrumente</div><div><i data-i="user"></i>Profil</div>
+          <div><i data-i="scan"></i>Scanează</div><div><i data-i="ticket"></i>Bilet</div><div><i data-i="shield"></i>Securitate</div><div><i data-i="passport"></i>Pașaport</div><div><i data-i="gate"></i>Poartă</div>
+          <div><i data-i="toilet"></i>Toalete</div><div><i data-i="bag"></i>Magazine</div><div><i data-i="cig"></i>Fumat</div><div><i data-i="plug"></i>Prize</div><div><i data-i="info"></i>Info</div>
+          <div><i data-i="stairs"></i>Scară</div><div><i data-i="elevator"></i>Lift</div><div><i data-i="turn-left"></i>Viraj</div><div><i data-i="satellite"></i>GPS</div><div><i data-i="cpu"></i>Pe telefon</div>
+          <div><i data-i="sparkles"></i>Asistent</div><div><i data-i="cube"></i>Bagaj 3D</div><div><i data-i="zap"></i>Automatizare</div><div><i data-i="landing"></i>Aterizare</div><div><i data-i="alert"></i>Atenție</div>
+        </div>
+      </div>
+
+      <div class="panel c5">
+        <h3>Spațiere, raze, ținte</h3>
+        <p>Grilă de 4 pt. Marginea ecranului e de 16 pt, iar distanța dintre carduri de 12–14 pt.</p>
+        <div class="space">
+          <div><b style="width:4px"></b>xs · 4</div><div><b style="width:8px"></b>sm · 8</div><div><b style="width:12px"></b>md · 12</div><div><b style="width:16px"></b>lg · 16</div><div><b style="width:24px"></b>xl · 24</div><div><b style="width:32px"></b>2xl · 32</div>
+        </div>
+        <div class="radii"><div style="border-radius:10px">10</div><div style="border-radius:14px">14</div><div style="border-radius:20px">20</div><div style="border-radius:26px">26</div><div style="border-radius:38px">pill</div></div>
+        <div class="target"><div class="box"><span class="chip" style="height:36px">Porți</span></div><span style="font-size:14px;color:var(--doc-muted);max-width:240px">Ținta de atingere are minimum 44 × 44 pt, chiar dacă elementul vizibil e mai mic (hitSlop).</span></div>
+      </div>
+
+      <div class="panel c12">
+        <h3>Stări: gol, încărcare, eroare</h3>
+        <p>Fiecare ecran are aceste trei stări, construite din aceeași componentă <code>EmptyState</code>, plus skeleton-uri.</p>
+        <div class="states light">
+          <div class="state"><span class="ill"><i data-i="ticket" class="xl"></i></span><h4>Niciun zbor activ</h4><p>Adaugă un bilet ca să vezi pașii prin aeroport.</p><span class="btn btn-primary btn-sm"><i data-i="plus" class="s"></i>Adaugă bilet</span></div>
+          <div class="state"><div class="skel"><b style="width:60%;height:22px"></b><b style="height:90px;border-radius:16px"></b><b style="width:85%"></b><b style="width:70%"></b><b style="width:40%"></b></div><p style="margin-top:8px">Se încarcă harta terminalului…</p></div>
+          <div class="state"><span class="ill" style="background:var(--danger-soft);color:var(--danger)"><i data-i="wifi-off" class="xl"></i></span><h4>Nu am putut încărca harta</h4><p>Fișierul terminalului lipsește sau e invalid. Datele tale sunt în siguranță.</p><span class="btn btn-secondary btn-sm"><i data-i="refresh" class="s"></i>Reîncearcă</span></div>
+        </div>
+      </div>
+
+      <div class="panel c12">
+        <h3>Principii</h3>
+        <div class="principles">
+          <div><b>Critic = mare</b><span>Poarta, ora și timpul rămas sunt cel mai mare text de pe ecran și se citesc dintr-o privire, din mers.</span></div>
+          <div><b>Un singur accent</b><span>Galbenul marchează doar acțiunea curentă. Dacă totul e galben, nimic nu mai iese în evidență.</span></div>
+          <div><b>Sincer cu incertitudinea</b><span>Punctul de pe hartă devine o zonă când σ crește, iar trackerul ascunde cifrele când GPS-ul e slab.</span></div>
+          <div><b>Tokeni, nu culori</b><span>Light, dark și modul avion sunt doar seturi diferite de tokeni. Componentele rămân identice.</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  // 1) Clone screens for light/dark comparison
+  document.querySelectorAll('figure[data-clone]').forEach(function(fig){
+    var src=document.querySelector('figure[data-id="'+fig.dataset.clone+'"] .device');
+    var dev=src.cloneNode(true);
+    var ph=dev.querySelector('.phone');
+    ph.classList.remove('light','dark');ph.classList.add(fig.dataset.theme);
+    fig.appendChild(dev);
+  });
+  // 2) Status bars
+  document.querySelectorAll('.sb').forEach(function(sb){
+    var air=sb.dataset.air;
+    sb.innerHTML='<span class="num">'+sb.dataset.t+'</span><span class="r">'+
+      (air?'<i data-i="plane"></i>':'<i data-i="signal"></i><i data-i="wifi"></i>')+'<span class="bat"></span></span>';
+  });
+  // 3) Tab bars
+  var tabs=[['journey','route','Călătorie'],['map','map','Hartă'],['flight','plane','Zbor'],['tools','wrench','Instrumente'],['profile','user','Profil']];
+  document.querySelectorAll('nav.tabbar').forEach(function(nav){
+    nav.setAttribute('aria-label','Navigare principală');
+    nav.innerHTML=tabs.map(function(t){return '<span class="tab'+(t[0]===nav.dataset.a?' on':'')+'"><span class="pill"><i data-i="'+t[1]+'"></i></span>'+t[2]+'</span>';}).join('');
+  });
+  // 4) Icons
+  document.querySelectorAll('i[data-i]').forEach(function(el){
+    var cls=('ic '+el.className).trim(), st=el.getAttribute('style');
+    el.outerHTML='<svg class="'+cls+'"'+(st?' style="'+st+'"':'')+' aria-hidden="true"><use href="#i-'+el.dataset.i+'"/></svg>';
+  });
+  // 5) Single-screen export: wireframes.html?screen=<id>
+  var id=new URLSearchParams(location.search).get('screen');
+  if(id){
+    var fig=document.querySelector('figure[data-id="'+id+'"]');
+    if(fig){
+      var dev=fig.querySelector('.device');
+      document.body.classList.add('single');
+      document.body.replaceChildren(document.getElementById('sprite'),dev);
+    }
+  }
+})();
+</script>
+</body>
+</html>
