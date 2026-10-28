@@ -1,0 +1,5 @@
+# Scripturile de shell trebuie să rămână cu LF ca să ruleze pe macOS/Linux
+AirportApp/android/gradlew text eol=lf
+*.sh text eol=lf
+# Fișierele .bat au nevoie de CRLF pe Windows
+*.bat text eol=crlf
