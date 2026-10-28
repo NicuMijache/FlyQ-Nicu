@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirportApp — Palete liquid glass</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--font:"Inter","SF Pro Text","Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace}
+body{font-family:var(--font);background:#F2F3F6;color:#11151F;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1500px;margin:0 auto;padding:48px 40px 96px}
+.head h1{font-size:44px;font-weight:800;letter-spacing:-.03em}
+.head p{color:#5A6170;font-size:17px;max-width:900px;margin-top:10px;line-height:1.5}
+.rules{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:28px}
+.rules div{background:#fff;border:1px solid #E1E4EA;border-radius:18px;padding:16px;font-size:14px;color:#4A5160;line-height:1.45}
+.rules b{display:block;color:#11151F;font-size:15px;margin-bottom:4px}
+.pal{margin-top:64px;display:grid;grid-template-columns:330px 1fr;gap:36px;align-items:start;background:#fff;border:1px solid #E1E4EA;border-radius:28px;padding:32px}
+.pal.rec{border:2px solid #2E5BFF}
+.info h2{font-size:28px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.info .tag{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#E8EEFF;color:#1F3FBF;letter-spacing:.02em}
+.info .mood{color:#5A6170;font-size:15px;margin-top:6px;font-weight:600}
+.info ul{margin:16px 0 0 18px;font-size:14.5px;color:#3A4150;line-height:1.5;display:flex;flex-direction:column;gap:6px}
+.sw{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:20px}
+.sw div{display:flex;align-items:center;gap:8px;font-size:12px;font-family:var(--mono);color:#3A4150}
+.sw i{width:26px;height:26px;border-radius:8px;border:1px solid rgba(0,0,0,.1);flex:none}
+.sw span b{display:block;font-family:var(--font);font-size:11px;color:#7A8090;font-weight:600}
+.phones{display:flex;gap:28px;flex-wrap:wrap}
+
+/* ───────── Mini phone ───────── */
+.ph{width:320px;height:680px;border-radius:46px;padding:10px;background:#0A0B0F;box-shadow:0 30px 60px -20px rgba(10,15,30,.45)}
+.scr{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;color:var(--text);
+  background:
+   radial-gradient(60% 40% at 10% 8%,var(--b1) 0%,transparent 70%),
+   radial-gradient(55% 45% at 95% 30%,var(--b2) 0%,transparent 70%),
+   radial-gradient(70% 45% at 30% 95%,var(--b3) 0%,transparent 70%),
+   var(--bg);
+  display:flex;flex-direction:column;padding:0 14px}
+.light{--glass:rgba(255,255,255,.46);--glass-b:rgba(255,255,255,.75);--glass-hi:rgba(255,255,255,.95);--glass-sh:rgba(20,30,60,.10);--line:rgba(10,20,50,.08)}
+.dark{--glass:rgba(255,255,255,.08);--glass-b:rgba(255,255,255,.16);--glass-hi:rgba(255,255,255,.25);--glass-sh:rgba(0,0,0,.35);--line:rgba(255,255,255,.08)}
+.glass{position:relative;background:var(--glass);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
+  border:1px solid var(--glass-b);box-shadow:inset 0 1px 0 var(--glass-hi),0 10px 30px var(--glass-sh);overflow:hidden}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(135deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 70%,rgba(255,255,255,.12) 100%)}
+.dark .glass::before{background:linear-gradient(135deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 72%,rgba(255,255,255,.06) 100%)}
+.sb{height:40px;display:flex;justify-content:space-between;align-items:center;padding:4px 14px 0;font-size:13px;font-weight:650;flex:none}
+.hd{display:flex;justify-content:space-between;align-items:center;margin:4px 0 12px}
+.hd h3{font-size:26px;font-weight:800;letter-spacing:-.025em}
+.hd small{display:block;font-size:12px;color:var(--text2);font-weight:600;margin-top:1px}
+.rb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cd{border-radius:26px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.lb{font-size:10.5px;font-weight:720;letter-spacing:.08em;text-transform:uppercase;color:var(--text2)}
+.big{font-size:34px;font-weight:820;letter-spacing:-.03em;line-height:1.05;margin-top:2px}
+.gate{margin-left:auto;text-align:center;padding-left:14px;border-left:1px solid var(--line)}
+.gate b{display:block;font-size:38px;font-weight:820;line-height:1;color:var(--accent)}
+.steps{border-radius:24px;padding:4px 14px;margin-top:10px}
+.st{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;font-weight:650}
+.st:last-child{border-bottom:0}
+.st .d{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;border:1.5px solid var(--line)}
+.st .d .ic{width:14px;height:14px;stroke-width:2.6}
+.st.ok .d{background:var(--success);border-color:var(--success);color:#fff}
+.st.now .d{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
+.st .t{margin-left:auto;font-size:12px;color:var(--text2);font-weight:650}
+.st .chip{margin-left:auto;font-size:11.5px;font-weight:720;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent-text)}
+.map{border-radius:24px;margin-top:10px;height:118px;perspective:520px}
+.plane{position:absolute;left:50%;top:50%;width:230px;height:150px;margin:-75px 0 0 -115px;transform:rotateX(60deg) rotateZ(-32deg) scale(.82);transform-style:preserve-3d;border-radius:14px;
+  background:color-mix(in srgb,var(--text) 6%,transparent);border:1.5px solid color-mix(in srgb,var(--text) 18%,transparent)}
+.blk{position:absolute;border-radius:6px;background:color-mix(in srgb,var(--text) 12%,var(--bg));box-shadow:0 7px 0 color-mix(in srgb,var(--text) 28%,var(--bg)),0 12px 14px rgba(0,0,0,.18);transform:translateZ(7px)}
+.route{position:absolute;inset:0}
+.route svg{width:100%;height:100%;overflow:visible}
+.me{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--accent);border:2.5px solid #fff;transform:translateZ(14px) rotateZ(32deg) rotateX(-56deg);box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 22%,transparent)}
+.maplab{position:absolute;left:14px;top:12px;font-size:12px;font-weight:720;display:flex;gap:6px;align-items:center}
+.maplab span{padding:3px 8px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-b);font-size:11px}
+.cta{margin-top:12px;height:50px;border-radius:25px;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:740;font-size:15px;position:relative;overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 20px color-mix(in srgb,var(--accent) 40%,transparent)}
+.cta::before{content:"";position:absolute;left:0;right:0;top:0;height:50%;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0))}
+.tabs{position:absolute;left:14px;right:14px;bottom:14px;height:62px;border-radius:31px;display:flex;align-items:center;justify-content:space-around;padding:0 6px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:650;color:var(--text2);width:56px;height:50px;justify-content:center;border-radius:25px}
+.tab.on{color:var(--accent-text);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.tab .ic{width:20px;height:20px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+ <symbol id="i-passport" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17h8"/></symbol>
+ <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+ <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.1 4.6 9.9 2.4a2 2 0 0 0-1.8 0L3.6 4.7A1 1 0 0 0 3 5.6v14.8a1 1 0 0 0 1.4.9l4.5-2.3a2 2 0 0 1 1.8 0l4.2 2.1a2 2 0 0 0 1.8 0l4.5-2.3a1 1 0 0 0 .6-.9V3.6a1 1 0 0 0-1.4-.9l-4.5 2.3a2 2 0 0 1-1.8 0Z"/><path d="M15 5.8v15M9 3.2v15"/></symbol>
+ <symbol id="i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol>
+ <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.13 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+ <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></symbol>
+</defs></svg>
+
+<div class="wrap">
+  <div class="head">
+    <h1>Palete pentru liquid glass</h1>
+    <p>Patru direcții de culoare, fiecare în light și dark. Sticla are nevoie de un fundal colorat în spate ca să „prindă viață”, așa că fiecare paletă are un fundal cu 3 pete de culoare, o sticlă translucidă deasupra și un singur accent pentru acțiunea curentă. Harta arată și ideea de 2.5D: podea înclinată și zone extrudate.</p>
+    <div class="rules">
+      <div><b>Fundal viu, sticlă calmă</b>Culoarea stă în fundal. Cardurile sunt sticlă albă translucidă, cu blur și un reflex sus.</div>
+      <div><b>Un singur accent</b>Doar pentru pasul curent, rută, butonul principal și tab-ul activ.</div>
+      <div><b>Text mereu pe sticlă</b>Nu punem text direct pe fundalul colorat, ca să rămână lizibil oriunde.</div>
+      <div><b>Bară de tab-uri plutitoare</b>O capsulă de sticlă desprinsă de margini, ca în iOS 26.</div>
+    </div>
+  </div>
+  <div id="list"></div>
+</div>
+
+<script>
+var P=[
+ {id:'craiova',name:'Alb-albastru',tag:'Recomandat',mood:'Calm · de încredere · local',
+  why:['Albastrul e culoarea aviației și a încrederii, iar alb-albastru e și identitatea Craiovei: un detaliu pe care juriul îl va observa.','Albastrul electric pe sticlă albă arată foarte „iOS nativ”.','În dark, fundalul indigo-violet arată ca cerul de noapte văzut de la geamul avionului.'],
+  light:{bg:'#EEF3FF',b1:'#8DB6FF',b2:'#C3B5FF',b3:'#A8E6FF',text:'#0B1430',text2:'#4A5677',accent:'#2E5BFF',accentText:'#2448D8',onAccent:'#FFFFFF',success:'#0E9F6E'},
+  dark:{bg:'#060B1E',b1:'#1F3FA8',b2:'#4B2FA0',b3:'#0E5A8A',text:'#F2F5FF',text2:'#A9B3D1',accent:'#7C96FF',accentText:'#A9BBFF',onAccent:'#081133',success:'#34D399'}},
+ {id:'sunset',name:'Apus pe pistă',tag:'Cald',mood:'Emoțional · vacanță · prietenos',
+  why:['Coral pe fundal piersică și roz evocă vacanța și plecarea, nu biroul.','E foarte memorabil în demo și se diferențiază de aplicațiile companiilor aeriene, care sunt aproape toate albastre.','Riscul: coralul e aproape de roșul de alertă, deci urgențele au nevoie de alt semnal (iconiță și formă).'],
+  light:{bg:'#FFF3EE',b1:'#FFB199',b2:'#FF9EC0',b3:'#D7B8FF',text:'#2A1020',text2:'#6E4A5C',accent:'#D9441C',accentText:'#B8360F',onAccent:'#FFFFFF',success:'#128C5E'},
+  dark:{bg:'#140A1F',b1:'#7A2350',b2:'#3D1F78',b3:'#A2452A',text:'#FFF1EC',text2:'#C7A9B6',accent:'#FF8A5C',accentText:'#FFAA85',onAccent:'#2A0E05',success:'#4ADE9B'}},
+ {id:'aurora',name:'Aurora',tag:'Tech',mood:'Proaspăt · tehnologic · zbor de noapte',
+  why:['Teal și verde-mentă, ca o auroră boreală. Comunică ideea de „AI pe telefon” și inovație.','În dark, la modul avion, e spectaculos.','Riscul: teal-ul se poate confunda cu verdele de „făcut”, deci succesul folosește un verde mai cald.'],
+  light:{bg:'#EEFBF7',b1:'#8FE8D0',b2:'#9CC2FF',b3:'#D6F59E',text:'#062421',text2:'#3F5F5A',accent:'#0E7C86',accentText:'#0A6A73',onAccent:'#FFFFFF',success:'#1F9D55'},
+  dark:{bg:'#021214',b1:'#0B5D57',b2:'#123A80',b3:'#3C6E1A',text:'#E9FFFA',text2:'#9FC7C0',accent:'#3DE0C8',accentText:'#6BEBD7',onAccent:'#032421',success:'#7EE787'}},
+ {id:'gold',name:'Ora de aur',tag:'Evoluție v1',mood:'Semnalistică · cald · premium',
+  why:['Păstrează ideea galbenului din semnalistica aeroportului, dar mai cald și mai elegant, pe sticlă.','În dark, chihlimbarul pe bleumarin arată ca un panou de plecări premium.','Riscul: în light, galbenul pe fundal crem are contrast slab, așa că textul pe accent e mereu închis.'],
+  light:{bg:'#FFF8EA',b1:'#FFD27A',b2:'#FFB59A',b3:'#FFE9B0',text:'#1E1609',text2:'#6B5A3E',accent:'#F5A300',accentText:'#8A5B00',onAccent:'#1E1609',success:'#2F855A'},
+  dark:{bg:'#0B0F1C',b1:'#6B4A0E',b2:'#23305E',b3:'#5A2A1C',text:'#FFF6E3',text2:'#C9BC9F',accent:'#FFC233',accentText:'#FFD166',onAccent:'#1E1609',success:'#5EE38D'}}
+];
+function ic(n){return '<svg class="ic"><use href="#i-'+n+'"/></svg>'}
+function vars(c){return '--bg:'+c.bg+';--b1:'+c.b1+';--b2:'+c.b2+';--b3:'+c.b3+';--text:'+c.text+';--text2:'+c.text2+';--accent:'+c.accent+';--accent-text:'+c.accentText+';--on-accent:'+c.onAccent+';--success:'+c.success}
+function phone(c,mode){
+ return '<div class="ph"><div class="scr '+mode+'" style="'+vars(c)+'">'+
+  '<div class="sb"><span>08:22</span><span>●●● ▮</span></div>'+
+  '<div class="hd"><div><h3>Călătorie</h3><small>W6 3541 · CRA → LTN · 14C</small></div><span class="rb glass">'+ic('ticket')+'</span></div>'+
+  '<div class="cd glass"><div><div class="lb">Poarta se închide în</div><div class="big">1 h 58 min</div><div style="font-size:12px;color:var(--text2);font-weight:600;margin-top:2px">la 10:20 · îmbarcare 10:00</div></div><div class="gate"><div class="lb">Poarta</div><b>3</b></div></div>'+
+  '<div class="steps glass">'+
+   '<div class="st ok"><span class="d">'+ic('check')+'</span>Ajungi la aeroport<span class="t">08:14</span></div>'+
+   '<div class="st now"><span class="d">'+ic('shield')+'</span>Securitate<span class="chip">Acum · ~10 min</span></div>'+
+   '<div class="st"><span class="d">'+ic('passport')+'</span>Control pașapoarte<span class="t">~8 min</span></div>'+
+  '</div>'+
+  '<div class="map glass"><div class="maplab">Etaj 0 <span>2.5D</span></div><div class="plane">'+
+   '<div class="blk" style="left:14px;top:12px;width:80px;height:34px"></div>'+
+   '<div class="blk" style="left:120px;top:12px;width:96px;height:34px"></div>'+
+   '<div class="blk" style="left:14px;top:96px;width:60px;height:40px"></div>'+
+   '<div class="blk" style="left:150px;top:92px;width:66px;height:44px"></div>'+
+   '<div class="route"><svg viewBox="0 0 230 150"><path d="M110 148V70H104V20" fill="none" stroke="'+c.accent+'" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'+
+   '<div class="me" style="left:103px;top:104px"></div>'+
+  '</div></div>'+
+  '<div class="cta">'+ic('map')+'Arată pe hartă</div>'+
+  '<div class="tabs glass">'+
+   '<span class="tab on">'+ic('route')+'Călătorie</span><span class="tab">'+ic('map')+'Hartă</span><span class="tab">'+ic('plane')+'Zbor</span><span class="tab">'+ic('sparkles')+'Asistent</span><span class="tab">'+ic('user')+'Profil</span>'+
+  '</div>'+
+ '</div></div>';
+}
+function sw(c,mode){
+ var k=[['Fundal','bg'],['Pată 1','b1'],['Pată 2','b2'],['Pată 3','b3'],['Accent','accent'],['Text','text']];
+ return k.map(function(x){return '<div><i style="background:'+c[x[1]]+'"></i><span><b>'+x[0]+' · '+mode+'</b>'+c[x[1]]+'</span></div>'}).join('');
+}
+document.getElementById('list').innerHTML=P.map(function(p){
+ return '<section class="pal'+(p.tag==='Recomandat'?' rec':'')+'" data-id="'+p.id+'"><div class="info"><h2>'+p.name+' <span class="tag">'+p.tag+'</span></h2><div class="mood">'+p.mood+'</div><ul>'+p.why.map(function(w){return '<li>'+w+'</li>'}).join('')+'</ul><div class="sw">'+sw(p.light,'light')+sw(p.dark,'dark')+'</div></div><div class="phones">'+phone(p.light,'light')+phone(p.dark,'dark')+'</div></section>';
+}).join('');
+</script>
+</body>
+</html>
