@@ -1,7 +1,9 @@
 import { createBottomTabNavigator, type BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { DefaultTheme, NavigationContainer, type Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useState } from 'react';
 import { StatusBar, StyleSheet } from 'react-native';
+import { FlyQSplashIntro } from '../components/brand/FlyQSplashIntro';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Screen } from '../components/Layout';
@@ -91,6 +93,8 @@ function RootNavigator() {
 }
 
 export default function App() {
+  // Animația de pornire stă peste aplicație și se demontează singură după intrarea „prin lentilă”
+  const [showSplash, setShowSplash] = useState(true);
   return (
     <GestureHandlerRootView style={styles.fill}>
       <SafeAreaProvider>
@@ -99,6 +103,7 @@ export default function App() {
         <NavigationContainer theme={navTheme}>
           <RootNavigator />
         </NavigationContainer>
+        {showSplash ? <FlyQSplashIntro onDone={() => setShowSplash(false)} /> : null}
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

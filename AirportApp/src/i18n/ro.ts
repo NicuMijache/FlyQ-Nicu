@@ -2,6 +2,11 @@
 // Parametrii se scriu {nume} și se înlocuiesc de t(key, { nume }).
 export const ro = {
   'app.name': 'Aeroportul Craiova',
+  'app.brand': 'FlyQ',
+  'splash.subtitle': 'Aeroportul Internațional Craiova',
+  'loader.ticket': 'Verificăm cartea de îmbarcare…',
+  'loader.route': 'Calculăm ruta spre {target}…',
+  'loader.flight': 'Actualizăm poziția zborului…',
   'common.back': 'Înapoi',
   'common.retry': 'Reîncearcă',
   'common.loading': 'Se încarcă…',

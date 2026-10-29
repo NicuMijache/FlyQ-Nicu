@@ -7,6 +7,8 @@ import { AppText } from '../components/AppText';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { ErrorBanner } from '../components/ErrorBanner';
+import { FlyQLoader } from '../components/brand/FlyQLoader';
+import { useBriefLoading } from '../components/brand/useBriefLoading';
 import { Glass } from '../components/Glass';
 import { ScrollScreen, ScreenHeader } from '../components/Layout';
 import { useT, type TranslationKey } from '../i18n';
@@ -34,19 +36,22 @@ export function PasteScreen() {
   const parsed = useMemo(() => (code.length ? parseBcbp(code) : null), [code]);
   const length = code.replace(/[\r\n]+$/, '').length;
 
-  const submit = () => {
-    const result = addTicket(code, code === DEMO_BCBP);
-    if (!result.ok) {
-      setSubmitError(
-        result.error === 'flightNotFound'
-          ? t('add.notFound', { flight: result.flight ?? '' })
-          : t(`paste.err.${result.error}` as TranslationKey),
-      );
-    }
-  };
+  const [verifying, runAfterLoader] = useBriefLoading();
+  const submit = () =>
+    runAfterLoader(() => {
+      const result = addTicket(code, code === DEMO_BCBP);
+      if (!result.ok) {
+        setSubmitError(
+          result.error === 'flightNotFound'
+            ? t('add.notFound', { flight: result.flight ?? '' })
+            : t(`paste.err.${result.error}` as TranslationKey),
+        );
+      }
+    });
 
   return (
-    <ScrollScreen bottomInset="safeArea" column="columnNarrow">
+    <>
+      <ScrollScreen bottomInset="safeArea" column="columnNarrow">
       <ScreenHeader title={t('paste.title')} titleSize="headline" onBack={() => navigation.goBack()} />
       <View style={styles.group}>
         <AppText variant="label">{t('paste.label')}</AppText>
@@ -109,7 +114,9 @@ export function PasteScreen() {
           {t('paste.standard')}
         </AppText>
       </View>
-    </ScrollScreen>
+      </ScrollScreen>
+      {verifying ? <FlyQLoader variant="overlay" message={t('loader.ticket')} /> : null}
+    </>
   );
 }
 

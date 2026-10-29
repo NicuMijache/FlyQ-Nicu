@@ -27,7 +27,7 @@ import { Glass } from '../Glass';
 import { pressFeedback } from '../press';
 import { ErrorBanner } from '../ErrorBanner';
 import { EmptyState } from '../Layout';
-import { SkeletonCard } from '../Skeleton';
+import { FlyQLoader } from '../brand/FlyQLoader';
 import { MapPlaceholder } from './MapPlaceholder';
 
 const WALK_SPEED_MS = 1.3;
@@ -50,6 +50,12 @@ export function MapPanel({ targetNodeId, showDebug, onFloorLabel }: Props) {
   // Etajul ales manual rămâne valabil doar cât utilizatorul e pe același etaj (derivat, fără efect)
   const [manual, setManual] = useState<{ floor: number; userFloor: number } | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  // La prima deschidere, un loader scurt (500 ms) cât se pregătește ruta spre destinație
+  const [warm, setWarm] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setWarm(true), 500);
+    return () => clearTimeout(id);
+  }, []);
 
   const terminal = useMemo(() => {
     try {
@@ -69,6 +75,7 @@ export function MapPanel({ targetNodeId, showDebug, onFloorLabel }: Props) {
   const userFloor = position?.floor ?? route?.points[0]?.floor ?? 0;
   const floor = manual && manual.userFloor === userFloor ? manual.floor : userFloor;
   const floorInfo = terminal?.floors.find(f => f.id === floor);
+  const targetLabel = localized(terminal?.nodes.find(n => n.id === targetNodeId)?.landmark);
   useEffect(() => {
     if (floorInfo) onFloorLabel?.(localized(floorInfo.name));
   }, [floorInfo, localized, onFloorLabel]);
@@ -95,7 +102,13 @@ export function MapPanel({ targetNodeId, showDebug, onFloorLabel }: Props) {
   return (
     <View style={styles.fill}>
       <View style={styles.mapArea}>
-        <MapPlaceholder floor={floor} route={route} position={position} targetNodeId={targetNodeId} showDebug={showDebug} />
+        {warm ? (
+          <MapPlaceholder floor={floor} route={route} position={position} targetNodeId={targetNodeId} showDebug={showDebug} />
+        ) : (
+          <Glass style={styles.loaderBox}>
+            <FlyQLoader variant="inline" message={t('loader.route', { target: targetLabel })} />
+          </Glass>
+        )}
 
         {offRoute && (
           <Animated.View entering={FadeIn} exiting={FadeOut} style={styles.offRoute} accessibilityLiveRegion="assertive">
@@ -148,7 +161,7 @@ export function MapPanel({ targetNodeId, showDebug, onFloorLabel }: Props) {
           </View>
         </BottomSheet>
       ) : (
-        <SkeletonCard lines={2} />
+        <FlyQLoader variant="inline" message={t('loader.route', { target: targetLabel })} />
       )}
     </View>
   );
@@ -209,6 +222,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1, gap: spacing.md },
   flex: { flex: 1 },
   mapArea: { flex: 1, minHeight: 200 },
+  loaderBox: { flex: 1, minHeight: 200, alignItems: 'center', justifyContent: 'center' },
   offRoute: { position: 'absolute', left: spacing.md, right: 72, top: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, borderRadius: radii.lg, backgroundColor: colors.warningGlass, borderWidth: 1.5, borderColor: colors.warning },
   floors: { position: 'absolute', right: spacing.md, top: spacing.md, padding: 4, gap: 2 },
   floorBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },

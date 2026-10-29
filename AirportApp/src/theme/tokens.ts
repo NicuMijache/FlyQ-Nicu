@@ -71,6 +71,10 @@ export const colors = {
   mapRelief: '#8C97B5',
   mapRiver: '#B3CBF6',
   mapLabelBg: 'rgba(255,255,255,0.88)',
+  // Animația de pornire și loader-ul
+  splashTop: '#E8F0FE',
+  splashMid: '#EEF2FF',
+  scrim: 'rgba(11,20,48,0.18)',
   // Logo FlyQ (design/logo/02-avion): gradientul semnului și al literelor
   brandLight: '#6FA8FF',
   brandDeep: '#1B2F8F',

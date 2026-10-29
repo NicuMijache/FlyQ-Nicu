@@ -25,7 +25,7 @@ import { FlightRouteMap } from '../components/FlightRouteMap';
 import { Glass } from '../components/Glass';
 import { pressFeedback } from '../components/press';
 import { EmptyState, ListRow, RoundButton, Screen, ScrollScreen, ScreenHeader } from '../components/Layout';
-import { SkeletonCard } from '../components/Skeleton';
+import { FlyQLoader } from '../components/brand/FlyQLoader';
 import { StatTile } from '../components/StatTile';
 import { useLanguage, useT } from '../i18n';
 import { haversineKm } from '../lib/geo';
@@ -155,12 +155,11 @@ function Tracker({ flight, from, to, position }: { flight: Flight; from: Airport
   const total = haversineKm(from, to);
 
   if (!position) {
-    // Până vine prima poziție de la tracker, păstrăm locul cifrelor și al hărții
+    // Până vine prima poziție de la tracker, loader-ul FlyQ arată că poziția se actualizează
     return (
-      <>
-        <SkeletonCard lines={2} height={180} />
-        <SkeletonCard lines={1} height={176} />
-      </>
+      <Glass style={styles.loaderBox}>
+        <FlyQLoader variant="inline" message={t('loader.flight')} />
+      </Glass>
     );
   }
   const est = position.source === 'estimate';
@@ -273,6 +272,7 @@ function LandingView({ flight, from, to, onReset }: { flight: Flight; from: Airp
 
 const styles = StyleSheet.create({
   flex: { flex: 1, gap: 2 },
+  loaderBox: { minHeight: 180, alignItems: 'center', justifyContent: 'center' },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
   toggleOn: { borderColor: colors.accent, borderWidth: 1.5 },
   card: { padding: spacing.lg },

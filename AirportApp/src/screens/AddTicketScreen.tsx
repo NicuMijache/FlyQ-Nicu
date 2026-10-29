@@ -7,6 +7,8 @@ import { AppText } from '../components/AppText';
 import { Badge } from '../components/Badge';
 import { IconTile } from '../components/Controls';
 import { ErrorBanner } from '../components/ErrorBanner';
+import { FlyQLoader } from '../components/brand/FlyQLoader';
+import { useBriefLoading } from '../components/brand/useBriefLoading';
 import { Glass } from '../components/Glass';
 import { RoundButton, ScrollScreen } from '../components/Layout';
 import { useT } from '../i18n';
@@ -25,13 +27,16 @@ export function AddTicketScreen() {
   const { sizeClass } = useLayout();
   const [error, setError] = useState<string | null>(null);
 
-  const addDemo = () => {
-    const result = addTicket(DEMO_BCBP, true);
-    if (!result.ok) setError(t('add.notFound', { flight: result.flight ?? '' }));
-  };
+  const [verifying, runAfterLoader] = useBriefLoading();
+  const addDemo = () =>
+    runAfterLoader(() => {
+      const result = addTicket(DEMO_BCBP, true);
+      if (!result.ok) setError(t('add.notFound', { flight: result.flight ?? '' }));
+    });
 
   return (
-    <ScrollScreen bottomInset="safeArea" column="columnNarrow">
+    <>
+      <ScrollScreen bottomInset="safeArea" column="columnNarrow">
       <View style={styles.top}>
         <View style={styles.brand}>
           <BrandLogo size={36} />
@@ -61,7 +66,9 @@ export function AddTicketScreen() {
           {t('add.privacy')}
         </AppText>
       </View>
-    </ScrollScreen>
+      </ScrollScreen>
+      {verifying ? <FlyQLoader variant="overlay" message={t('loader.ticket')} /> : null}
+    </>
   );
 }
 
