@@ -12,23 +12,26 @@ export function sizeClassFor(width: number): SizeClass {
   return 'expanded';
 }
 
+// Pe ecrane mici totul se strânge puțin; pe tabletă doar titlul crește (20–24 pt pe telefon, 28 pe tabletă)
 const compactScale: Partial<Record<keyof typeof type, number>> = {
   display: 42,
   countdown: 28,
-  title: 23,
+  title: 22,
   headline: 15,
   body: 14,
 };
+const tabletScale: Partial<Record<keyof typeof type, number>> = { title: 28 };
 
 export type TypeScale = {
   [K in keyof typeof type]: Omit<(typeof type)[K], 'fontSize'> & { fontSize: number };
 };
 
 export function typeFor(sizeClass: SizeClass): TypeScale {
-  if (sizeClass !== 'compact') return type;
+  const overrides = sizeClass === 'compact' ? compactScale : sizeClass === 'regular' ? null : tabletScale;
+  if (!overrides) return type;
   const keys = Object.keys(type) as (keyof typeof type)[];
   return Object.fromEntries(
-    keys.map(key => [key, { ...type[key], fontSize: compactScale[key] ?? type[key].fontSize }]),
+    keys.map(key => [key, { ...type[key], fontSize: overrides[key] ?? type[key].fontSize }]),
   ) as TypeScale;
 }
 

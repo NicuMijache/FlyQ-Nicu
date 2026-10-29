@@ -48,15 +48,18 @@ export function Glass({ children, tone = 'normal', radius = radii.xl, style, flo
     >
       {level !== 'opaque' && (
         // Reflexul de sus se estompează treptat, ca să nu apară o linie la jumătatea cardului
-        <Svg pointerEvents="none" style={[styles.sheen, { borderTopLeftRadius: radius, borderTopRightRadius: radius }]} width="100%" height="100%">
-          <Defs>
-            <LinearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={colors.white} stopOpacity={0.45} />
-              <Stop offset="1" stopColor={colors.white} stopOpacity={0} />
-            </LinearGradient>
-          </Defs>
-          <Rect width="100%" height="100%" fill="url(#sheen)" />
-        </Svg>
+        // Un View dă dimensiunea exactă a reflexului; SVG-ul doar îl umple
+        <View pointerEvents="none" style={[styles.sheen, { borderTopLeftRadius: radius, borderTopRightRadius: radius }]}>
+          <Svg width="100%" height="100%">
+            <Defs>
+              <LinearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor={colors.white} stopOpacity={0.45} />
+                <Stop offset="1" stopColor={colors.white} stopOpacity={0} />
+              </LinearGradient>
+            </Defs>
+            <Rect width="100%" height="100%" fill="url(#sheen)" />
+          </Svg>
+        </View>
       )}
       {children}
     </View>
@@ -67,7 +70,9 @@ const styles = StyleSheet.create({
   base: {
     borderWidth: 1,
     borderColor: colors.glassBorder,
-    overflow: Platform.OS === 'android' ? 'hidden' : 'visible',
+    // Colțuri continue (squircle) pe iOS; boxShadow nu e tăiat de overflow, deci putem tăia conținutul
+    borderCurve: 'continuous',
+    overflow: 'hidden',
   },
   opaqueBorder: { borderColor: colors.opaqueBorder },
   sheen: {
@@ -78,14 +83,8 @@ const styles = StyleSheet.create({
     height: 56,
     overflow: 'hidden',
   },
-  // Pe Android `elevation` pe o suprafață translucidă se vede prin ea ca un dreptunghi;
-  // de aceea umbra e doar pe iOS, iar pe Android conturul alb face separarea.
-  resting: Platform.select({
-    ios: { shadowColor: colors.shadow, shadowOpacity: 0.1, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } },
-    default: {},
-  }) as ViewStyle,
-  floating: Platform.select({
-    ios: { shadowColor: colors.shadow, shadowOpacity: 0.16, shadowRadius: 24, shadowOffset: { width: 0, height: 10 } },
-    default: {},
-  }) as ViewStyle,
+  // Cardurile obișnuite se separă doar prin contur (o singură metodă, nu contur și umbră)
+  resting: {},
+  // Elementele care plutesc (bara de tab-uri, sheet-ul, banda cu biletul) au o umbră moale
+  floating: { boxShadow: `0 8px 24px ${colors.shadowFloat}` },
 });

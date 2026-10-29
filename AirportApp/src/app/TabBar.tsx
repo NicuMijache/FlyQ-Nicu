@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '../components/AppText';
 import { Glass } from '../components/Glass';
+import { pressFeedback } from '../components/press';
 import { useT, type TranslationKey } from '../i18n';
 import { flightData } from '../services';
 import { useActiveTicket } from '../store/tickets';
@@ -39,7 +40,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
         <Glass radius={30} style={styles.side} accessibilityRole="tablist" accessibilityLabel={t('tabs.nav')}>
           <View style={styles.brand}>
             <View style={styles.brandTile}>
-              <Plane size={18} color={colors.onAccent} />
+              <Plane size={18} color={colors.accentText} />
             </View>
             <AppText variant="headline">{t('app.name')}</AppText>
           </View>
@@ -51,13 +52,13 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
               <Pressable
                 key={route.key}
                 onPress={() => go(route.key, route.name, focused)}
-                style={[styles.sideItem, focused && styles.sideItemOn]}
+                style={pressFeedback([styles.sideItem, focused && styles.sideItemOn])}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: focused }}
                 accessibilityLabel={t(tab.label)}
               >
                 <Icon size={21} color={focused ? colors.onAccent : colors.text2} />
-                <AppText variant="headline" weight="600" color={focused ? colors.onAccent : colors.text2}>
+                <AppText variant="headline" weight="700" color={focused ? colors.onAccent : colors.text2}>
                   {t(tab.label)}
                 </AppText>
               </Pressable>
@@ -66,7 +67,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
           {ticket && flight && origin && (
             <Glass tone="strong" radius={20} style={styles.sideTicket}>
               <AppText variant="label">{t('pass.title')}</AppText>
-              <AppText variant="title" style={styles.sideRoute}>
+              <AppText variant="title">
                 {ticket.pass.from} → {ticket.pass.to}
               </AppText>
               <AppText variant="caption" color={colors.text2}>
@@ -102,7 +103,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
             <Pressable
               key={route.key}
               onPress={() => go(route.key, route.name, focused)}
-              style={[styles.tab, focused && styles.tabOn]}
+              style={pressFeedback([styles.tab, focused && styles.tabOn])}
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
               accessibilityLabel={t(tab.label)}
@@ -127,13 +128,12 @@ const styles = StyleSheet.create({
   barCentered: { alignSelf: 'center', width: 480 },
   tab: { flex: 1, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', gap: 2 },
   tabOn: { backgroundColor: colors.accentSoft },
-  tabLabel: { fontSize: 10, letterSpacing: 0, textTransform: 'none', fontWeight: '600' },
+  tabLabel: { fontSize: 11, letterSpacing: 0, textTransform: 'none', fontWeight: '700' },
   sideWrap: { width: 264, paddingRight: 0 },
   side: { flex: 1, padding: spacing.md, gap: spacing.xs },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: spacing.sm, paddingBottom: spacing.md, paddingTop: spacing.xs },
-  brandTile: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
-  sideItem: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, paddingHorizontal: 14, borderRadius: 24 },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: spacing.sm, paddingBottom: spacing.md, paddingTop: spacing.xs },
+  brandTile: { width: 36, height: 36, borderRadius: 12, borderCurve: 'continuous', backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
+  sideItem: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, paddingHorizontal: 16, borderRadius: 24 },
   sideItemOn: { backgroundColor: colors.accent },
   sideTicket: { marginTop: 'auto', padding: spacing.md, gap: 2 },
-  sideRoute: { fontSize: 24 },
 });

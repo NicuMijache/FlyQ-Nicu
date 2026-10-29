@@ -15,13 +15,14 @@ import {
   Building2,
   type LucideIcon,
 } from 'lucide-react-native';
+import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { AppText } from '../components/AppText';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Glass } from '../components/Glass';
-import { EmptyState, Screen, ScreenHeader } from '../components/Layout';
+import { EmptyState, Screen, ScrollScreen, ScreenHeader } from '../components/Layout';
 import { TicketStrip } from '../components/TicketStrip';
 import { MapPanel } from '../components/map/MapPanel';
 import { StepItem } from '../components/StepItem';
@@ -88,7 +89,9 @@ export function JourneyScreen() {
 
   const timeline = (
     <>
-      <GateBanner flight={flight} from={from} now={now} walkMin={remainingWalkMin(steps, states)} showGate={sideNav} />
+      <GateBanner flight={flight} from={from} now={now} walkMin={remainingWalkMin(steps, states)}>
+        {sideNav ? <GateNumber gate={flight.gate} /> : null}
+      </GateBanner>
       <Glass style={styles.timeline}>
         {steps.map((step, i) => (
           <StepItem
@@ -115,8 +118,9 @@ export function JourneyScreen() {
                   );
                 })}
                 <View style={styles.prepActions}>
-                  {columns === 1 && <Button label={t('journey.showOnMap')} icon={MapIcon} size="sm" onPress={() => showOnMap(step.targetNodeId)} style={styles.flex} />}
-                  <Button label={t('journey.done')} icon={Check} size="sm" variant="glass" onPress={() => completeStep(ticket.id, step.id)} style={styles.flex} />
+                  {/* Acțiunea principală a pasului e să-l bifezi; harta e un ajutor, deci rămâne secundară */}
+                  <Button label={t('journey.done')} icon={Check} size="sm" onPress={() => completeStep(ticket.id, step.id)} />
+                  {columns === 1 ? <Button label={t('journey.showOnMap')} icon={MapIcon} size="sm" variant="glass" onPress={() => showOnMap(step.targetNodeId)} /> : null}
                 </View>
               </View>
             )}
@@ -152,10 +156,10 @@ export function JourneyScreen() {
   }
 
   return (
-    <Screen scroll top={<TicketStrip />}>
+    <ScrollScreen top={<TicketStrip />}>
       {header}
       {timeline}
-    </Screen>
+    </ScrollScreen>
   );
 }
 
@@ -194,8 +198,8 @@ function StepRight({ state, step, flight, from }: { state: StepState; step: Jour
 }
 
 /** Timpul până la închiderea porții; sub 30 de minute bannerul devine roșu. */
-// Poarta apare aici doar când banda cu biletul nu e afișată (tabletă landscape)
-function GateBanner({ flight, from, now, walkMin, showGate }: { flight: Flight; from: Airport; now: Date; walkMin: number; showGate: boolean }) {
+// Bannerul primește poarta ca element copil, doar când banda cu biletul nu e afișată (tabletă landscape)
+function GateBanner({ flight, from, now, walkMin, children }: { flight: Flight; from: Airport; now: Date; walkMin: number; children?: ReactNode }) {
   const t = useT();
   const language = useLanguage();
   const { type } = useLayout();
@@ -225,28 +229,33 @@ function GateBanner({ flight, from, now, walkMin, showGate }: { flight: Flight; 
             : t('journey.gateClosesAt', { time: formatLocalTime(flight.gateCloseUtc, from.utcOffsetMin), boarding: formatLocalTime(flight.boardingUtc, from.utcOffsetMin) })}
         </AppText>
       </View>
-      {showGate && (
-        <View style={styles.gate}>
-          <AppText variant="label">{t('journey.gate')}</AppText>
-          <AppText variant="display" color={colors.accentText} style={styles.gateNumber}>
-            {flight.gate}
-          </AppText>
-        </View>
-      )}
+      {children}
     </Glass>
+  );
+}
+
+function GateNumber({ gate }: { gate: string }) {
+  const t = useT();
+  return (
+    <View style={styles.gate}>
+      <AppText variant="label">{t('journey.gate')}</AppText>
+      <AppText variant="countdown" color={colors.accentText}>
+        {gate}
+      </AppText>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: spacing.lg, paddingVertical: 14 },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingHorizontal: spacing.lg, paddingVertical: spacing.lg },
   bannerUrgent: { backgroundColor: colors.dangerGlass, borderColor: colors.danger, borderWidth: 1.5 },
-  gate: { alignItems: 'center', paddingLeft: 14, borderLeftWidth: 1, borderLeftColor: colors.line },
-  gateNumber: { fontSize: 44, lineHeight: 48 },
-  timeline: { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 2 },
+  gate: { alignItems: 'center', paddingLeft: spacing.lg, borderLeftWidth: 1, borderLeftColor: colors.line },
+  timeline: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xs },
   prep: { marginTop: spacing.sm, padding: spacing.md, borderRadius: 18, backgroundColor: colors.tilePlain, gap: 7 },
   prepRow: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
-  prepActions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs, flexWrap: 'wrap' },
+  // Unul sub altul, pe toată lățimea: încap și textele lungi, iar acțiunea principală e prima
+  prepActions: { gap: spacing.sm, marginTop: spacing.xs },
   allDone: { padding: spacing.lg, gap: spacing.md, alignItems: 'center' },
   tabletContent: { gap: spacing.md },
   columns: { flex: 1, flexDirection: 'row', gap: spacing.lg },

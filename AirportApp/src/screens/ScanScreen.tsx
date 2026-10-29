@@ -2,7 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import { CircleCheck, ClipboardPaste, Flashlight } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withRepeat, withTiming, Easing } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Screen, ScreenHeader } from '../components/Layout';
@@ -19,10 +19,16 @@ export function ScanScreen() {
   const addTicket = useAddTicket();
   const [found, setFound] = useState(false);
   const [torch, setTorch] = useState(false);
-  const line = useSharedValue(0);
+  const line = useSharedValue(0.5);
+  const frameHeight = useSharedValue(0);
+  // Cu „reducerea mișcării” activă, linia de scanare stă pe loc la mijlocul cadrului
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    line.value = withRepeat(withTiming(1, { duration: 1300, easing: Easing.inOut(Easing.quad) }), -1, true);
+    if (!reduceMotion) {
+      line.value = 0;
+      line.value = withRepeat(withTiming(1, { duration: 1300, easing: Easing.inOut(Easing.quad) }), -1, true);
+    }
     let active = true;
     barcodeScanner
       .scan()
@@ -36,12 +42,13 @@ export function ScanScreen() {
       active = false;
       barcodeScanner.cancel();
     };
-  }, [addTicket, line]);
+  }, [addTicket, line, reduceMotion]);
 
-  const lineStyle = useAnimatedStyle(() => ({ top: `${8 + line.value * 80}%` }));
+  // Animăm transform (translateY), nu poziția `top`: fluid și pe telefoane vechi
+  const lineStyle = useAnimatedStyle(() => ({ transform: [{ translateY: frameHeight.value * (0.08 + line.value * 0.84) }] }));
 
   return (
-    <Screen withTabBar={false} maxWidth={620}>
+    <Screen bottomInset="safeArea" column="columnNarrow">
       <ScreenHeader title={t('scan.title')} titleSize="headline" onBack={() => navigation.goBack()} />
       <View style={[styles.camera, torch && styles.cameraTorch]} accessible accessibilityLabel={t('scan.simulated')}>
         <View style={styles.paper}>
@@ -55,12 +62,12 @@ export function ScanScreen() {
           </View>
           <View style={[styles.paperLine, { width: '65%', marginTop: spacing.md }]} />
         </View>
-        <View style={styles.frame}>
+        <View style={styles.frame} onLayout={e => (frameHeight.value = e.nativeEvent.layout.height)}>
           <View style={[styles.corner, styles.tl]} />
           <View style={[styles.corner, styles.tr]} />
           <View style={[styles.corner, styles.bl]} />
           <View style={[styles.corner, styles.br]} />
-          {!found && <Animated.View style={[styles.scanline, lineStyle]} />}
+          {found ? null : <Animated.View style={[styles.scanline, lineStyle]} />}
         </View>
         <View style={styles.pill}>
           {found ? <CircleCheck size={16} color={colors.white} /> : <View style={styles.live} />}
@@ -68,9 +75,9 @@ export function ScanScreen() {
             {found ? t('scan.found') : t('scan.hint')}
           </AppText>
         </View>
-        {found && <Animated.View entering={FadeIn} style={styles.flash} />}
+        {found ? <Animated.View entering={FadeIn} style={styles.flash} /> : null}
       </View>
-      <AppText variant="caption" weight="500" color={colors.text2} align="center">
+      <AppText variant="caption" weight="400" color={colors.text2} align="center">
         {t('scan.formats')}
       </AppText>
       <View style={styles.actions}>
@@ -98,8 +105,8 @@ const styles = StyleSheet.create({
   tr: { right: 0, top: 0, borderRightWidth: 4, borderTopWidth: 4, borderTopRightRadius: 14 },
   bl: { left: 0, bottom: 0, borderLeftWidth: 4, borderBottomWidth: 4, borderBottomLeftRadius: 14 },
   br: { right: 0, bottom: 0, borderRightWidth: 4, borderBottomWidth: 4, borderBottomRightRadius: 14 },
-  scanline: { position: 'absolute', left: 8, right: 8, height: 3, borderRadius: 2, backgroundColor: colors.cameraGlow, shadowColor: colors.accent, shadowOpacity: 0.9, shadowRadius: 10, elevation: 6 },
-  pill: { position: 'absolute', top: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: 14, paddingVertical: 9, borderRadius: radii.pill, backgroundColor: colors.glassOnDark, borderWidth: 1, borderColor: colors.glassOnDarkBorder },
+  scanline: { position: 'absolute', left: 8, right: 8, height: 3, borderRadius: 2, backgroundColor: colors.cameraGlow },
+  pill: { position: 'absolute', top: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radii.pill, backgroundColor: colors.glassOnDark, borderWidth: 1, borderColor: colors.glassOnDarkBorder },
   live: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success },
   flash: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.flash },
   actions: { flexDirection: 'row', gap: spacing.md },

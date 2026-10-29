@@ -44,10 +44,10 @@ export function TicketStrip() {
     >
       <Glass tone="strong" floating radius={22} style={styles.strip}>
         <View style={styles.planeTile}>
-          <Plane size={17} color={colors.onAccent} />
+          <Plane size={17} color={colors.accentText} />
         </View>
         <View style={styles.main}>
-          <AppText variant="headline" weight="800" numberOfLines={1} maxFontSizeMultiplier={1.4}>
+          <AppText variant="headline" weight="700" numberOfLines={1} maxFontSizeMultiplier={1.4}>
             {flight.from} → {flight.to}
           </AppText>
           <AppText variant="caption" color={colors.text2} numberOfLines={1} maxFontSizeMultiplier={1.4}>
@@ -63,7 +63,7 @@ export function TicketStrip() {
         </View>
         <View style={[styles.cell, styles.divider]}>
           <AppText variant="label" maxFontSizeMultiplier={1.3}>{t('flight.departure')}</AppText>
-          <AppText variant="headline" weight="800" tabular maxFontSizeMultiplier={1.3}>
+          <AppText variant="headline" weight="700" tabular maxFontSizeMultiplier={1.3}>
             {departure}
           </AppText>
         </View>
@@ -74,10 +74,10 @@ export function TicketStrip() {
 }
 
 const styles = StyleSheet.create({
-  strip: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 10, paddingHorizontal: spacing.md, minHeight: 60 },
-  planeTile: { width: 34, height: 34, borderRadius: 11, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  strip: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, minHeight: 60 },
+  planeTile: { width: 34, height: 34, borderRadius: 11, borderCurve: 'continuous', backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
   main: { flex: 1, minWidth: 0 },
   cell: { alignItems: 'center' },
   divider: { paddingLeft: spacing.md, borderLeftWidth: 1, borderLeftColor: colors.line },
-  gate: { fontSize: 22, lineHeight: 26 },
+  gate: { lineHeight: 28 },
 });

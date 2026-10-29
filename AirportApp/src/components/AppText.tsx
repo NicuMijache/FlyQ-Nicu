@@ -7,7 +7,8 @@ type Variant = keyof typeof type;
 interface Props extends TextProps {
   variant?: Variant;
   color?: string;
-  weight?: TextStyle['fontWeight'];
+  /** Doar două greutăți în toată aplicația: normal și bold */
+  weight?: '400' | '700';
   align?: TextStyle['textAlign'];
   tabular?: boolean;
 }

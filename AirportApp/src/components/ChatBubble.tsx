@@ -1,7 +1,7 @@
 import { Sparkles } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { FadeInUp, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { FadeInUp, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { colors, radii, spacing } from '../theme/tokens';
 import { AppText } from './AppText';
 import { Glass } from './Glass';
@@ -17,7 +17,7 @@ export function ChatBubble({ role, text, author, streaming }: Props) {
   if (role === 'user') {
     return (
       <Animated.View entering={FadeInUp.duration(220)} style={[styles.bubble, styles.user]} accessible accessibilityLabel={`${author}: ${text}`}>
-        <AppText variant="body" color={colors.onAccent} weight="600">
+        <AppText variant="body" color={colors.onAccent} weight="700">
           {text}
         </AppText>
       </Animated.View>
@@ -43,9 +43,11 @@ export function ChatBubble({ role, text, author, streaming }: Props) {
 
 function Caret() {
   const opacity = useSharedValue(1);
+  // Cu „reducerea mișcării” activă, cursorul nu mai clipește
+  const reduceMotion = useReducedMotion();
   useEffect(() => {
-    opacity.value = withRepeat(withTiming(0, { duration: 500 }), -1, true);
-  }, [opacity]);
+    if (!reduceMotion) opacity.value = withRepeat(withTiming(0, { duration: 500 }), -1, true);
+  }, [opacity, reduceMotion]);
   const style = useAnimatedStyle(() => ({ opacity: opacity.value }));
   return (
     <Animated.View style={[styles.caretWrap, style]}>
@@ -55,7 +57,7 @@ function Caret() {
 }
 
 const styles = StyleSheet.create({
-  bubble: { maxWidth: '86%', paddingHorizontal: 14, paddingVertical: 10 },
+  bubble: { maxWidth: '86%', paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   user: {
     alignSelf: 'flex-end',
     backgroundColor: colors.accent,

@@ -7,8 +7,8 @@ export type BadgeTone = 'accent' | 'success' | 'warning' | 'danger' | 'neutral';
 
 const TONES: Record<BadgeTone, { bg: string; fg: string }> = {
   accent: { bg: colors.accentSoft, fg: colors.accentText },
-  success: { bg: colors.successSoft, fg: colors.success },
-  warning: { bg: colors.warningSoft, fg: colors.warning },
+  success: { bg: colors.successSoft, fg: colors.successText },
+  warning: { bg: colors.warningSoft, fg: colors.warningText },
   danger: { bg: colors.dangerSoft, fg: colors.danger },
   neutral: { bg: colors.line, fg: colors.text2 },
 };
@@ -17,7 +17,7 @@ export function Badge({ label, tone = 'neutral', icon: Icon }: { label: string; 
   const { bg, fg } = TONES[tone];
   return (
     <View style={[styles.badge, { backgroundColor: bg }]}>
-      {Icon && <Icon size={13} color={fg} strokeWidth={2.6} />}
+      {Icon ? <Icon size={13} color={fg} strokeWidth={2} /> : null}
       <AppText variant="caption" color={fg} weight="700" numberOfLines={1}>
         {label}
       </AppText>

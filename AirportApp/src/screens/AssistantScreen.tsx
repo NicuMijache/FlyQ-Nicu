@@ -6,6 +6,7 @@ import { AppText } from '../components/AppText';
 import { ChatBubble } from '../components/ChatBubble';
 import { Chip } from '../components/Controls';
 import { Glass } from '../components/Glass';
+import { pressFeedback } from '../components/press';
 import { EmptyState, Screen, ScreenHeader } from '../components/Layout';
 import { TicketStrip } from '../components/TicketStrip';
 import { useLanguage, useT, type TranslationKey } from '../i18n';
@@ -77,14 +78,14 @@ export function AssistantScreen() {
   const suggestions = inAir ? AIR_SUGGESTIONS : GROUND_SUGGESTIONS;
 
   return (
-    <Screen background={inAir ? 'sky' : 'default'} contentStyle={styles.content} maxWidth={760} top={<TicketStrip />}>
+    <Screen background={inAir ? 'sky' : 'default'} contentStyle={styles.content} column="columnWide" top={<TicketStrip />}>
       <ScreenHeader
         title={t('assistant.title')}
         subtitle={t('assistant.subtitle')}
         right={
           <View style={styles.offline}>
             <Cpu size={15} color={colors.success} />
-            <AppText variant="caption" color={colors.success} weight="700">
+            <AppText variant="caption" color={colors.successText} weight="700">
               {t('assistant.offline')}
             </AppText>
           </View>
@@ -94,7 +95,7 @@ export function AssistantScreen() {
       {inAir && (
         <Glass radius={radii.md} style={styles.ctx}>
           <Plane size={15} color={colors.text2} />
-          <AppText variant="caption" weight="500" color={colors.text2} style={styles.flex}>
+          <AppText variant="caption" weight="400" color={colors.text2} style={styles.flex}>
             {context}
           </AppText>
         </Glass>
@@ -120,7 +121,7 @@ export function AssistantScreen() {
               value={input}
               onChangeText={setInput}
               placeholder={t('assistant.placeholder')}
-              placeholderTextColor={colors.text3}
+              placeholderTextColor={colors.textMuted}
               style={styles.input}
               onSubmitEditing={() => ask(input)}
               returnKeyType="send"
@@ -130,14 +131,14 @@ export function AssistantScreen() {
           <Pressable
             onPress={() => ask(input)}
             disabled={!input.trim() || streamingId !== null}
-            style={[styles.send, (!input.trim() || streamingId !== null) && styles.sendDisabled]}
+            style={pressFeedback([styles.send, (!input.trim() || streamingId !== null) && styles.sendDisabled])}
             accessibilityRole="button"
             accessibilityLabel={t('assistant.send')}
           >
             <Send size={20} color={colors.onAccent} />
           </Pressable>
         </View>
-        <AppText variant="caption" weight="400" color={colors.text3} align="center" style={styles.disclaimer}>
+        <AppText variant="caption" weight="400" color={colors.textMuted} align="center" style={styles.disclaimer}>
           {t('assistant.disclaimer')}
         </AppText>
       </KeyboardAvoidingView>
@@ -148,14 +149,14 @@ export function AssistantScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { gap: spacing.sm },
-  offline: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 11, minHeight: 32, borderRadius: radii.pill, backgroundColor: colors.successSoft },
-  ctx: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: 11, paddingVertical: spacing.sm },
-  messages: { gap: 10, paddingVertical: spacing.sm, flexGrow: 1, justifyContent: 'flex-end' },
+  offline: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.md, minHeight: 32, borderRadius: radii.pill, backgroundColor: colors.successSoft },
+  ctx: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  messages: { gap: spacing.md, paddingVertical: spacing.sm, flexGrow: 1, justifyContent: 'flex-end' },
   sugsScroll: { flexGrow: 0, marginHorizontal: -spacing.lg },
   sugs: { gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: 6 },
-  inputRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: spacing.xs },
+  inputRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.xs },
   inputWrap: { flex: 1, minHeight: 50, justifyContent: 'center', paddingHorizontal: 18 },
-  input: { color: colors.text, fontSize: 15, paddingVertical: 10 },
+  input: { color: colors.text, fontSize: 15, paddingVertical: spacing.md },
   send: { width: 50, height: 50, borderRadius: 25, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   sendDisabled: { opacity: 0.5 },
   disclaimer: { marginTop: spacing.xs },

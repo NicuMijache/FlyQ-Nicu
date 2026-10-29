@@ -7,7 +7,7 @@ import type { RootStackParamList } from '../app/navigation';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Glass } from '../components/Glass';
-import { EmptyState, RoundButton, Screen, ScreenHeader } from '../components/Layout';
+import { EmptyState, RoundButton, Screen, ScrollScreen, ScreenHeader } from '../components/Layout';
 import { useLanguage, useT } from '../i18n';
 import { maskPnr } from '../lib/bcbp';
 import { formatDuration, formatLocalTime, formatLongDate, minutesBetween } from '../lib/time';
@@ -30,7 +30,7 @@ export function PassScreen() {
 
   if (!ticket || !flight || !from || !to) {
     return (
-      <Screen withTabBar={false}>
+      <Screen bottomInset="safeArea">
         <EmptyState icon={Plane} title={t('journey.empty.title')} body={t('journey.empty.body')} actionLabel={t('common.back')} onAction={() => navigation.goBack()} />
       </Screen>
     );
@@ -41,7 +41,7 @@ export function PassScreen() {
   const codeSize = sizeClass === 'compact' ? 40 : type.display.fontSize;
 
   return (
-    <Screen scroll withTabBar={false} maxWidth={560}>
+    <ScrollScreen bottomInset="safeArea" column="columnNarrow">
       <ScreenHeader
         title={t('pass.title')}
         subtitle={formatLongDate(flight.departureUtc, from.utcOffsetMin, language)}
@@ -51,7 +51,7 @@ export function PassScreen() {
         <Animated.View entering={ZoomIn.duration(300)}>
           <Glass radius={18} style={styles.toast}>
             <CircleCheck size={20} color={colors.success} />
-            <AppText variant="headline" color={colors.success} style={styles.flex}>
+            <AppText variant="headline" color={colors.successText} style={styles.flex}>
               {t('pass.added')}
             </AppText>
           </Glass>
@@ -73,7 +73,7 @@ export function PassScreen() {
               <View style={styles.end}>
                 <AppText variant="display" style={{ fontSize: codeSize }}>{from.code}</AppText>
                 <AppText variant="caption" color={colors.text2}>{from.city}</AppText>
-                <AppText variant="headline" tabular style={styles.time}>{formatLocalTime(flight.departureUtc, from.utcOffsetMin)}</AppText>
+                <AppText variant="title" tabular style={styles.time}>{formatLocalTime(flight.departureUtc, from.utcOffsetMin)}</AppText>
               </View>
               <View style={styles.mid}>
                 <Plane size={24} color={colors.accent} />
@@ -85,18 +85,18 @@ export function PassScreen() {
               <View style={[styles.end, styles.endRight]}>
                 <AppText variant="display" style={{ fontSize: codeSize }}>{to.code}</AppText>
                 <AppText variant="caption" color={colors.text2} align="right">{to.city}</AppText>
-                <AppText variant="headline" tabular style={styles.time}>{formatLocalTime(flight.arrivalUtc, to.utcOffsetMin)}</AppText>
+                <AppText variant="title" tabular style={styles.time}>{formatLocalTime(flight.arrivalUtc, to.utcOffsetMin)}</AppText>
               </View>
             </View>
           </View>
           <View style={styles.perf} />
           <View style={styles.grid}>
-            <Cell label={t('pass.gate')} value={flight.gate} big />
+            <Cell label={t('pass.gate')} value={flight.gate} size="big" />
             <Cell label={t('pass.boarding')} value={formatLocalTime(flight.boardingUtc, from.utcOffsetMin)} />
             <Cell label={t('pass.seat')} value={ticket.pass.seat} />
-            <Cell label={t('pass.passenger')} value={ticket.pass.passengerName} small />
+            <Cell label={t('pass.passenger')} value={ticket.pass.passengerName} size="small" />
             <Cell label={t('pass.group')} value={String(ticket.boardingGroup)} />
-            <Cell label={t('pass.pnr')} value={maskPnr(ticket.pass.pnr)} small />
+            <Cell label={t('pass.pnr')} value={maskPnr(ticket.pass.pnr)} size="small" />
           </View>
           <View style={styles.barcode} accessible accessibilityLabel={t('pass.barcode')}>
             <Barcode seed={ticket.pass.raw} />
@@ -105,19 +105,19 @@ export function PassScreen() {
       </Animated.View>
 
       {params.justAdded && <Button label={t('pass.start')} icon={RouteIcon} onPress={start} style={styles.cta} />}
-    </Screen>
+    </ScrollScreen>
   );
 }
 
-function Cell({ label, value, big, small }: { label: string; value: string; big?: boolean; small?: boolean }) {
+// Mărimea valorii e o variantă explicită: poarta e mare, numele și PNR-ul mici
+function Cell({ label, value, size = 'normal' }: { label: string; value: string; size?: 'big' | 'normal' | 'small' }) {
   return (
     <View style={styles.cell}>
       <AppText variant="label">{label}</AppText>
       <AppText
-        variant={big ? 'countdown' : 'headline'}
-        color={big ? colors.accentText : colors.text}
-        weight="800"
-        style={small ? styles.smallValue : big ? styles.bigValue : styles.value}
+        variant={size === 'big' ? 'countdown' : size === 'small' ? 'caption' : 'title'}
+        color={size === 'big' ? colors.accentText : colors.text}
+        weight="700"
         numberOfLines={1}
         adjustsFontSizeToFit
       >
@@ -148,22 +148,19 @@ function Barcode({ seed }: { seed: string }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  toast: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 11 },
+  toast: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   pass: { overflow: 'hidden' },
   top: { padding: spacing.lg, paddingBottom: spacing.md },
   airline: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
   route: { flexDirection: 'row', alignItems: 'flex-end', marginTop: spacing.md },
   end: { gap: 2 },
   endRight: { alignItems: 'flex-end' },
-  time: { fontSize: 20, fontWeight: '800', marginTop: 2 },
+  time: { marginTop: 2 },
   mid: { flex: 1, alignItems: 'center', gap: 6, paddingHorizontal: spacing.sm, paddingBottom: 30 },
   dash: { alignSelf: 'stretch', borderTopWidth: 2, borderStyle: 'dashed', borderColor: colors.accentSoft },
   perf: { marginHorizontal: spacing.lg, borderTopWidth: 2, borderStyle: 'dashed', borderColor: colors.line },
   grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: spacing.lg, paddingVertical: spacing.md, rowGap: spacing.md },
   cell: { width: '33.33%', paddingRight: spacing.sm, gap: 3 },
-  value: { fontSize: 19 },
-  bigValue: { fontSize: 40, lineHeight: 44 },
-  smallValue: { fontSize: 14 },
   barcode: { height: 56, marginHorizontal: spacing.lg, marginBottom: spacing.lg, padding: spacing.sm, borderRadius: 12, backgroundColor: colors.white },
   cta: { marginTop: 'auto' },
 });

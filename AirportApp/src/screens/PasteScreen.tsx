@@ -6,8 +6,9 @@ import type { RootStackParamList } from '../app/navigation';
 import { AppText } from '../components/AppText';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
+import { ErrorBanner } from '../components/ErrorBanner';
 import { Glass } from '../components/Glass';
-import { Screen, ScreenHeader } from '../components/Layout';
+import { ScrollScreen, ScreenHeader } from '../components/Layout';
 import { useT, type TranslationKey } from '../i18n';
 import { BCBP_FIELDS, BCBP_MANDATORY_LENGTH, DEMO_BCBP, julianToDate, maskPnr, parseBcbp } from '../lib/bcbp';
 import { formatLongDate } from '../lib/time';
@@ -45,7 +46,7 @@ export function PasteScreen() {
   };
 
   return (
-    <Screen scroll withTabBar={false} maxWidth={620}>
+    <ScrollScreen bottomInset="safeArea" column="columnNarrow">
       <ScreenHeader title={t('paste.title')} titleSize="headline" onBack={() => navigation.goBack()} />
       <View style={styles.group}>
         <AppText variant="label">{t('paste.label')}</AppText>
@@ -57,7 +58,7 @@ export function PasteScreen() {
               setSubmitError(null);
             }}
             placeholder={t('paste.placeholder')}
-            placeholderTextColor={colors.text3}
+            placeholderTextColor={colors.textMuted}
             multiline
             autoCapitalize="characters"
             autoCorrect={false}
@@ -74,7 +75,7 @@ export function PasteScreen() {
           ) : (
             <View />
           )}
-          <AppText variant="caption" weight="500" color={colors.text2} tabular>
+          <AppText variant="caption" weight="400" color={colors.text2} tabular>
             {t('paste.chars', { count: Math.min(length, BCBP_MANDATORY_LENGTH) })}
           </AppText>
         </View>
@@ -97,11 +98,7 @@ export function PasteScreen() {
         </Glass>
       )}
 
-      {submitError && (
-        <AppText variant="caption" color={colors.danger} accessibilityLiveRegion="polite">
-          {submitError}
-        </AppText>
-      )}
+      {submitError ? <ErrorBanner message={submitError} /> : null}
 
       <View style={styles.actions}>
         {!code && <Button label={t('paste.useDemo')} icon={Ticket} variant="glass" onPress={() => setCode(DEMO_BCBP)} />}
@@ -110,7 +107,7 @@ export function PasteScreen() {
           {t('paste.standard')}
         </AppText>
       </View>
-    </Screen>
+    </ScrollScreen>
   );
 }
 
@@ -118,7 +115,7 @@ function Field({ position, label, value, last }: { position: string; label: stri
   return (
     <View style={[styles.field, !last && styles.fieldBorder]}>
       <View style={styles.fieldLabel}>
-        <AppText variant="caption" weight="500" color={colors.text3} style={styles.mono}>
+        <AppText variant="caption" weight="400" color={colors.textMuted} style={styles.mono}>
           {position}
         </AppText>
         <AppText variant="caption" color={colors.text2}>
@@ -134,7 +131,7 @@ function Field({ position, label, value, last }: { position: string; label: stri
 
 const styles = StyleSheet.create({
   group: { gap: spacing.sm },
-  inputWrap: { padding: 14 },
+  inputWrap: { padding: spacing.lg },
   inputValid: { borderColor: colors.accent, borderWidth: 2 },
   input: { minHeight: 96, color: colors.text, fontSize: 15, lineHeight: 22, fontFamily: 'monospace', textAlignVertical: 'top', padding: 0 },
   status: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },

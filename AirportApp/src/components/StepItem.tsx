@@ -29,7 +29,7 @@ export function StepItem({ icon: Icon, title, meta, status, right, last, childre
     <Animated.View layout={LinearTransition.duration(250)} style={styles.step} accessible accessibilityLabel={`${title}, ${statusLabel}. ${meta}`}>
       <View style={styles.rail}>
         <View style={[styles.dot, dotStyles[status]]}>
-          <DotIcon size={15} strokeWidth={2.5} color={status === 'done' || status === 'current' ? colors.white : colors.text3} />
+          <DotIcon size={15} strokeWidth={2} color={status === 'done' || status === 'current' ? colors.white : colors.text3} />
         </View>
         {!last && <View style={[styles.line, status === 'done' && styles.lineDone]} />}
       </View>

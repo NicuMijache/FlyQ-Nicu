@@ -1,10 +1,11 @@
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createBottomTabNavigator, type BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { DefaultTheme, NavigationContainer, type Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { StatusBar, StyleSheet, View } from 'react-native';
+import { StatusBar, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { GlassBackground } from '../components/GlassBackground';
+import { Screen } from '../components/Layout';
+import { SkeletonScreen } from '../components/Skeleton';
 import { hasUpcomingTicket } from '../lib/tickets';
 import { AddTicketScreen } from '../screens/AddTicketScreen';
 import { AssistantScreen } from '../screens/AssistantScreen';
@@ -31,11 +32,14 @@ const navTheme: Theme = {
   colors: { ...DefaultTheme.colors, background: colors.bg, primary: colors.accent, text: colors.text, card: colors.bg },
 };
 
+// Definit în afara componentei, ca navigatorul să nu recreeze bara la fiecare randare
+const renderTabBar = (props: BottomTabBarProps) => <TabBar {...props} />;
+
 function MainTabs() {
   const { sideNav } = useLayout();
   return (
     <Tabs.Navigator
-      tabBar={props => <TabBar {...props} />}
+      tabBar={renderTabBar}
       screenOptions={{
         headerShown: false,
         tabBarPosition: sideNav ? 'left' : 'bottom',
@@ -57,12 +61,12 @@ function RootNavigator() {
   const tickets = useTickets(s => s.tickets);
   const { sideNav } = useLayout();
 
-  // Până se citesc biletele salvate, arătăm doar fundalul, ca să nu sară ecranul de onboarding
+  // Până se citesc biletele salvate, arătăm un schelet cu forma ecranului, ca layout-ul să nu sară
   if (!hydrated) {
     return (
-      <View style={styles.fill}>
-        <GlassBackground />
-      </View>
+      <Screen bottomInset="safeArea">
+        <SkeletonScreen />
+      </Screen>
     );
   }
 

@@ -20,7 +20,7 @@ export function Button({ label, onPress, icon: Icon, variant = 'primary', size =
   const fg = variant === 'primary' ? colors.onAccent : variant === 'danger' ? colors.danger : colors.text;
   const content = (
     <View style={styles.row}>
-      {Icon && <Icon size={size === 'md' ? 20 : 17} color={fg} strokeWidth={2.2} />}
+      {Icon ? <Icon size={size === 'md' ? 20 : 17} color={fg} strokeWidth={2} /> : null}
       <AppText variant="headline" color={fg} weight="700" numberOfLines={2} align="center" style={size === 'sm' && styles.smallText}>
         {label}
       </AppText>
@@ -39,7 +39,6 @@ export function Button({ label, onPress, icon: Icon, variant = 'primary', size =
     >
       {variant === 'primary' ? (
         <View style={[styles.base, styles.primary, { minHeight: height, borderRadius: height / 2 }]}>
-          <View pointerEvents="none" style={[styles.primarySheen, { borderTopLeftRadius: height / 2, borderTopRightRadius: height / 2 }]} />
           {content}
         </View>
       ) : (
@@ -52,17 +51,10 @@ export function Button({ label, onPress, icon: Icon, variant = 'primary', size =
 }
 
 const styles = StyleSheet.create({
-  base: { justifyContent: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
+  base: { borderCurve: 'continuous', justifyContent: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
-  primary: {
-    backgroundColor: colors.accent,
-    overflow: 'hidden',
-    shadowColor: colors.accent,
-    shadowOpacity: 0.35,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 8 },
-  },
-  primarySheen: { position: 'absolute', left: 0, right: 0, top: 0, height: '50%', backgroundColor: colors.flash },
+  // Fără „glow” albastru: butonul plin se distinge prin culoare, nu prin strălucire
+  primary: { backgroundColor: colors.accent, overflow: 'hidden', borderCurve: 'continuous' },
   dangerBorder: { borderColor: colors.danger, borderRadius: radii.pill },
-  smallText: { fontSize: 14 },
+  smallText: { fontSize: 15 },
 });

@@ -29,7 +29,7 @@ export function StatTile({ label, value, unit, hint, estimated }: Props) {
         ) : null}
       </View>
       {hint ? (
-        <AppText variant="caption" color={colors.text2} weight="500" numberOfLines={2}>
+        <AppText variant="caption" color={colors.text2} weight="400" numberOfLines={2}>
           {hint}
         </AppText>
       ) : null}
@@ -38,8 +38,8 @@ export function StatTile({ label, value, unit, hint, estimated }: Props) {
 }
 
 const styles = StyleSheet.create({
-  tile: { flex: 1, paddingHorizontal: 14, paddingVertical: 11, gap: 2, minWidth: 140 },
+  tile: { flex: 1, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: 2, minWidth: 140 },
   valueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 3 },
-  value: { fontSize: 30, flexShrink: 1 },
+  value: { flexShrink: 1 },
   unit: { marginBottom: spacing.xs },
 });

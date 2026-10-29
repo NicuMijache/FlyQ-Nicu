@@ -14,7 +14,7 @@ const INTENTS: { match: RegExp; answer: Record<'ro' | 'en', Intent> }[] = [
     match: /\b(loc|locul|scaun|seat)\b/i,
     answer: {
       ro: c => `Ai locul ${c.ticket.pass.seat}${aisle(c.ticket.pass.seat, 'ro')}. Ești în grupa ${c.ticket.boardingGroup} la îmbarcare, care începe la ${dep(c, c.flight.boardingUtc)} la poarta ${c.flight.gate}.`,
-      en: c => `You're in seat ${c.ticket.pass.seat}${aisle(c.ticket.pass.seat, 'en')}. You board with group ${c.ticket.boardingGroup}; boarding starts at ${dep(c, c.flight.boardingUtc)} at gate ${c.flight.gate}.`,
+      en: c => `You’re in seat ${c.ticket.pass.seat}${aisle(c.ticket.pass.seat, 'en')}. You board with group ${c.ticket.boardingGroup}; boarding starts at ${dep(c, c.flight.boardingUtc)} at gate ${c.flight.gate}.`,
     },
   },
   {
@@ -41,7 +41,7 @@ const INTENTS: { match: RegExp; answer: Record<'ro' | 'en', Intent> }[] = [
     match: /turbul/i,
     answer: {
       ro: () => 'E aer care se mișcă neregulat, cam ca valurile sub o barcă. Avionul e construit să o suporte fără probleme. Ține centura legată cât stai jos și urmează indicațiile echipajului.',
-      en: () => "It's air moving unevenly, a bit like waves under a boat. The aircraft is built to handle it. Keep your seatbelt fastened while seated and follow the crew's instructions.",
+      en: () => "It’s air moving unevenly, a bit like waves under a boat. The aircraft is built to handle it. Keep your seatbelt fastened while seated and follow the crew’s instructions.",
     },
   },
   {
@@ -75,7 +75,7 @@ const INTENTS: { match: RegExp; answer: Record<'ro' | 'en', Intent> }[] = [
       en: c =>
         destination(c).schengen
           ? 'This flight is inside Schengen: a valid ID card is enough.'
-          : `${destination(c).city} is outside Schengen, so you'll go through passport control on floor 1, after duty-free. UK entry rules can change — check the official site to see whether you need a passport.`,
+          : `${destination(c).city} is outside Schengen, so you’ll go through passport control on floor 1, after duty-free. UK entry rules can change — check the official site to see whether you need a passport.`,
     },
   },
 ];

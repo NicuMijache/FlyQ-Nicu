@@ -6,52 +6,67 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTabBarInset } from '../app/tabBarInset';
 import { useT } from '../i18n';
 import { useLayout } from '../theme/responsive';
-import { colors, spacing } from '../theme/tokens';
+import { colors, layout, spacing } from '../theme/tokens';
 import { AppText } from './AppText';
 import { Button } from './Button';
 import { IconTile } from './Controls';
 import { Glass } from './Glass';
+import { pressFeedback } from './press';
 import { GlassBackground } from './GlassBackground';
 
 // ───────── Screen: fundal + safe area + padding responsive ─────────
+// Două variante explicite: Screen (conținut fix, de exemplu harta sau chat-ul) și ScrollScreen.
 
 interface ScreenProps {
   children: ReactNode;
-  scroll?: boolean;
   background?: 'default' | 'sky';
-  /** Ecranele din stack-ul de onboarding nu au tab bar */
-  withTabBar?: boolean;
+  /** Spațiul de jos: bara de tab-uri (ecranele principale) sau doar safe area (onboarding) */
+  bottomInset?: 'tabBar' | 'safeArea';
   contentStyle?: StyleProp<ViewStyle>;
-  /** Lățime maximă a conținutului pe tablete, ca rândurile de text să rămână lizibile */
-  maxWidth?: number;
+  /** Lățimea maximă pe tablete: coloană îngustă (formulare, bilet) sau lată (zbor, chat) */
+  column?: keyof typeof layout;
   /** Element fixat sus, care nu se derulează odată cu conținutul (de exemplu banda cu biletul) */
   top?: ReactNode;
 }
 
-export function Screen({ children, scroll, background = 'default', withTabBar = true, contentStyle, maxWidth, top }: ScreenProps) {
+function useScreenFrame({ bottomInset = 'tabBar', column, top, contentStyle }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const tabInset = useTabBarInset();
   const { sizeClass } = useLayout();
-  const padH = sizeClass === 'compact' ? spacing.md : sizeClass === 'regular' ? spacing.lg : spacing.xl;
-  const bottom = (withTabBar ? tabInset : insets.bottom) + spacing.lg;
-  const width = maxWidth ? { maxWidth, width: '100%' as const, alignSelf: 'center' as const } : null;
+  // Marginea laterală e de cel puțin 16 pt, și pe telefoanele mici
+  const padH = sizeClass === 'compact' || sizeClass === 'regular' ? spacing.lg : spacing.xl;
+  const bottom = (bottomInset === 'tabBar' ? tabInset : insets.bottom) + spacing.lg;
+  const width = column ? { maxWidth: layout[column], width: '100%' as const, alignSelf: 'center' as const } : null;
   const inner = [
     styles.content,
     { paddingTop: top ? spacing.md : insets.top + spacing.xs, paddingHorizontal: padH, paddingBottom: bottom },
     width,
     contentStyle,
   ];
+  const topBar = top ? <View style={[{ paddingTop: insets.top + spacing.xs, paddingHorizontal: padH }, width]}>{top}</View> : null;
+  return { inner, topBar };
+}
+
+export function Screen(props: ScreenProps) {
+  const { inner, topBar } = useScreenFrame(props);
   return (
     <View style={styles.fill}>
-      <GlassBackground variant={background} />
-      {top ? <View style={[{ paddingTop: insets.top + spacing.xs, paddingHorizontal: padH }, width]}>{top}</View> : null}
-      {scroll ? (
-        <ScrollView contentContainerStyle={inner} showsVerticalScrollIndicator={false}>
-          {children}
-        </ScrollView>
-      ) : (
-        <View style={[styles.fill, inner]}>{children}</View>
-      )}
+      <GlassBackground variant={props.background ?? 'default'} />
+      {topBar}
+      <View style={[styles.fill, inner]}>{props.children}</View>
+    </View>
+  );
+}
+
+export function ScrollScreen(props: ScreenProps) {
+  const { inner, topBar } = useScreenFrame(props);
+  return (
+    <View style={styles.fill}>
+      <GlassBackground variant={props.background ?? 'default'} />
+      {topBar}
+      <ScrollView contentContainerStyle={inner} showsVerticalScrollIndicator={false}>
+        {props.children}
+      </ScrollView>
     </View>
   );
 }
@@ -94,7 +109,7 @@ export function ScreenHeader({
 
 export function RoundButton({ icon: Icon, label, onPress, active }: { icon: LucideIcon; label: string; onPress?: () => void; active?: boolean }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4} style={pressFeedback()}>
       {active ? (
         <View style={[styles.round, styles.roundActive]}>
           <Icon size={20} color={colors.onAccent} />
@@ -111,8 +126,8 @@ export function RoundButton({ icon: Icon, label, onPress, active }: { icon: Luci
 // ───────── List row ─────────
 
 export function ListRow({
-  icon,
-  iconTone = 'soft',
+  icon: Icon,
+  iconTone = 'default',
   title,
   subtitle,
   right,
@@ -120,7 +135,8 @@ export function ListRow({
   last,
 }: {
   icon?: LucideIcon;
-  iconTone?: 'soft' | 'accent' | 'plain' | 'warning' | 'success';
+  /** Pe liste iconița e simplă, fără pătrat colorat; „accent” marchează elementul activ */
+  iconTone?: 'default' | 'accent';
   title: string;
   subtitle?: string;
   right?: ReactNode;
@@ -129,9 +145,13 @@ export function ListRow({
 }) {
   const body = (
     <View style={[styles.row, !last && styles.rowBorder]}>
-      {icon && <IconTile icon={icon} tone={iconTone} />}
+      {Icon ? (
+        <View style={styles.rowIcon} importantForAccessibility="no" accessibilityElementsHidden>
+          <Icon size={22} strokeWidth={2} color={iconTone === 'accent' ? colors.accentText : colors.text2} />
+        </View>
+      ) : null}
       <View style={styles.rowText}>
-        <AppText variant="headline" weight="600">
+        <AppText variant="headline" weight="700">
           {title}
         </AppText>
         {subtitle ? (
@@ -144,7 +164,7 @@ export function ListRow({
     </View>
   );
   return onPress ? (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title} style={pressFeedback()}>
       {body}
     </Pressable>
   ) : (
@@ -178,7 +198,7 @@ export function EmptyState({
       <AppText variant="body" color={colors.text2} align="center">
         {body}
       </AppText>
-      {actionLabel && <Button label={actionLabel} onPress={onAction} size="sm" />}
+      {actionLabel ? <Button label={actionLabel} onPress={onAction} size="sm" /> : null}
     </Glass>
   );
 }
@@ -194,5 +214,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 56, paddingVertical: spacing.sm },
   rowBorder: { borderBottomWidth: 1, borderBottomColor: colors.line },
   rowText: { flex: 1, gap: 1 },
+  rowIcon: { width: 28, alignItems: 'center' },
   empty: { alignItems: 'center', gap: spacing.md, padding: spacing.xl },
 });

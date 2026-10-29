@@ -14,7 +14,10 @@ export const colors = {
 
   text: '#0B1430',
   text2: '#4A5677',
+  /** Doar pentru iconițe și chevron-uri (3.27:1); pentru text folosește textMuted */
   text3: '#7A86A6',
+  /** Text estompat: placeholder, note mici (4.76:1, trece WCAG AA) */
+  textMuted: '#606B8A',
 
   accent: '#2E5BFF',
   accentText: '#2448D8',
@@ -23,8 +26,12 @@ export const colors = {
 
   success: '#0E9F6E',
   successSoft: '#DDF5EC',
+  /** Verde pentru text pe fundal moale (4.67:1) */
+  successText: '#0A7A55',
   warning: '#B86A00',
   warningSoft: '#FFF1DC',
+  /** Portocaliu pentru text pe fundal moale (4.82:1) */
+  warningText: '#9E5A00',
   danger: '#D93636',
   dangerSoft: '#FDE3E3',
 
@@ -55,23 +62,30 @@ export const colors = {
 
   line: 'rgba(11,20,48,0.08)',
   shadow: '#1E3278',
+  /** Umbre pentru boxShadow: doar pe elementele care plutesc (bara de tab-uri, sheet, comutator) */
+  shadowFloat: 'rgba(30,50,120,0.16)',
+  shadowKnob: 'rgba(30,50,120,0.25)',
 } as const;
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
 export const radii = { sm: 10, md: 14, lg: 20, xl: 26, pill: 999 } as const;
 
-// Dimensiuni pentru clasa Regular; Compact le micșorează prin `typeFor()`.
+// Scara de tipografie: 7 trepte și doar două greutăți (400 și 700). Valorile sunt pentru telefon
+// (Regular); `typeFor()` le micșorează pe Compact și mărește titlul pe tabletă.
 export const type = {
-  display: { fontSize: 52, fontWeight: '800', letterSpacing: -1.8 },
-  countdown: { fontSize: 36, fontWeight: '800', letterSpacing: -1.2 },
-  title: { fontSize: 28, fontWeight: '800', letterSpacing: -0.8 },
+  display: { fontSize: 52, fontWeight: '700', letterSpacing: -1.8 },
+  countdown: { fontSize: 36, fontWeight: '700', letterSpacing: -1.2 },
+  title: { fontSize: 24, fontWeight: '700', letterSpacing: -0.6 },
   headline: { fontSize: 16, fontWeight: '700' },
   body: { fontSize: 15, fontWeight: '400' },
-  caption: { fontSize: 13, fontWeight: '600' },
+  caption: { fontSize: 13, fontWeight: '400' },
   label: { fontSize: 11, fontWeight: '700', letterSpacing: 0.9, textTransform: 'uppercase' },
 } as const;
 
 export const touchTarget = 48;
+
+/** Lățimile maxime ale conținutului pe tablete: coloană îngustă (formulare, bilet) și lată (zbor, chat) */
+export const layout = { columnNarrow: 560, columnWide: 760 } as const;
 
 export type Colors = typeof colors;

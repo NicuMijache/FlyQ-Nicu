@@ -7,7 +7,7 @@ import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Segmented, Toggle } from '../components/Controls';
 import { Glass } from '../components/Glass';
-import { ListRow, Screen, ScreenHeader } from '../components/Layout';
+import { ListRow, ScrollScreen, ScreenHeader } from '../components/Layout';
 import { useLanguage, useT } from '../i18n';
 import { formatLocalTime, formatLongDate } from '../lib/time';
 import { clock, flightData } from '../services';
@@ -72,7 +72,7 @@ export function ProfileScreen() {
               <ListRow
                 key={ticket.id}
                 icon={Ticket}
-                iconTone={active ? 'accent' : 'soft'}
+                iconTone={active ? 'accent' : 'default'}
                 title={`${ticket.pass.from} → ${ticket.pass.to} · ${ticket.pass.carrier} ${ticket.pass.flightNumber}`}
                 subtitle={flight && from ? `${formatLongDate(flight.departureUtc, from.utcOffsetMin, language)} · ${formatLocalTime(flight.departureUtc, from.utcOffsetMin)} · ${ticket.pass.seat}` : ticket.pass.seat}
                 right={active ? <Badge tone="accent" label={t('profile.active')} /> : <ChevronRight size={20} color={colors.text3} />}
@@ -120,7 +120,7 @@ export function ProfileScreen() {
       </View>
 
       <Button label={t('profile.clear')} icon={Trash2} variant="danger" onPress={clearData} />
-      <AppText variant="caption" weight="400" color={colors.text3} align="center">
+      <AppText variant="caption" weight="400" color={colors.textMuted} align="center">
         {t('profile.version')}
       </AppText>
     </>
@@ -141,22 +141,22 @@ export function ProfileScreen() {
 
   if (columns === 2) {
     return (
-      <Screen scroll>
+      <ScrollScreen>
         {header}
         <View style={styles.columns}>
           <View style={[styles.flex, styles.col]}>{sections}</View>
           <View style={[styles.flex, styles.col]}>{preferences}</View>
         </View>
-      </Screen>
+      </ScrollScreen>
     );
   }
 
   return (
-    <Screen scroll>
+    <ScrollScreen>
       {header}
       {sections}
       {preferences}
-    </Screen>
+    </ScrollScreen>
   );
 }
 

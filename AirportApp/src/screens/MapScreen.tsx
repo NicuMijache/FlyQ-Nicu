@@ -47,7 +47,7 @@ export function MapScreen() {
           <View style={styles.right}>
             {columns === 1 && (
               <View style={styles.hint}>
-                <AppText variant="label" color={colors.text3} style={styles.hintText}>
+                <AppText variant="label" color={colors.textMuted} style={styles.hintText}>
                   {t('map.debugHint')}
                 </AppText>
               </View>
@@ -65,5 +65,5 @@ const styles = StyleSheet.create({
   content: { gap: spacing.sm },
   right: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   hint: { borderWidth: 1, borderStyle: 'dashed', borderColor: colors.line, borderRadius: radii.sm, paddingHorizontal: 6, paddingVertical: 2 },
-  hintText: { fontSize: 9, letterSpacing: 0.3, textTransform: 'none' },
+  hintText: { letterSpacing: 0.3, textTransform: 'none' },
 });

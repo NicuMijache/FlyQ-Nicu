@@ -23,7 +23,9 @@ import { Button } from '../components/Button';
 import { IconTile, ProgressBar, Toggle } from '../components/Controls';
 import { FlightRouteMap } from '../components/FlightRouteMap';
 import { Glass } from '../components/Glass';
-import { EmptyState, ListRow, RoundButton, Screen, ScreenHeader } from '../components/Layout';
+import { pressFeedback } from '../components/press';
+import { EmptyState, ListRow, RoundButton, Screen, ScrollScreen, ScreenHeader } from '../components/Layout';
+import { SkeletonCard } from '../components/Skeleton';
 import { StatTile } from '../components/StatTile';
 import { useLanguage, useT } from '../i18n';
 import { haversineKm } from '../lib/geo';
@@ -61,7 +63,7 @@ export function FlightScreen() {
   const toggle = (value: boolean) => (value ? takeOff(flight) : backToGround());
 
   return (
-    <Screen scroll background={inAir ? 'sky' : 'default'} maxWidth={760}>
+    <ScrollScreen background={inAir ? 'sky' : 'default'} column="columnWide">
       <ScreenHeader
         title={t('flight.title')}
         subtitle={`${flight.carrier} ${flight.flightNumber} · ${from.code} → ${to.code}`}
@@ -79,7 +81,7 @@ export function FlightScreen() {
       </Glass>
 
       {inAir ? <Tracker flight={flight} from={from} to={to} position={position} /> : <PreFlight flight={flight} from={from} to={to} ticket={ticket} />}
-    </Screen>
+    </ScrollScreen>
   );
 }
 
@@ -153,7 +155,13 @@ function Tracker({ flight, from, to, position }: { flight: Flight; from: Airport
   const total = haversineKm(from, to);
 
   if (!position) {
-    return <AppText variant="caption" color={colors.text2}>{t('common.loading')}</AppText>;
+    // Până vine prima poziție de la tracker, păstrăm locul cifrelor și al hărții
+    return (
+      <>
+        <SkeletonCard lines={2} height={180} />
+        <SkeletonCard lines={1} height={176} />
+      </>
+    );
   }
   const est = position.source === 'estimate';
   const tilde = est ? '~' : '';
@@ -208,8 +216,8 @@ function Tracker({ flight, from, to, position }: { flight: Flight; from: Airport
         </Animated.View>
       ) : null}
       {flightTracker.debug && (
-        <Pressable onPress={() => flightTracker.debug?.setSource(est ? 'gps' : 'estimate')} accessibilityRole="button" style={styles.debugLink}>
-          <AppText variant="caption" color={colors.text3}>{t('flight.debugGps')}</AppText>
+        <Pressable onPress={() => flightTracker.debug?.setSource(est ? 'gps' : 'estimate')} accessibilityRole="button" style={pressFeedback(styles.debugLink)}>
+          <AppText variant="caption" color={colors.textMuted}>{t('flight.debugGps')}</AppText>
         </Pressable>
       )}
     </>
@@ -229,7 +237,7 @@ function LandingView({ flight, from, to, onReset }: { flight: Flight; from: Airp
   const homeTime = formatLocalTime(flight.arrivalUtc, from.utcOffsetMin);
   const diffH = (to.utcOffsetMin - from.utcOffsetMin) / 60;
   return (
-    <Screen scroll maxWidth={620}>
+    <ScrollScreen column="columnNarrow">
       <Animated.View entering={ZoomIn.duration(400)} style={styles.hero}>
         <View style={styles.ring}>
           <PlaneLanding size={36} color={colors.onAccent} />
@@ -259,7 +267,7 @@ function LandingView({ flight, from, to, onReset }: { flight: Flight; from: Airp
         <Button label={t('landing.newTrip')} icon={Ticket} variant="glass" onPress={() => navigation.navigate('AddTicket')} />
         <Button label={t('journey.restart')} icon={RotateCcw} variant="glass" onPress={onReset} />
       </View>
-    </Screen>
+    </ScrollScreen>
   );
 }
 
@@ -273,12 +281,12 @@ const styles = StyleSheet.create({
   right: { alignItems: 'flex-end' },
   divider: { height: 1, backgroundColor: colors.line, marginVertical: spacing.md },
   facts: { flexDirection: 'row', gap: spacing.sm },
-  fact: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, padding: 14 },
-  window: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: 14, backgroundColor: colors.warningGlass, borderColor: colors.warning, borderWidth: 1.5 },
-  metrics: { gap: 10 },
+  fact: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, padding: spacing.lg },
+  window: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg, backgroundColor: colors.warningGlass, borderColor: colors.warning, borderWidth: 1.5 },
+  metrics: { gap: spacing.md },
   metricsWide: { flexDirection: 'row' },
-  metricRow: { flexDirection: 'row', gap: 10, flex: 1 },
-  progressRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  metricRow: { flexDirection: 'row', gap: spacing.md, flex: 1 },
+  progressRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   debugLink: { alignSelf: 'center', padding: spacing.sm, minHeight: 44, justifyContent: 'center' },
   hero: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.lg },
   ring: { width: 80, height: 80, borderRadius: 40, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', borderWidth: 10, borderColor: colors.accentSoft, marginBottom: spacing.sm },

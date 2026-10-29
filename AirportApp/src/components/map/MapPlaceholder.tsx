@@ -56,6 +56,6 @@ const styles = StyleSheet.create({
   box: { flex: 1, minHeight: 200, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, padding: spacing.xl, borderStyle: 'dashed', borderColor: colors.accent, borderWidth: 1.5 },
   body: { maxWidth: 320 },
   facts: { marginTop: spacing.xs },
-  debug: { marginTop: spacing.sm, padding: 10, borderRadius: 12, backgroundColor: colors.overlay },
+  debug: { marginTop: spacing.sm, padding: spacing.md, borderRadius: 12, backgroundColor: colors.overlay },
   mono: { fontFamily: 'monospace', lineHeight: 18 },
 });

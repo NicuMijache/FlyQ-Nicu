@@ -17,6 +17,6 @@ export function BottomSheet({ children, style }: { children: ReactNode; style?: 
 }
 
 const styles = StyleSheet.create({
-  sheet: { paddingHorizontal: spacing.lg, paddingTop: 10, paddingBottom: 14 },
-  grab: { width: 38, height: 5, borderRadius: 3, backgroundColor: colors.line, alignSelf: 'center', marginBottom: 10 },
+  sheet: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.lg },
+  grab: { width: 38, height: 5, borderRadius: 3, backgroundColor: colors.line, alignSelf: 'center', marginBottom: spacing.md },
 });

@@ -5,6 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { colors, spacing } from '../theme/tokens';
 import { AppText } from './AppText';
 import { Glass } from './Glass';
+import { pressFeedback } from './press';
 
 // ───────── Chip (filtre, sugestii) ─────────
 
@@ -22,8 +23,8 @@ export function Chip({
   const fg = selected ? colors.onAccent : colors.text;
   const inner = (
     <View style={styles.chipRow}>
-      {Icon && <Icon size={16} color={fg} />}
-      <AppText variant="caption" color={fg} weight="600" numberOfLines={1}>
+      {Icon ? <Icon size={16} color={fg} /> : null}
+      <AppText variant="caption" color={fg} weight="700" numberOfLines={1}>
         {label}
       </AppText>
     </View>
@@ -36,6 +37,7 @@ export function Chip({
       accessibilityState={{ selected: !!selected }}
       // Chip-ul arată 38 pt, dar zona de atingere are 48
       hitSlop={{ top: 5, bottom: 5 }}
+      style={pressFeedback()}
     >
       {selected ? (
         <View style={[styles.chip, styles.chipOn]}>{inner}</View>
@@ -91,13 +93,13 @@ export function Segmented<T extends string>({
           <Pressable
             key={opt.value}
             onPress={() => onChange(opt.value)}
-            style={[styles.segItem, on && styles.segOn]}
+            style={pressFeedback([styles.segItem, on && styles.segOn])}
             accessibilityRole="radio"
             accessibilityState={{ selected: on }}
             accessibilityLabel={opt.label}
           >
-            {Icon && <Icon size={16} color={on ? colors.text : colors.text2} />}
-            <AppText variant="caption" color={on ? colors.text : colors.text2} weight="600" numberOfLines={1}>
+            {Icon ? <Icon size={16} color={on ? colors.text : colors.text2} /> : null}
+            <AppText variant="caption" color={on ? colors.text : colors.text2} weight="700" numberOfLines={1}>
               {opt.label}
             </AppText>
           </Pressable>
@@ -127,8 +129,8 @@ export function IconTile({
   }[tone];
   const fg = tone === 'soft' ? colors.accentText : tone === 'plain' ? colors.text : colors.white;
   return (
-    <View style={[styles.tile, { width: size, height: size, borderRadius: size * 0.33, backgroundColor: bg }]}>
-      <Icon size={size * 0.48} color={fg} strokeWidth={2.1} />
+    <View style={[styles.tile, { width: size, height: size, borderRadius: size * 0.33, backgroundColor: bg }]} importantForAccessibility="no" accessibilityElementsHidden>
+      <Icon size={size * 0.48} color={fg} strokeWidth={2} />
     </View>
   );
 }
@@ -140,7 +142,8 @@ export function ProgressBar({ value, height = 8, dim }: { value: number; height?
   useEffect(() => {
     w.value = withTiming(Math.max(0, Math.min(1, value)), { duration: 400 });
   }, [value, w]);
-  const fill = useAnimatedStyle(() => ({ width: `${w.value * 100}%` }));
+  // Animăm doar transform (scaleX), nu lățimea: fluid și pe telefoane vechi
+  const fill = useAnimatedStyle(() => ({ transform: [{ scaleX: w.value }] }));
   return (
     <View
       style={[styles.progress, { height, borderRadius: height / 2 }]}
@@ -153,17 +156,17 @@ export function ProgressBar({ value, height = 8, dim }: { value: number; height?
 }
 
 const styles = StyleSheet.create({
-  chip: { minHeight: 38, paddingHorizontal: 13, justifyContent: 'center' },
+  chip: { minHeight: 38, paddingHorizontal: spacing.md, justifyContent: 'center' },
   chipOn: { backgroundColor: colors.accent, borderRadius: 19, borderWidth: 1, borderColor: colors.accent },
   chipRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   track: { width: 52, height: 32, borderRadius: 16, backgroundColor: colors.trackOff, padding: 3 },
   trackOn: { backgroundColor: colors.accent },
-  knob: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.white, elevation: 2, shadowColor: colors.shadow, shadowOpacity: 0.2, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } },
+  knob: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.white, boxShadow: `0 1px 3px ${colors.shadowKnob}` },
   seg: { flexDirection: 'row', padding: 4, gap: 4 },
-  segItem: { flex: 1, minHeight: 40, borderRadius: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: spacing.sm },
+  segItem: { flex: 1, minHeight: 44, borderRadius: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: spacing.sm },
   segOn: { backgroundColor: colors.white },
   tile: { alignItems: 'center', justifyContent: 'center' },
   progress: { backgroundColor: colors.progressTrack, overflow: 'hidden', flex: 1, minHeight: 6 },
-  progressFill: { height: '100%', backgroundColor: colors.accent },
+  progressFill: { width: '100%', height: '100%', backgroundColor: colors.accent, transformOrigin: 'left' },
 });
 
