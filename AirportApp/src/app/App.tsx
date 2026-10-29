@@ -1,27 +1,98 @@
-import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { DefaultTheme, NavigationContainer, type Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { StatusBar, StyleSheet } from 'react-native';
+import { StatusBar, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { SetupCheckScreen } from '../screens/SetupCheckScreen';
+import { GlassBackground } from '../components/GlassBackground';
+import { hasUpcomingTicket } from '../lib/tickets';
+import { AddTicketScreen } from '../screens/AddTicketScreen';
+import { AssistantScreen } from '../screens/AssistantScreen';
+import { FlightScreen } from '../screens/FlightScreen';
+import { JourneyScreen } from '../screens/JourneyScreen';
+import { MapScreen } from '../screens/MapScreen';
+import { PassScreen } from '../screens/PassScreen';
+import { PasteScreen } from '../screens/PasteScreen';
+import { ProfileScreen } from '../screens/ProfileScreen';
+import { ScanScreen } from '../screens/ScanScreen';
+import { clock, flightData } from '../services';
+import { useTickets } from '../store/tickets';
+import { useLayout } from '../theme/responsive';
 import { colors } from '../theme/tokens';
-
-export type RootStackParamList = {
-  SetupCheck: undefined;
-};
+import type { RootStackParamList, TabParamList } from './navigation';
+import { TabBar } from './TabBar';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+const Tabs = createBottomTabNavigator<TabParamList>();
+
+// Fundalul real e desenat de fiecare ecran (GlassBackground); navigatorul rămâne transparent.
+const navTheme: Theme = {
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, background: colors.bg, primary: colors.accent, text: colors.text, card: colors.bg },
+};
+
+function MainTabs() {
+  const { sideNav } = useLayout();
+  return (
+    <Tabs.Navigator
+      tabBar={props => <TabBar {...props} />}
+      screenOptions={{
+        headerShown: false,
+        tabBarPosition: sideNav ? 'left' : 'bottom',
+        sceneStyle: { backgroundColor: 'transparent' },
+        animation: 'fade',
+      }}
+    >
+      <Tabs.Screen name="Journey" component={JourneyScreen} />
+      <Tabs.Screen name="Map" component={MapScreen} />
+      <Tabs.Screen name="Flight" component={FlightScreen} />
+      <Tabs.Screen name="Assistant" component={AssistantScreen} />
+      <Tabs.Screen name="Profile" component={ProfileScreen} />
+    </Tabs.Navigator>
+  );
+}
+
+function RootNavigator() {
+  const hydrated = useTickets(s => s.hydrated);
+  const tickets = useTickets(s => s.tickets);
+  const { sideNav } = useLayout();
+
+  // Până se citesc biletele salvate, arătăm doar fundalul, ca să nu sară ecranul de onboarding
+  if (!hydrated) {
+    return (
+      <View style={styles.fill}>
+        <GlassBackground />
+      </View>
+    );
+  }
+
+  const initial = hasUpcomingTicket(tickets, id => flightData.getFlight(id), clock.now()) ? 'Main' : 'AddTicket';
+  return (
+    <Stack.Navigator
+      initialRouteName={initial}
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.bg },
+        animation: sideNav ? 'fade' : 'slide_from_right',
+      }}
+    >
+      <Stack.Screen name="AddTicket" component={AddTicketScreen} />
+      <Stack.Screen name="Scan" component={ScanScreen} />
+      <Stack.Screen name="Paste" component={PasteScreen} />
+      <Stack.Screen name="Pass" component={PassScreen} />
+      <Stack.Screen name="Main" component={MainTabs} options={{ animation: 'fade' }} />
+    </Stack.Navigator>
+  );
+}
 
 export default function App() {
   return (
-    <GestureHandlerRootView style={styles.root}>
+    <GestureHandlerRootView style={styles.fill}>
       <SafeAreaProvider>
         {/* Doar temă luminoasă: bara de stare are mereu text închis */}
         <StatusBar barStyle="dark-content" />
-        <NavigationContainer>
-          <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
-            <Stack.Screen name="SetupCheck" component={SetupCheckScreen} />
-          </Stack.Navigator>
+        <NavigationContainer theme={navTheme}>
+          <RootNavigator />
         </NavigationContainer>
       </SafeAreaProvider>
     </GestureHandlerRootView>
@@ -29,5 +100,5 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
+  fill: { flex: 1 },
 });
