@@ -10,12 +10,12 @@ import { FlyQLogoAnimated } from './FlyQLogoAnimated';
 import { LOGO_AT_REST, useGsapState, type LogoState } from './gsapBridge';
 
 interface Props {
-  /** overlay = card de sticlă peste ecran; inline = în card / în locul hărții; fullscreen = toată pagina */
-  variant: 'overlay' | 'inline' | 'fullscreen';
+  /** overlay = card de sticlă peste ecran; inline = într-un rând; panel = acoperă containerul (de ex. harta); fullscreen = toată pagina */
+  variant: 'overlay' | 'inline' | 'panel' | 'fullscreen';
   message?: string;
 }
 
-const SIZES = { overlay: 72, inline: 52, fullscreen: 104 } as const;
+const SIZES = { overlay: 72, inline: 52, panel: 88, fullscreen: 104 } as const;
 
 /** Loader-ul FlyQ: inel de radar din ramă, avionul plutește în lentilă, un arc orbitează în jur. */
 export function FlyQLoader({ variant, message }: Props) {
@@ -46,6 +46,17 @@ export function FlyQLoader({ variant, message }: Props) {
 
   if (variant === 'inline') return <View {...a11y}>{content}</View>;
 
+  // panel: un card de sticlă care acoperă containerul și se estompează lin când conținutul e gata
+  if (variant === 'panel') {
+    return (
+      <Animated.View entering={FadeIn.duration(150)} exiting={FadeOut.duration(350)} style={[StyleSheet.absoluteFill, styles.panel]} {...a11y}>
+        <Glass tone="strong" style={[styles.center, styles.panelCard]}>
+          {content}
+        </Glass>
+      </Animated.View>
+    );
+  }
+
   if (variant === 'fullscreen') {
     return (
       <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(200)} style={StyleSheet.absoluteFill} {...a11y}>
@@ -69,6 +80,9 @@ export function FlyQLoader({ variant, message }: Props) {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
+  panel: { zIndex: 5 },
+  // Opac, ca placeholder-ul / harta care se încarcă dedesubt să nu se vadă prin el
+  panelCard: { backgroundColor: colors.surfaceOpaque },
   scrim: { backgroundColor: colors.scrim, zIndex: 10 },
   card: { paddingHorizontal: spacing.xl, paddingVertical: spacing.lg, minWidth: 200, maxWidth: 300 },
   content: { alignItems: 'center', gap: spacing.md },

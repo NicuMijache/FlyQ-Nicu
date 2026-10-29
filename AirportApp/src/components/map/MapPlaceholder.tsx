@@ -1,4 +1,5 @@
 import { Map as MapIcon } from 'lucide-react-native';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useT } from '../../i18n';
 import { colors, spacing } from '../../theme/tokens';
@@ -22,10 +23,17 @@ export interface IndoorMapProps {
   position: IndoorPosition | null;
   targetNodeId: string;
   showDebug: boolean;
+  /** Harta anunță că planul e desenat; până atunci MapPanel arată loader-ul FlyQ peste ea */
+  onReady?: () => void;
 }
 
-export function MapPlaceholder({ floor, route, position, showDebug }: IndoorMapProps) {
+export function MapPlaceholder({ floor, route, position, showDebug, onReady }: IndoorMapProps) {
   const t = useT();
+  // Placeholder-ul imită încărcarea planului; harta reală apelează onReady când e desenată
+  useEffect(() => {
+    const id = setTimeout(() => onReady?.(), 900);
+    return () => clearTimeout(id);
+  }, [onReady]);
   return (
     <Glass style={styles.box} accessible accessibilityLabel={t('map.placeholder.title')}>
       <IconTile icon={MapIcon} size={56} />

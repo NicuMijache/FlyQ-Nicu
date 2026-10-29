@@ -24,9 +24,6 @@ const START_GAP = SLOT_W * 1.3;
 // Raza în care lupa mărește litera de sub ea
 const MAG_R = 38;
 
-// Cât de mult crește lupa la „intrarea prin lentilă”: interiorul ei trebuie să acopere tot ecranul
-const PORTAL_SCALE = 36;
-
 interface SplashState extends LogoState {
   /** 0 → 1: lupa apare cu un mic arc elastic */
   lensIn: number;
@@ -38,9 +35,8 @@ interface SplashState extends LogoState {
   letters: number;
   /** 0 → numărul de cuvinte din subtitlu */
   words: number;
-  textOpacity: number;
-  zoom: number;
-  backdrop: number;
+  /** 1 → 0: la final, tot ecranul de pornire se estompează */
+  fade: number;
 }
 
 const START: SplashState = {
@@ -56,9 +52,7 @@ const START: SplashState = {
   land: 0,
   letters: 0,
   words: 0,
-  textOpacity: 1,
-  zoom: 1,
-  backdrop: 1,
+  fade: 1,
 };
 
 /** Centrele literelor și al locului „Q”, măsurate în rând (ultimul element e locul lupei) */
@@ -66,7 +60,7 @@ type Centers = SharedValue<number[]>;
 
 /**
  * Animația de pornire (~2,8 s): apare „Fly”, lupa FlyQ se plimbă peste litere și le mărește,
- * aterizează la final ca „Q”, avionul intră în lentilă, apoi intrăm „prin lentilă” în aplicație.
+ * aterizează la final ca „Q”, avionul intră în lentilă, apoi ecranul se estompează lin în aplicație.
  */
 export function FlyQSplashIntro({ onDone }: { onDone: () => void }) {
   const t = useT();
@@ -87,7 +81,7 @@ export function FlyQSplashIntro({ onDone }: { onDone: () => void }) {
       // Fără mișcare amplă: „FlyQ” apare întreg și ecranul se estompează în 300 ms
       Object.assign(proxy, LOGO_AT_REST, { lensIn: 1, glide: 1, letters: letters.length, words: subtitleWords.length });
       sync();
-      gsap.to(proxy, { backdrop: 0, textOpacity: 0, planeOpacity: 0, duration: 0.3, delay: 0.6, onUpdate: sync, onComplete: onDone });
+      gsap.to(proxy, { fade: 0, duration: 0.3, delay: 0.6, onUpdate: sync, onComplete: onDone });
       return;
     }
     const tl = gsap.timeline({ onUpdate: sync, onComplete: onDone });
@@ -107,14 +101,11 @@ export function FlyQSplashIntro({ onDone }: { onDone: () => void }) {
       .to(proxy, { trailOpacity: 0, duration: 0.3, ease: 'power1.in' }, 2.0)
       .to(proxy, { glint: 1, duration: 0.45, ease: 'sine.inOut' }, 1.95)
       .to(proxy, { words: subtitleWords.length, duration: 0.04 * subtitleWords.length + 0.35, ease: 'none' }, 1.75)
-      // Faza 3: zoom prin interiorul transparent al lentilei, direct în aplicație
-      .to(proxy, { textOpacity: 0, duration: 0.2, ease: 'power1.in' }, 2.4)
-      .to(proxy, { planeOpacity: 0, duration: 0.18, ease: 'power1.in' }, 2.42)
-      .to(proxy, { zoom: PORTAL_SCALE, duration: 0.65, ease: 'expo.inOut' }, 2.42)
-      .to(proxy, { backdrop: 0, duration: 0.4, ease: 'power2.in' }, 2.62);
+      // Faza 3: tot ecranul de pornire se estompează lin și lasă aplicația dedesubt
+      .to(proxy, { fade: 0, duration: 0.5, ease: 'power2.inOut' }, 2.45);
   }, []);
 
-  const backdropStyle = useAnimatedStyle(() => ({ opacity: state.value.backdrop }));
+  const fadeStyle = useAnimatedStyle(() => ({ opacity: state.value.fade }));
   // Lupa pleacă din stânga lui „F” și ajunge în locul ei; pe drum se legănă ușor, o dată pe literă
   const lensStyle = useAnimatedStyle(() => {
     const s = state.value;
@@ -127,19 +118,19 @@ export function FlyQSplashIntro({ onDone }: { onDone: () => void }) {
     const settle = Math.min(1, Math.max(0, (s.glide - 0.8) / 0.2));
     const reading = 1 + 0.22 * (1 - settle * settle * (3 - 2 * settle));
     return {
-      opacity: s.zoom > PORTAL_SCALE * 0.7 ? s.backdrop : Math.min(1, s.lensIn * 2),
+      opacity: Math.min(1, s.lensIn * 2),
       transform: [
         { translateX: (1 - s.glide) * startOffset },
         { translateY: -Math.sin(s.glide * Math.PI * n) * 4 },
         { rotate: `${Math.sin(s.glide * Math.PI * 2) * -9}deg` },
-        { scale: (0.6 + 0.4 * s.lensIn) * reading * bump * s.zoom },
+        { scale: (0.6 + 0.4 * s.lensIn) * reading * bump },
       ],
     };
   });
 
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]}>
+    <Animated.View style={[StyleSheet.absoluteFill, fadeStyle]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View style={StyleSheet.absoluteFill}>
         <Svg width="100%" height="100%">
           <Defs>
             <LinearGradient id="splash" x1="0" y1="0" x2="0.4" y2="1">
@@ -150,7 +141,7 @@ export function FlyQSplashIntro({ onDone }: { onDone: () => void }) {
           </Defs>
           <Rect width="100%" height="100%" fill="url(#splash)" />
         </Svg>
-      </Animated.View>
+      </View>
       <View style={styles.center}>
         <View style={styles.row}>
           {letters.map((ch, i) => (
@@ -169,7 +160,7 @@ export function FlyQSplashIntro({ onDone }: { onDone: () => void }) {
           ))}
         </View>
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -199,7 +190,7 @@ function Letter({
       mag = m * m * (3 - 2 * m);
     }
     return {
-      opacity: p * s.textOpacity,
+      opacity: p,
       transform: [{ translateY: (1 - p) * 12 - mag * 2 }, { scale: 1 + 0.42 * mag }],
     };
   });
@@ -214,7 +205,7 @@ function Letter({
 function Word({ state, index, text }: { state: SharedValue<SplashState>; index: number; text: string }) {
   const style = useAnimatedStyle(() => {
     const p = Math.min(1, Math.max(0, state.value.words - index));
-    return { opacity: p * state.value.textOpacity, transform: [{ translateY: (1 - p) * 14 }] };
+    return { opacity: p, transform: [{ translateY: (1 - p) * 14 }] };
   });
   return (
     <Animated.Text allowFontScaling={false} style={[styles.word, style]}>

@@ -6,6 +6,7 @@ export const ro = {
   'splash.subtitle': 'Aeroportul Internațional Craiova',
   'loader.ticket': 'Verificăm cartea de îmbarcare…',
   'loader.route': 'Calculăm ruta spre {target}…',
+  'loader.map': 'Se încarcă harta terminalului…',
   'loader.flight': 'Actualizăm poziția zborului…',
   'common.back': 'Înapoi',
   'common.retry': 'Reîncearcă',
