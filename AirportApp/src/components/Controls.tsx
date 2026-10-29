@@ -142,10 +142,17 @@ export function ProgressBar({ value, height = 8, dim }: { value: number; height?
   useEffect(() => {
     w.value = withTiming(Math.max(0, Math.min(1, value)), { duration: 400 });
   }, [value, w]);
-  // Animăm doar transform (scaleX), nu lățimea: fluid și pe telefoane vechi
-  const fill = useAnimatedStyle(() => ({ transform: [{ scaleX: w.value }] }));
+  // Bara plină e mutată spre stânga cu translateX (doar transform, fluid și pe telefoane vechi).
+  // Capătul rotunjit rămâne intact, iar la procente mici se vede cel puțin o capsulă cât înălțimea.
+  const trackWidth = useSharedValue(0);
+  const fill = useAnimatedStyle(() => {
+    const min = trackWidth.value > 0 ? Math.min(1, height / trackWidth.value) : 0;
+    const visible = w.value > 0 ? Math.max(w.value, min) : 0;
+    return { transform: [{ translateX: -(1 - visible) * trackWidth.value }] };
+  });
   return (
     <View
+      onLayout={e => (trackWidth.value = e.nativeEvent.layout.width)}
       style={[styles.progress, { height, borderRadius: height / 2 }]}
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(value * 100) }}
@@ -167,6 +174,6 @@ const styles = StyleSheet.create({
   segOn: { backgroundColor: colors.white },
   tile: { alignItems: 'center', justifyContent: 'center' },
   progress: { backgroundColor: colors.progressTrack, overflow: 'hidden', flex: 1, minHeight: 6 },
-  progressFill: { width: '100%', height: '100%', backgroundColor: colors.accent, transformOrigin: 'left' },
+  progressFill: { width: '100%', height: '100%', backgroundColor: colors.accent },
 });
 

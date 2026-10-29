@@ -13,6 +13,7 @@ import { useLayout } from '../theme/responsive';
 import { colors, spacing } from '../theme/tokens';
 import { formatLocalTime } from '../lib/time';
 import { TAB_BAR_HEIGHT, TAB_BAR_MARGIN } from './tabBarInset';
+import { BrandLogo } from '../components/BrandLogo';
 
 const TABS: Record<string, { icon: LucideIcon; label: TranslationKey }> = {
   Journey: { icon: Route, label: 'tabs.journey' },
@@ -42,9 +43,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
         <GlassBackground />
         <Glass radius={30} style={styles.side} accessibilityRole="tablist" accessibilityLabel={t('tabs.nav')}>
           <View style={styles.brand}>
-            <View style={styles.brandTile}>
-              <Plane size={18} color={colors.accentText} />
-            </View>
+            <BrandLogo size={36} />
             <AppText variant="headline">{t('app.name')}</AppText>
           </View>
           {state.routes.map((route, index) => {
@@ -113,7 +112,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
             >
               <Icon size={compact ? 23 : 21} color={focused ? colors.accentText : colors.text2} />
               {!compact && (
-                <AppText variant="label" maxFontSizeMultiplier={1.2} numberOfLines={1} color={focused ? colors.accentText : colors.text2} style={styles.tabLabel}>
+                <AppText variant="label" numberOfLines={1} color={focused ? colors.accentText : colors.text2} style={styles.tabLabel}>
                   {t(tab.label)}
                 </AppText>
               )}
@@ -135,7 +134,6 @@ const styles = StyleSheet.create({
   sideWrap: { width: 264, paddingRight: 0 },
   side: { flex: 1, padding: spacing.md, gap: spacing.xs },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: spacing.sm, paddingBottom: spacing.md, paddingTop: spacing.xs },
-  brandTile: { width: 36, height: 36, borderRadius: 12, borderCurve: 'continuous', backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
   sideItem: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, paddingHorizontal: 16, borderRadius: 24 },
   sideItemOn: { backgroundColor: colors.accent },
   sideTicket: { marginTop: 'auto', padding: spacing.md, gap: 2 },

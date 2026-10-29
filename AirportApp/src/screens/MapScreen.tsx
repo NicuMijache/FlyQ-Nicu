@@ -1,17 +1,15 @@
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
-import { Layers, Ticket } from 'lucide-react-native';
+import { Ticket } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import type { TabParamList } from '../app/navigation';
-import { AppText } from '../components/AppText';
-import { EmptyState, RoundButton, Screen, ScreenHeader } from '../components/Layout';
+import { EmptyState, Screen, ScreenHeader } from '../components/Layout';
 import { MapPanel } from '../components/map/MapPanel';
 import { TicketStrip } from '../components/TicketStrip';
 import { useLocalized, useT } from '../i18n';
 import { flightData, terminalService } from '../services';
 import { useActiveTicket } from '../store/tickets';
-import { useLayout } from '../theme/responsive';
-import { colors, radii, spacing } from '../theme/tokens';
+import { spacing } from '../theme/tokens';
 
 export function MapScreen() {
   const t = useT();
@@ -19,7 +17,7 @@ export function MapScreen() {
   const navigation = useNavigation();
   const { params } = useRoute<RouteProp<TabParamList, 'Map'>>();
   const ticket = useActiveTicket();
-  const { columns } = useLayout();
+
   const [debug, setDebug] = useState(false);
   const [floorLabel, setFloorLabel] = useState('');
   const onFloorLabel = useCallback((label: string) => setFloorLabel(label), []);
@@ -42,19 +40,8 @@ export function MapScreen() {
       <ScreenHeader
         title={t('map.title')}
         subtitle={t('map.subtitle', { floor: floorLabel, target: localized(targetNode?.landmark) })}
+        // Debug-ul (x, y, σ, status) se deschide doar cu apăsare lungă pe titlu, fără nimic vizibil în antet
         onTitleLongPress={() => setDebug(d => !d)}
-        right={
-          <View style={styles.right}>
-            {columns === 1 && (
-              <View style={styles.hint}>
-                <AppText variant="label" color={colors.textMuted} style={styles.hintText}>
-                  {t('map.debugHint')}
-                </AppText>
-              </View>
-            )}
-            <RoundButton icon={Layers} label={t('map.debug.title')} active={debug} onPress={() => setDebug(d => !d)} />
-          </View>
-        }
       />
       <MapPanel targetNodeId={target} showDebug={debug} onFloorLabel={onFloorLabel} />
     </Screen>
@@ -63,7 +50,4 @@ export function MapScreen() {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.sm },
-  right: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  hint: { borderWidth: 1, borderStyle: 'dashed', borderColor: colors.line, borderRadius: radii.sm, paddingHorizontal: 6, paddingVertical: 2 },
-  hintText: { letterSpacing: 0.3, textTransform: 'none' },
 });

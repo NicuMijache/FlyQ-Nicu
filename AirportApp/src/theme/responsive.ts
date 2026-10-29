@@ -36,12 +36,11 @@ export function typeFor(sizeClass: SizeClass): TypeScale {
 }
 
 export function useLayout() {
-  const { width, height, fontScale } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const sizeClass = sizeClassFor(width);
   return {
     width,
     height,
-    fontScale,
     sizeClass,
     isLandscape: width > height,
     // Medium și Expanded folosesc două coloane; Expanded mută tab-urile într-un meniu lateral

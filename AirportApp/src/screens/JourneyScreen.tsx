@@ -260,7 +260,8 @@ const styles = StyleSheet.create({
   tabletContent: { gap: spacing.md },
   columns: { flex: 1, flexDirection: 'row', gap: spacing.lg },
   leftColumn: { width: 380, flexGrow: 0 },
-  leftContent: { gap: spacing.md, paddingBottom: spacing.lg },
+  // Spațiu jos ca butoanele pasului curent să nu stea lipite de marginea ecranului
+  leftContent: { gap: spacing.md, paddingBottom: spacing.xxl },
   mapColumn: { flex: 1 },
 });
 

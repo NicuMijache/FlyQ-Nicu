@@ -11,7 +11,7 @@ import { Glass } from '../components/Glass';
 import { ScrollScreen, ScreenHeader } from '../components/Layout';
 import { useT, type TranslationKey } from '../i18n';
 import { BCBP_FIELDS, BCBP_MANDATORY_LENGTH, DEMO_BCBP, julianToDate, maskPnr, parseBcbp } from '../lib/bcbp';
-import { formatLongDate } from '../lib/time';
+import { formatShortDate } from '../lib/time';
 import { clock } from '../services';
 import { useAddTicket } from '../store/addTicket';
 import { useLanguage } from '../i18n';
@@ -64,6 +64,7 @@ export function PasteScreen() {
             autoCorrect={false}
             spellCheck={false}
             style={styles.input}
+            allowFontScaling={false}
             accessibilityLabel={t('paste.label')}
           />
         </Glass>
@@ -91,7 +92,8 @@ export function PasteScreen() {
           <Field
             position={pos('julianDate')}
             label={t('paste.date')}
-            value={`${formatLongDate(julianToDate(parsed.pass.julianDate, clock.now()).toISOString(), 0, language)} ${t('paste.dayOfYear', { day: parsed.pass.julianDate })}`}
+            value={formatShortDate(julianToDate(parsed.pass.julianDate, clock.now()).toISOString(), 0, language)}
+            sub={t('paste.dayOfYear', { day: parsed.pass.julianDate })}
           />
           <Field position={pos('seat')} label={t('paste.seat')} value={parsed.pass.seat} />
           <Field position={pos('sequence')} label={t('paste.sequence')} value={parsed.pass.sequence} last />
@@ -111,7 +113,8 @@ export function PasteScreen() {
   );
 }
 
-function Field({ position, label, value, last }: { position: string; label: string; value: string; last?: boolean }) {
+// Valoarea poate avea un rând secundar estompat (de ex. „ziua 304” sub dată)
+function Field({ position, label, value, sub, last }: { position: string; label: string; value: string; sub?: string; last?: boolean }) {
   return (
     <View style={[styles.field, !last && styles.fieldBorder]}>
       <View style={styles.fieldLabel}>
@@ -122,9 +125,16 @@ function Field({ position, label, value, last }: { position: string; label: stri
           {label}
         </AppText>
       </View>
-      <AppText variant="body" weight="700" align="right" style={styles.fieldValue}>
-        {value}
-      </AppText>
+      <View style={styles.fieldValue}>
+        <AppText variant="body" weight="700" align="right" numberOfLines={1}>
+          {value}
+        </AppText>
+        {sub ? (
+          <AppText variant="caption" color={colors.textMuted} align="right">
+            {sub}
+          </AppText>
+        ) : null}
+      </View>
     </View>
   );
 }

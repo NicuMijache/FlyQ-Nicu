@@ -1,5 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
-import { ChevronRight, ClipboardPaste, Globe, Lock, Plane, ScanLine, Sparkles, Ticket, type LucideIcon } from 'lucide-react-native';
+import { ChevronRight, ClipboardPaste, Globe, Lock, Plane, ScanLine, Ticket, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -15,6 +15,7 @@ import { useAddTicket } from '../store/addTicket';
 import { useSettings } from '../store/settings';
 import { useLayout } from '../theme/responsive';
 import { colors, spacing } from '../theme/tokens';
+import { BrandLogo } from '../components/BrandLogo';
 
 export function AddTicketScreen() {
   const t = useT();
@@ -33,9 +34,7 @@ export function AddTicketScreen() {
     <ScrollScreen bottomInset="safeArea" column="columnNarrow">
       <View style={styles.top}>
         <View style={styles.brand}>
-          <View style={styles.brandTile}>
-            <Plane size={18} color={colors.accentText} />
-          </View>
+          <BrandLogo size={36} />
           <AppText variant="headline">{t('app.name')}</AppText>
         </View>
         <RoundButton icon={Globe} label={t('add.language')} onPress={() => setLanguage(language === 'ro' ? 'en' : 'ro')} />
@@ -131,7 +130,7 @@ function Hero() {
         </View>
       </Glass>
       <View style={styles.spark}>
-        <Sparkles size={22} color={colors.onAccent} />
+        <BrandLogo size={52} />
       </View>
     </View>
   );
@@ -140,7 +139,6 @@ function Hero() {
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  brandTile: { width: 36, height: 36, borderRadius: 12, borderCurve: 'continuous', backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
   hero: { height: 170, marginTop: spacing.xs },
   miniPass: { position: 'absolute', width: 228, height: 116, padding: spacing.lg, justifyContent: 'space-between' },
   miniBack: { left: 110, top: 12, transform: [{ rotate: '7deg' }] },
@@ -148,7 +146,8 @@ const styles = StyleSheet.create({
   miniFront: { left: 14, top: 40, transform: [{ rotate: '-5deg' }], backgroundColor: colors.surfaceOpaque },
   miniRoute: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   miniLine: { flexDirection: 'row', justifyContent: 'space-between' },
-  spark: { position: 'absolute', left: 250, top: 0, width: 46, height: 46, borderRadius: 23, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  // Logo-ul FlyQ ca accent pe ilustrația cu bilete
+  spark: { position: 'absolute', left: 244, top: 0, boxShadow: `0 8px 24px ${colors.shadowFloat}`, borderRadius: 12 },
   intro: { gap: spacing.sm },
   option: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, padding: spacing.lg },
   optionHl: { borderColor: colors.accent, borderWidth: 2 },

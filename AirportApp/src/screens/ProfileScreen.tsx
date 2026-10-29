@@ -1,7 +1,7 @@
 import { useNavigation, CommonActions } from '@react-navigation/native';
-import { ArrowUpDown, Bell, ChevronRight, Clock, Layers, Plus, RotateCcw, Ticket, Trash2, Type } from 'lucide-react-native';
+import { ArrowUpDown, Bell, ChevronRight, Clock, Layers, Plus, RotateCcw, Ticket, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 import { AppText } from '../components/AppText';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
@@ -25,7 +25,6 @@ export function ProfileScreen() {
   const navigation = useNavigation();
   const settings = useSettings();
   const { tickets, activeTicketId, setActive, clearAll } = useTickets();
-  const { fontScale } = useWindowDimensions();
   const { columns } = useLayout();
   const [, refresh] = useState(0);
 
@@ -100,7 +99,6 @@ export function ProfileScreen() {
       <View style={styles.section}>
         <AppText variant="label">{t('profile.accessibility')}</AppText>
         <Glass style={styles.list}>
-          <ListRow icon={Type} title={t('profile.textSize')} subtitle={t('profile.textSizeBody', { scale: fontScale.toFixed(2) })} />
           <ListRow icon={Layers} title={t('profile.reduceTransparency')} right={<Toggle value={settings.reduceTransparency} onChange={settings.setReduceTransparency} label={t('profile.reduceTransparency')} />} />
           <ListRow icon={ArrowUpDown} title={t('profile.avoidStairs')} right={<Toggle value={settings.avoidStairs} onChange={settings.setAvoidStairs} label={t('profile.avoidStairs')} />} last />
         </Glass>

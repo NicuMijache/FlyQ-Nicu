@@ -48,8 +48,9 @@ function MainTabs() {
       }}
     >
       <Tabs.Screen name="Journey" component={JourneyScreen} />
-      <Tabs.Screen name="Map" component={MapScreen} />
       <Tabs.Screen name="Flight" component={FlightScreen} />
+      {/* Harta stă în centru: e ecranul folosit cel mai des în aeroport */}
+      <Tabs.Screen name="Map" component={MapScreen} />
       <Tabs.Screen name="Assistant" component={AssistantScreen} />
       <Tabs.Screen name="Profile" component={ProfileScreen} />
     </Tabs.Navigator>

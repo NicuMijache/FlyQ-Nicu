@@ -95,7 +95,7 @@ export function PassScreen() {
             <Cell label={t('pass.boarding')} value={formatLocalTime(flight.boardingUtc, from.utcOffsetMin)} />
             <Cell label={t('pass.seat')} value={ticket.pass.seat} />
             <Cell label={t('pass.passenger')} value={ticket.pass.passengerName} size="small" />
-            <Cell label={t('pass.group')} value={String(ticket.boardingGroup)} />
+            <Cell label={t('pass.group')} value={String(ticket.boardingGroup)} size="small" />
             <Cell label={t('pass.pnr')} value={maskPnr(ticket.pass.pnr)} size="small" />
           </View>
           <View style={styles.barcode} accessible accessibilityLabel={t('pass.barcode')}>
@@ -109,13 +109,13 @@ export function PassScreen() {
   );
 }
 
-// Mărimea valorii e o variantă explicită: poarta e mare, numele și PNR-ul mici
+// Mărimea valorii e o variantă explicită: poarta mare, rândul 1 ca titlu, rândul 2 (pasager, grupă, PNR) uniform
 function Cell({ label, value, size = 'normal' }: { label: string; value: string; size?: 'big' | 'normal' | 'small' }) {
   return (
     <View style={styles.cell}>
       <AppText variant="label">{label}</AppText>
       <AppText
-        variant={size === 'big' ? 'countdown' : size === 'small' ? 'caption' : 'title'}
+        variant={size === 'big' ? 'countdown' : size === 'small' ? 'headline' : 'title'}
         color={size === 'big' ? colors.accentText : colors.text}
         weight="700"
         numberOfLines={1}

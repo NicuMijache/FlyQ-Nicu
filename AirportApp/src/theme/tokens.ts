@@ -38,6 +38,8 @@ export const colors = {
   // Fără blur real, sticla e puțin mai opacă decât în schițe ca textul să rămână lizibil
   glassFrosted: 'rgba(255,255,255,0.64)',
   glassStrong: 'rgba(255,255,255,0.84)',
+  /** Sticlă aproape opacă, pentru banda care plutește peste conținutul derulat */
+  glassSolid: 'rgba(255,255,255,0.96)',
   glassBorder: 'rgba(255,255,255,0.9)',
   sheen: 'rgba(255,255,255,0.22)',
   surfaceOpaque: '#FFFFFF',
@@ -62,6 +64,19 @@ export const colors = {
 
   line: 'rgba(11,20,48,0.08)',
   shadow: '#1E3278',
+  // Harta zborului (stil cartografic de aviație, pe paleta Alb-albastru)
+  mapLand: '#F6F8FD',
+  mapSea: '#CFE0FD',
+  mapCoast: '#A9C3F3',
+  mapRelief: '#8C97B5',
+  mapRiver: '#B3CBF6',
+  mapLabelBg: 'rgba(255,255,255,0.88)',
+  // Logo FlyQ (design/logo/02-avion): gradientul semnului și al literelor
+  brandLight: '#6FA8FF',
+  brandDeep: '#1B2F8F',
+  brandInk: '#0B1430',
+  brandSky: '#5B9BFF',
+  brandPlane: '#3368FF',
   /** Umbre pentru boxShadow: doar pe elementele care plutesc (bara de tab-uri, sheet, comutator) */
   shadowFloat: 'rgba(30,50,120,0.16)',
   shadowKnob: 'rgba(30,50,120,0.25)',

@@ -47,6 +47,18 @@ export function formatLongDate(utc: string, utcOffsetMin: number, language: 'ro'
     : `${day}, ${d.getUTCDate()} ${month} ${d.getUTCFullYear()}`;
 }
 
+const DAYS_SHORT = { ro: ['Dum', 'Lun', 'Mar', 'Mie', 'Joi', 'Vin', 'Sâm'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] };
+const MONTHS_SHORT = {
+  ro: ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'nov', 'dec'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+};
+
+/** „Sâm, 31 oct 2026”: forma scurtă, pentru spații înguste */
+export function formatShortDate(utc: string, utcOffsetMin: number, language: 'ro' | 'en'): string {
+  const d = new Date(Date.parse(utc) + utcOffsetMin * 60_000);
+  return `${DAYS_SHORT[language][d.getUTCDay()]}, ${d.getUTCDate()} ${MONTHS_SHORT[language][d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
 /** Separator de mii cu spațiu îngust: 11 280, 1 975 */
 export function formatNumber(value: number): string {
   return Math.round(value)

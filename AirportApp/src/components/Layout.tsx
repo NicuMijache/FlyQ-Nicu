@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { ChevronLeft } from 'lucide-react-native';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTabBarInset } from '../app/tabBarInset';
@@ -35,7 +35,8 @@ function useScreenFrame({ bottomInset = 'tabBar', column, top, contentStyle }: S
   const { sizeClass } = useLayout();
   // Marginea laterală e de cel puțin 16 pt, și pe telefoanele mici
   const padH = sizeClass === 'compact' || sizeClass === 'regular' ? spacing.lg : spacing.xl;
-  const bottom = (bottomInset === 'tabBar' ? tabInset : insets.bottom) + spacing.lg;
+  // Spațiu generos sub ultimul card, ca butoanele să nu stea lipite de bara de tab-uri
+  const bottom = (bottomInset === 'tabBar' ? tabInset : insets.bottom) + spacing.xl;
   const width = column ? { maxWidth: layout[column], width: '100%' as const, alignSelf: 'center' as const } : null;
   const inner = [
     styles.content,
@@ -60,13 +61,19 @@ export function Screen(props: ScreenProps) {
 
 export function ScrollScreen(props: ScreenProps) {
   const { inner, topBar } = useScreenFrame(props);
+  // Banda de sus plutește peste conținut: cardurile trec pe sub sticla ei în loc să fie tăiate la margine
+  const [topHeight, setTopHeight] = useState(0);
   return (
     <View style={styles.fill}>
       <GlassBackground variant={props.background ?? 'default'} />
-      {topBar}
-      <ScrollView contentContainerStyle={inner} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={[inner, topBar ? { paddingTop: topHeight + spacing.md } : null]} showsVerticalScrollIndicator={false}>
         {props.children}
       </ScrollView>
+      {topBar ? (
+        <View style={styles.floatingTop} onLayout={e => setTopHeight(e.nativeEvent.layout.height)} pointerEvents="box-none">
+          {topBar}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -205,6 +212,7 @@ export function EmptyState({
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  floatingTop: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2 },
   content: { gap: spacing.md, flexGrow: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 52 },
   headerText: { flex: 1 },

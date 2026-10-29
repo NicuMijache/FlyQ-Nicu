@@ -13,15 +13,14 @@ interface Props extends TextProps {
   tabular?: boolean;
 }
 
-// Cifrele și titlurile mari cresc doar până la 1.4× cu textul de sistem, ca să nu spargă cardurile;
-// restul textului urmează setarea sistemului până la 2×.
-const MAX_SCALE: Partial<Record<Variant, number>> = { display: 1.3, countdown: 1.4, title: 1.5 };
+// Mărimea textului e fixă (1.0×), indiferent de setarea sistemului: scara de tipografie e
+// gândită ca nimic să nu iasă din carduri, iar aplicația nu are control de mărire a textului.
 
 export function AppText({ variant = 'body', color = colors.text, weight, align, tabular, style, ...rest }: Props) {
   const { type: scale } = useLayout();
   return (
     <Text
-      maxFontSizeMultiplier={MAX_SCALE[variant] ?? 2}
+      allowFontScaling={false}
       style={[
         scale[variant] as TextStyle,
         { color },
