@@ -6,6 +6,7 @@ import type { TabParamList } from '../app/navigation';
 import { AppText } from '../components/AppText';
 import { EmptyState, RoundButton, Screen, ScreenHeader } from '../components/Layout';
 import { MapPanel } from '../components/map/MapPanel';
+import { TicketStrip } from '../components/TicketStrip';
 import { useLocalized, useT } from '../i18n';
 import { flightData, terminalService } from '../services';
 import { useActiveTicket } from '../store/tickets';
@@ -37,7 +38,7 @@ export function MapScreen() {
   }
 
   return (
-    <Screen contentStyle={styles.content}>
+    <Screen contentStyle={styles.content} top={<TicketStrip />}>
       <ScreenHeader
         title={t('map.title')}
         subtitle={t('map.subtitle', { floor: floorLabel, target: localized(targetNode?.landmark) })}

@@ -24,23 +24,27 @@ interface ScreenProps {
   contentStyle?: StyleProp<ViewStyle>;
   /** Lățime maximă a conținutului pe tablete, ca rândurile de text să rămână lizibile */
   maxWidth?: number;
+  /** Element fixat sus, care nu se derulează odată cu conținutul (de exemplu banda cu biletul) */
+  top?: ReactNode;
 }
 
-export function Screen({ children, scroll, background = 'default', withTabBar = true, contentStyle, maxWidth }: ScreenProps) {
+export function Screen({ children, scroll, background = 'default', withTabBar = true, contentStyle, maxWidth, top }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const tabInset = useTabBarInset();
   const { sizeClass } = useLayout();
   const padH = sizeClass === 'compact' ? spacing.md : sizeClass === 'regular' ? spacing.lg : spacing.xl;
   const bottom = (withTabBar ? tabInset : insets.bottom) + spacing.lg;
+  const width = maxWidth ? { maxWidth, width: '100%' as const, alignSelf: 'center' as const } : null;
   const inner = [
     styles.content,
-    { paddingTop: insets.top + spacing.xs, paddingHorizontal: padH, paddingBottom: bottom },
-    maxWidth ? { maxWidth, width: '100%' as const, alignSelf: 'center' as const } : null,
+    { paddingTop: top ? spacing.md : insets.top + spacing.xs, paddingHorizontal: padH, paddingBottom: bottom },
+    width,
     contentStyle,
   ];
   return (
     <View style={styles.fill}>
       <GlassBackground variant={background} />
+      {top ? <View style={[{ paddingTop: insets.top + spacing.xs, paddingHorizontal: padH }, width]}>{top}</View> : null}
       {scroll ? (
         <ScrollView contentContainerStyle={inner} showsVerticalScrollIndicator={false}>
           {children}

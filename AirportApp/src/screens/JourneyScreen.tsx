@@ -21,7 +21,8 @@ import { AppText } from '../components/AppText';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Glass } from '../components/Glass';
-import { EmptyState, RoundButton, Screen, ScreenHeader } from '../components/Layout';
+import { EmptyState, Screen, ScreenHeader } from '../components/Layout';
+import { TicketStrip } from '../components/TicketStrip';
 import { MapPanel } from '../components/map/MapPanel';
 import { StepItem } from '../components/StepItem';
 import { useLanguage, useT, type TranslationKey } from '../i18n';
@@ -61,7 +62,7 @@ export function JourneyScreen() {
   const completeStep = useTickets(s => s.completeStep);
   const resetSteps = useTickets(s => s.resetSteps);
   const now = useNow();
-  const { columns } = useLayout();
+  const { columns, sideNav } = useLayout();
 
   const flight = ticket ? flightData.getFlight(ticket.flightId) : null;
   const from = flight ? flightData.getAirport(flight.from) : null;
@@ -79,22 +80,15 @@ export function JourneyScreen() {
   const steps = buildSteps(ticket, flight, from, to);
   const states = stepStates(steps, completed);
   const current = steps.find((_, i) => states[i] === 'current');
-  const header = (
-    <ScreenHeader
-      title={t('journey.title')}
-      subtitle={
-        columns === 2
-          ? `${flight.carrier} ${flight.flightNumber} · ${from.code} → ${to.code} · ${ticket.pass.seat} · ${formatLongDate(flight.departureUtc, from.utcOffsetMin, language)}`
-          : `${flight.carrier} ${flight.flightNumber} · ${from.code} → ${to.code} · ${ticket.pass.seat}`
-      }
-      right={<RoundButton icon={Ticket} label={t('pass.title')} onPress={() => navigation.navigate('Pass', { ticketId: ticket.id })} />}
-    />
-  );
+  // Biletul stă fixat sus în locul titlului; pe tableta landscape e în meniul lateral, deci păstrăm doar titlul
+  const header = sideNav ? (
+    <ScreenHeader title={t('journey.title')} subtitle={formatLongDate(flight.departureUtc, from.utcOffsetMin, language)} />
+  ) : null;
   const showOnMap = (nodeId: string) => navigation.navigate('Main', { screen: 'Map', params: { targetNodeId: nodeId } });
 
   const timeline = (
     <>
-      <GateBanner flight={flight} from={from} now={now} walkMin={remainingWalkMin(steps, states)} />
+      <GateBanner flight={flight} from={from} now={now} walkMin={remainingWalkMin(steps, states)} showGate={sideNav} />
       <Glass style={styles.timeline}>
         {steps.map((step, i) => (
           <StepItem
@@ -143,7 +137,7 @@ export function JourneyScreen() {
   // Tabletă: pașii în stânga, harta (spre pasul curent) în dreapta
   if (columns === 2) {
     return (
-      <Screen contentStyle={styles.tabletContent}>
+      <Screen contentStyle={styles.tabletContent} top={<TicketStrip />}>
         {header}
         <View style={styles.columns}>
           <ScrollView style={styles.leftColumn} contentContainerStyle={styles.leftContent} showsVerticalScrollIndicator={false}>
@@ -158,7 +152,7 @@ export function JourneyScreen() {
   }
 
   return (
-    <Screen scroll>
+    <Screen scroll top={<TicketStrip />}>
       {header}
       {timeline}
     </Screen>
@@ -200,7 +194,8 @@ function StepRight({ state, step, flight, from }: { state: StepState; step: Jour
 }
 
 /** Timpul până la închiderea porții; sub 30 de minute bannerul devine roșu. */
-function GateBanner({ flight, from, now, walkMin }: { flight: Flight; from: Airport; now: Date; walkMin: number }) {
+// Poarta apare aici doar când banda cu biletul nu e afișată (tabletă landscape)
+function GateBanner({ flight, from, now, walkMin, showGate }: { flight: Flight; from: Airport; now: Date; walkMin: number; showGate: boolean }) {
   const t = useT();
   const language = useLanguage();
   const { type } = useLayout();
@@ -230,12 +225,14 @@ function GateBanner({ flight, from, now, walkMin }: { flight: Flight; from: Airp
             : t('journey.gateClosesAt', { time: formatLocalTime(flight.gateCloseUtc, from.utcOffsetMin), boarding: formatLocalTime(flight.boardingUtc, from.utcOffsetMin) })}
         </AppText>
       </View>
-      <View style={styles.gate}>
-        <AppText variant="label">{t('journey.gate')}</AppText>
-        <AppText variant="display" color={colors.accentText} style={styles.gateNumber}>
-          {flight.gate}
-        </AppText>
-      </View>
+      {showGate && (
+        <View style={styles.gate}>
+          <AppText variant="label">{t('journey.gate')}</AppText>
+          <AppText variant="display" color={colors.accentText} style={styles.gateNumber}>
+            {flight.gate}
+          </AppText>
+        </View>
+      )}
     </Glass>
   );
 }

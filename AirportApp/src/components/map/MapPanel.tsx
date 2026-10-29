@@ -129,7 +129,7 @@ export function MapPanel({ targetNodeId, showDebug, onFloorLabel }: Props) {
           <View style={styles.foot}>
             <ProgressBar value={progress} />
             <AppText variant="caption" weight="700" tabular>
-              {t('map.remaining', { dist: Math.round(remainingM), min: Math.max(1, Math.round(remainingM / WALK_SPEED_MS / 60)) })}
+              {t('map.remaining', { dist: Math.round(remainingM), min: remainingM < 1 ? 0 : Math.max(1, Math.round(remainingM / WALK_SPEED_MS / 60)) })}
             </AppText>
           </View>
         </BottomSheet>

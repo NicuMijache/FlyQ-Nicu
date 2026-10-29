@@ -73,6 +73,9 @@ export const ro = {
   'pass.start': 'Începe călătoria',
   'pass.barcode': 'Cod de bare al cărții de îmbarcare',
 
+  'strip.a11y': 'Biletul tău: {from} spre {to}, zborul {flight}, locul {seat}, poarta {gate}, plecare la {time}',
+  'strip.hint': 'Deschide cartea de îmbarcare',
+
   'journey.title': 'Călătorie',
   'journey.gateClosesIn': 'Poarta se închide în',
   'journey.gateClosesAt': 'la {time} · îmbarcare {boarding}',

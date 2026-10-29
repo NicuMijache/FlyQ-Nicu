@@ -73,6 +73,9 @@ export const en: Record<TranslationKey, string> = {
   'pass.start': 'Start the journey',
   'pass.barcode': 'Boarding pass barcode',
 
+  'strip.a11y': 'Your ticket: {from} to {to}, flight {flight}, seat {seat}, gate {gate}, departs at {time}',
+  'strip.hint': 'Opens the boarding pass',
+
   'journey.title': 'Journey',
   'journey.gateClosesIn': 'Gate closes in',
   'journey.gateClosesAt': 'at {time} · boarding {boarding}',

@@ -1,5 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
-import { Cpu, Send, Sparkles, Ticket } from 'lucide-react-native';
+import { Cpu, Plane, Send, Sparkles, Ticket } from 'lucide-react-native';
 import { useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { AppText } from '../components/AppText';
@@ -7,6 +7,7 @@ import { ChatBubble } from '../components/ChatBubble';
 import { Chip } from '../components/Controls';
 import { Glass } from '../components/Glass';
 import { EmptyState, Screen, ScreenHeader } from '../components/Layout';
+import { TicketStrip } from '../components/TicketStrip';
 import { useLanguage, useT, type TranslationKey } from '../i18n';
 import { formatLocalTime, formatNumber } from '../lib/time';
 import { assistant, clock, flightData } from '../services';
@@ -76,7 +77,7 @@ export function AssistantScreen() {
   const suggestions = inAir ? AIR_SUGGESTIONS : GROUND_SUGGESTIONS;
 
   return (
-    <Screen background={inAir ? 'sky' : 'default'} contentStyle={styles.content} maxWidth={760}>
+    <Screen background={inAir ? 'sky' : 'default'} contentStyle={styles.content} maxWidth={760} top={<TicketStrip />}>
       <ScreenHeader
         title={t('assistant.title')}
         subtitle={t('assistant.subtitle')}
@@ -89,12 +90,15 @@ export function AssistantScreen() {
           </View>
         }
       />
-      <Glass radius={radii.md} style={styles.ctx}>
-        <Ticket size={15} color={colors.text2} />
-        <AppText variant="caption" weight="500" color={colors.text2} style={styles.flex}>
-          {context}
-        </AppText>
-      </Glass>
+      {/* La sol, banda cu biletul de sus arată deja contextul; în aer adăugăm datele din tracker */}
+      {inAir && (
+        <Glass radius={radii.md} style={styles.ctx}>
+          <Plane size={15} color={colors.text2} />
+          <AppText variant="caption" weight="500" color={colors.text2} style={styles.flex}>
+            {context}
+          </AppText>
+        </Glass>
+      )}
 
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView ref={scrollRef} style={styles.flex} contentContainerStyle={styles.messages} onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}>
