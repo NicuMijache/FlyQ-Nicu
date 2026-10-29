@@ -234,6 +234,7 @@ export const en: Record<TranslationKey, string> = {
   'profile.demoClock': 'Demo clock: {time}',
   'profile.demoAdvance': '+30 min',
   'profile.demoReset': 'Reset',
+  'profile.demoSplash': 'Replay intro animation',
   'profile.clear': 'Delete all local data',
   'profile.clearConfirmTitle': 'Delete all data?',
   'profile.clearConfirmBody': 'Tickets and settings on this phone will be permanently deleted.',

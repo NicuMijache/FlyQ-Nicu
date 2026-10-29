@@ -1,5 +1,5 @@
 import { useNavigation, CommonActions } from '@react-navigation/native';
-import { ArrowUpDown, Bell, ChevronRight, Clock, Layers, Plus, RotateCcw, Ticket, Trash2 } from 'lucide-react-native';
+import { ArrowUpDown, Bell, ChevronRight, Clock, Layers, Play, Plus, RotateCcw, Ticket, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { AppText } from '../components/AppText';
@@ -14,6 +14,7 @@ import { clock, flightData } from '../services';
 import { useFlightMode } from '../store/flightMode';
 import { useIndoorNav } from '../store/indoorNav';
 import { useSettings } from '../store/settings';
+import { useSplash } from '../store/splash';
 import { appStorage } from '../store/storage';
 import { useTickets } from '../store/tickets';
 import { useLayout } from '../theme/responsive';
@@ -27,6 +28,7 @@ export function ProfileScreen() {
   const { tickets, activeTicketId, setActive, clearAll } = useTickets();
   const { columns } = useLayout();
   const [, refresh] = useState(0);
+  const replaySplash = useSplash(s => s.replay);
 
   const clearData = () =>
     Alert.alert(t('profile.clearConfirmTitle'), t('profile.clearConfirmBody'), [
@@ -114,6 +116,7 @@ export function ProfileScreen() {
             <Button label={t('profile.demoAdvance')} variant="glass" size="sm" onPress={() => { clock.advance(30); refresh(n => n + 1); }} style={styles.flex} />
             <Button label={t('profile.demoReset')} icon={RotateCcw} variant="glass" size="sm" onPress={() => { clock.reset(); refresh(n => n + 1); }} style={styles.flex} />
           </View>
+          <Button label={t('profile.demoSplash')} icon={Play} variant="glass" size="sm" onPress={replaySplash} />
         </Glass>
       </View>
 

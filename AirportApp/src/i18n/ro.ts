@@ -234,6 +234,7 @@ export const ro = {
   'profile.demoClock': 'Ceas demo: {time}',
   'profile.demoAdvance': '+30 min',
   'profile.demoReset': 'Resetează',
+  'profile.demoSplash': 'Reia animația de pornire',
   'profile.clear': 'Șterge toate datele locale',
   'profile.clearConfirmTitle': 'Ștergi toate datele?',
   'profile.clearConfirmBody': 'Biletele și setările de pe acest telefon se șterg definitiv.',
