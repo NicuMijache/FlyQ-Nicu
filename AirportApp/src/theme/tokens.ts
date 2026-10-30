@@ -54,8 +54,8 @@ export const colors = {
   // Fără blur real, sticla e puțin mai opacă decât în schițe ca textul să rămână lizibil
   glassFrosted: 'rgba(255,255,255,0.64)',
   glassStrong: 'rgba(255,255,255,0.80)',
-  /** Bara de tab-uri: conținutul derulat trece pe sub ea, deci e mai opacă decât cardurile */
-  glassBar: 'rgba(255,255,255,0.97)',
+  /** Bara de tab-uri e opacă: pe Android, sticla translucidă lasă să se vadă conținutul derulat pe sub ea */
+  glassBar: '#FBFCFF',
   glassSub: 'rgba(255,255,255,0.45)',
   glassSubBorder: 'rgba(255,255,255,0.70)',
   /** Sticlă aproape opacă, pentru banda care plutește peste conținutul derulat */
