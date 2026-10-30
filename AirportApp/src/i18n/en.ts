@@ -142,6 +142,8 @@ export const en: Record<TranslationKey, string> = {
   'map.instr.backSub': 'to the blue route',
   'map.left': 'left',
   'map.right': 'right',
+  'map.remainingDist': 'Distance left',
+  'map.eta': 'Estimated time',
   'map.remaining': '{dist} m left · ~{min} min',
   'map.floors': 'Floor selector',
   'map.floorButton': 'Floor {floor}',

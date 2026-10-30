@@ -142,6 +142,8 @@ export const ro = {
   'map.instr.backSub': 'spre traseul albastru',
   'map.left': 'stânga',
   'map.right': 'dreapta',
+  'map.remainingDist': 'Distanță rămasă',
+  'map.eta': 'Timp estimat',
   'map.remaining': 'Rămas {dist} m · ~{min} min',
   'map.floors': 'Selector de etaj',
   'map.floorButton': 'Etajul {floor}',

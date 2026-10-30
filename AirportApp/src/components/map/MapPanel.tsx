@@ -95,6 +95,7 @@ export function MapPanel({ targetNodeId, showDebug, onFloorLabel }: Props) {
   const remainingM = route ? Math.max(0, route.lengthM - (position?.progressM ?? 0)) : 0;
   const progress = route ? (position?.progressM ?? 0) / route.lengthM : 0;
   const offRoute = position?.status === 'offRoute';
+  const remainingMin = remainingM < 1 ? 0 : Math.max(1, Math.round(remainingM / WALK_SPEED_MS / 60));
 
   return (
     <View style={styles.fill}>
@@ -145,12 +146,21 @@ export function MapPanel({ targetNodeId, showDebug, onFloorLabel }: Props) {
       ) : instruction ? (
         <BottomSheet style={sizeClass === 'expanded' ? styles.sheetWide : undefined}>
           <InstructionView instruction={offRoute ? { kind: 'back' } : instruction} />
-          <View style={styles.foot}>
-            <ProgressBar value={progress} />
-            <AppText variant="caption" weight="700" tabular>
-              {t('map.remaining', { dist: Math.round(remainingM), min: remainingM < 1 ? 0 : Math.max(1, Math.round(remainingM / WALK_SPEED_MS / 60)) })}
-            </AppText>
-          </View>
+          {/* Distanța și timpul rămase pe două coloane; pe ecrane foarte înguste rămâne doar bara */}
+          <View style={styles.hairline} />
+          {sizeClass !== 'compact' && (
+            <View style={styles.foot}>
+              <View style={styles.flex}>
+                <AppText variant="label">{t('map.remainingDist')}</AppText>
+                <AppText variant="headline" tabular>{Math.round(remainingM)} m</AppText>
+              </View>
+              <View style={styles.flex}>
+                <AppText variant="label">{t('map.eta')}</AppText>
+                <AppText variant="headline" tabular>~{remainingMin} {t('common.min')}</AppText>
+              </View>
+            </View>
+          )}
+          <ProgressBar value={progress} />
         </BottomSheet>
       ) : (
         <FlyQLoader variant="inline" message={t('loader.route', { target: targetLabel })} />
@@ -217,10 +227,11 @@ const styles = StyleSheet.create({
   offRoute: { position: 'absolute', left: spacing.md, right: 72, top: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, borderRadius: radii.lg, backgroundColor: colors.warningGlass, borderWidth: 1.5, borderColor: colors.warning },
   floors: { position: 'absolute', right: spacing.md, top: spacing.md, padding: 4, gap: 2 },
   floorBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  floorBtnOn: { backgroundColor: colors.accent },
+  floorBtnOn: { backgroundColor: colors.accent, boxShadow: `0 4px 12px ${colors.shadowGlow}` },
   debugRow: { position: 'absolute', left: spacing.md, bottom: spacing.md, flexDirection: 'row', gap: 6 },
   debugBtn: { paddingHorizontal: spacing.md, minHeight: 44, justifyContent: 'center', borderRadius: 12, backgroundColor: colors.overlay },
   sheetWide: { maxWidth: 520 },
   instr: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
-  foot: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.md },
+  hairline: { height: 1, backgroundColor: colors.line, marginVertical: spacing.md },
+  foot: { flexDirection: 'row', gap: spacing.md, marginBottom: spacing.md },
 });
