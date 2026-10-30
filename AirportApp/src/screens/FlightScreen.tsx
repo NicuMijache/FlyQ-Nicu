@@ -64,6 +64,7 @@ export function FlightScreen() {
 
   return (
     <ScrollScreen background={inAir ? 'sky' : 'default'} column="columnWide">
+      {!inAir && <FlightTimes flight={flight} from={from} to={to} ticket={ticket} />}
       <Glass tone={inAir ? 'strong' : 'normal'} style={[styles.toggle, inAir && styles.toggleOn]}>
         <IconTile icon={Plane} tone={inAir ? 'accent' : 'soft'} />
         <View style={styles.flex}>
@@ -75,7 +76,7 @@ export function FlightScreen() {
         <Toggle value={inAir} onChange={toggle} label={t('flight.inAir')} />
       </Glass>
 
-      {inAir ? <Tracker flight={flight} from={from} to={to} position={position} /> : <PreFlight flight={flight} from={from} to={to} ticket={ticket} />}
+      {inAir ? <Tracker flight={flight} from={from} to={to} position={position} /> : <PreFlight from={from} to={to} />}
     </ScrollScreen>
   );
 }
@@ -89,13 +90,29 @@ function SourceBadge({ position }: { position: FlightPosition }) {
   );
 }
 
-function PreFlight({ flight, from, to, ticket }: { flight: Flight; from: Airport; to: Airport; ticket: TicketT }) {
+function PreFlight({ from, to }: { from: Airport; to: Airport }) {
+  const t = useT();
+  return (
+    <>
+      <Glass style={styles.fact}>
+        <IconTile icon={CloudDownload} />
+        <View style={styles.flex}>
+          <AppText variant="headline">{t('flight.downloaded')}</AppText>
+          <AppText variant="caption" weight="400" color={colors.text2}>{t('flight.downloadedBody')}</AppText>
+        </View>
+      </Glass>
+      {/* Harta stă jos și ocupă cam jumătate din ecran */}
+      <FlightRouteMap from={from} to={to} landmarks={flightData.getLandmarks()} position={null} accessibilityLabel={t('flight.mapLabel')} estimateLabel={t('flight.estimatedZone')} />
+    </>
+  );
+}
+
+// Cardul cu decolarea și aterizarea, primul pe ecran înainte de zbor
+function FlightTimes({ flight, from, to, ticket }: { flight: Flight; from: Airport; to: Airport; ticket: TicketT }) {
   const t = useT();
   const language = useLanguage();
   const distance = haversineKm(from, to);
   return (
-    <>
-      <FlightRouteMap from={from} to={to} landmarks={flightData.getLandmarks()} position={null} accessibilityLabel={t('flight.mapLabel')} estimateLabel={t('flight.estimatedZone')} />
       <Glass style={styles.card}>
         <View style={styles.times}>
           <View>
@@ -120,14 +137,6 @@ function PreFlight({ flight, from, to, ticket }: { flight: Flight; from: Airport
           <Fact label={t('flight.seat')} value={ticket.pass.seat} />
         </View>
       </Glass>
-      <Glass style={styles.fact}>
-        <IconTile icon={CloudDownload} />
-        <View style={styles.flex}>
-          <AppText variant="headline">{t('flight.downloaded')}</AppText>
-          <AppText variant="caption" weight="400" color={colors.text2}>{t('flight.downloadedBody')}</AppText>
-        </View>
-      </Glass>
-    </>
   );
 }
 
@@ -163,8 +172,6 @@ function Tracker({ flight, from, to, position }: { flight: Flight; from: Airport
 
   return (
     <>
-      {/* Harta e elementul principal al ecranului, imediat sub comutatorul „Sunt în avion” */}
-      <FlightRouteMap from={from} to={to} landmarks={landmarks} position={position} accessibilityLabel={t('flight.mapLabel')} estimateLabel={t('flight.estimatedZone')} />
       {est && (
         <Animated.View entering={FadeIn}>
           <Glass style={styles.window}>
@@ -213,6 +220,8 @@ function Tracker({ flight, from, to, position }: { flight: Flight; from: Airport
           </Glass>
         </Animated.View>
       ) : null}
+      {/* Harta stă jos și ocupă cam jumătate din ecran */}
+      <FlightRouteMap from={from} to={to} landmarks={landmarks} position={position} accessibilityLabel={t('flight.mapLabel')} estimateLabel={t('flight.estimatedZone')} />
       {flightTracker.debug && (
         <Pressable onPress={() => flightTracker.debug?.setSource(est ? 'gps' : 'estimate')} accessibilityRole="button" style={pressFeedback(styles.debugLink)}>
           <AppText variant="caption" color={colors.textMuted}>{t('flight.debugGps')}</AppText>

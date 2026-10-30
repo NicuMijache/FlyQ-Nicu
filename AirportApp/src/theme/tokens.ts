@@ -106,6 +106,16 @@ export const colors = {
   mapRelief: '#8C97B5',
   mapRiver: '#B3CBF6',
   mapLabelBg: 'rgba(255,255,255,0.88)',
+  // Harta de zbor „de noapte”: cer bleumarin, Europa din puncte, luminile orașelor
+  mapNight: '#0B1430',
+  mapNightTop: '#1A2660',
+  mapDot: 'rgba(124,148,222,0.6)',
+  mapDotLit: '#B9C8FF',
+  mapCoastNight: 'rgba(185,200,255,0.14)',
+  mapLabelNight: '#E4EAFF',
+  cityCore: '#FFF3D6',
+  cityGlow: '#FFC46B',
+  accentGlow: '#6FA8FF',
   // Animația de pornire și loader-ul
   splashTop: '#E8F0FE',
   splashMid: '#EEF2FF',
