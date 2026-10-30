@@ -1,9 +1,9 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { colors, ctaGradient, radii, spacing, touchTarget } from '../theme/tokens';
+import { colors, radii, spacing, touchTarget } from '../theme/tokens';
 import { AppText } from './AppText';
 import { Glass } from './Glass';
+import { GradientFill } from './GradientFill';
 
 interface Props {
   label: string;
@@ -40,17 +40,7 @@ export function Button({ label, onPress, icon: Icon, variant = 'primary', size =
     >
       {variant === 'primary' ? (
         <View style={[styles.base, styles.primary, { minHeight: height, borderRadius: height / 2 }]}>
-          {/* Gradientul „Arc” umple butonul; SVG-ul e decupat de colțurile rotunjite */}
-          <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none">
-            <Defs>
-              <LinearGradient id="cta" x1="0" y1="0" x2="1" y2="1">
-                {ctaGradient.map((c, i) => (
-                  <Stop key={c} offset={i / (ctaGradient.length - 1)} stopColor={c} />
-                ))}
-              </LinearGradient>
-            </Defs>
-            <Rect width="100%" height="100%" fill="url(#cta)" />
-          </Svg>
+          <GradientFill />
           {content}
         </View>
       ) : (

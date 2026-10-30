@@ -12,7 +12,7 @@ import { useActiveTicket } from '../store/tickets';
 import { useLayout } from '../theme/responsive';
 import { colors, spacing } from '../theme/tokens';
 import { formatLocalTime } from '../lib/time';
-import { TAB_BAR_HEIGHT, TAB_BAR_MARGIN } from './tabBarInset';
+import { TAB_BAR_HEIGHT, TAB_BAR_LIFT, TAB_BAR_MARGIN } from './tabBarInset';
 import { BrandLogo } from '../components/BrandLogo';
 
 const TABS: Record<string, { icon: LucideIcon; label: TranslationKey }> = {
@@ -88,7 +88,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   return (
     <View
       pointerEvents="box-none"
-      style={[styles.floatWrap, { bottom: Math.max(insets.bottom, TAB_BAR_MARGIN), left: insets.left + TAB_BAR_MARGIN, right: insets.right + TAB_BAR_MARGIN }]}
+      style={[styles.floatWrap, { bottom: insets.bottom + TAB_BAR_LIFT, left: insets.left + TAB_BAR_MARGIN, right: insets.right + TAB_BAR_MARGIN }]}
     >
       <Glass
         floating
@@ -110,9 +110,9 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
               accessibilityState={{ selected: focused }}
               accessibilityLabel={t(tab.label)}
             >
-              <Icon size={compact ? 23 : 21} color={focused ? colors.accentText : colors.text2} />
+              <Icon size={compact ? 23 : 21} color={focused ? colors.accent : colors.text3} strokeWidth={focused ? 2.3 : 2} />
               {!compact && (
-                <AppText variant="label" numberOfLines={1} color={focused ? colors.accentText : colors.text2} style={styles.tabLabel}>
+                <AppText variant="label" numberOfLines={1} color={focused ? colors.accent : colors.textMuted} style={styles.tabLabel}>
                   {t(tab.label)}
                 </AppText>
               )}
@@ -126,15 +126,16 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
 
 const styles = StyleSheet.create({
   floatWrap: { position: 'absolute', alignItems: 'center' },
-  bar: { height: TAB_BAR_HEIGHT, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 6, alignSelf: 'stretch' },
+  bar: { backgroundColor: colors.glassBar, height: TAB_BAR_HEIGHT, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 6, alignSelf: 'stretch' },
   barCentered: { alignSelf: 'center', width: 480 },
-  tab: { flex: 1, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  tabOn: { backgroundColor: colors.accentSoft },
+  tab: { flex: 1, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  // Pastila tab-ului activ: sticlă albastră cu o strălucire fină
+  tabOn: { backgroundColor: colors.accentSoft, borderWidth: 1, borderColor: colors.accentLine, boxShadow: `0 2px 10px ${colors.shadowCard}` },
   tabLabel: { fontSize: 11, letterSpacing: 0, textTransform: 'none', fontWeight: '700' },
   sideWrap: { width: 264, paddingRight: 0 },
   side: { flex: 1, padding: spacing.md, gap: spacing.xs },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: spacing.sm, paddingBottom: spacing.md, paddingTop: spacing.xs },
   sideItem: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, paddingHorizontal: 16, borderRadius: 24 },
-  sideItemOn: { backgroundColor: colors.accent },
+  sideItemOn: { backgroundColor: colors.accent, boxShadow: `0 6px 16px ${colors.shadowGlow}` },
   sideTicket: { marginTop: 'auto', padding: spacing.md, gap: 2 },
 });

@@ -30,6 +30,7 @@ export const colors = {
   accentText: '#2448D8',
   onAccent: '#FFFFFF',
   accentSoft: 'rgba(46,91,255,0.12)',
+  accentLine: 'rgba(46,91,255,0.22)',
   // Gradientul „Arc” al butoanelor principale și al bulelor utilizatorului: albastru → indigo → violet
   accentIndigo: '#6366F1',
   accentViolet: '#8B5CF6',
@@ -49,6 +50,8 @@ export const colors = {
   // Fără blur real, sticla e puțin mai opacă decât în schițe ca textul să rămână lizibil
   glassFrosted: 'rgba(255,255,255,0.64)',
   glassStrong: 'rgba(255,255,255,0.80)',
+  /** Bara de tab-uri: conținutul derulat trece pe sub ea, deci e mai opacă decât cardurile */
+  glassBar: 'rgba(255,255,255,0.97)',
   glassSub: 'rgba(255,255,255,0.45)',
   glassSubBorder: 'rgba(255,255,255,0.70)',
   /** Sticlă aproape opacă, pentru banda care plutește peste conținutul derulat */
@@ -78,7 +81,9 @@ export const colors = {
   warningGlass: 'rgba(255,241,220,0.9)',
   dangerGlass: 'rgba(253,227,227,0.86)',
 
-  line: 'rgba(11,20,48,0.08)',
+  line: 'rgba(15,23,42,0.08)',
+  /** Separatoare verticale între coloanele de cifre */
+  lineVertical: 'rgba(15,23,42,0.08)',
   shadow: '#1E3278',
   // Harta zborului (stil cartografic de aviație, pe paleta Alb-albastru)
   mapLand: '#F6F8FD',
