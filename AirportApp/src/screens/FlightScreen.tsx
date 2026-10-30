@@ -20,7 +20,7 @@ import { AppText } from '../components/AppText';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { IconTile, Toggle } from '../components/Controls';
-import { FlightRouteMap } from '../components/FlightRouteMap';
+import { FlightGlobeMap } from '../components/FlightGlobeMap';
 import { Glass } from '../components/Glass';
 import { GradientFill } from '../components/GradientFill';
 import { pressFeedback } from '../components/press';
@@ -76,7 +76,24 @@ export function FlightScreen() {
         <Toggle value={inAir} onChange={toggle} label={t('flight.inAir')} />
       </Glass>
 
-      {inAir ? <Tracker flight={flight} from={from} to={to} position={position} /> : <PreFlight from={from} to={to} />}
+      {inAir ? <Tracker flight={flight} from={from} to={to} position={position} /> : <PreFlight />}
+      {/* Harta stă jos și ocupă cam jumătate din ecran. E aceeași înainte și în timpul zborului
+          (nu se reîncarcă la comutare): se mută doar avionul. */}
+      <FlightGlobeMap
+        from={from}
+        to={to}
+        landmarks={flightData.getLandmarks()}
+        position={inAir ? position : null}
+        accessibilityLabel={t('flight.mapLabel')}
+        estimateLabel={t('flight.estimatedZone')}
+        departureLabel={`${t('flight.departure')} ${formatLocalTime(flight.departureUtc, from.utcOffsetMin)}`}
+        arrivalLabel={`${t('flight.arrival')} ${formatLocalTime(flight.arrivalUtc, to.utcOffsetMin)}`}
+      />
+      {inAir && position && flightTracker.debug && (
+        <Pressable onPress={() => flightTracker.debug?.setSource(position.source === 'estimate' ? 'gps' : 'estimate')} accessibilityRole="button" style={pressFeedback(styles.debugLink)}>
+          <AppText variant="caption" color={colors.textMuted}>{t('flight.debugGps')}</AppText>
+        </Pressable>
+      )}
     </ScrollScreen>
   );
 }
@@ -90,7 +107,7 @@ function SourceBadge({ position }: { position: FlightPosition }) {
   );
 }
 
-function PreFlight({ from, to }: { from: Airport; to: Airport }) {
+function PreFlight() {
   const t = useT();
   return (
     <>
@@ -101,8 +118,6 @@ function PreFlight({ from, to }: { from: Airport; to: Airport }) {
           <AppText variant="caption" weight="400" color={colors.text2}>{t('flight.downloadedBody')}</AppText>
         </View>
       </Glass>
-      {/* Harta stă jos și ocupă cam jumătate din ecran */}
-      <FlightRouteMap from={from} to={to} landmarks={flightData.getLandmarks()} position={null} accessibilityLabel={t('flight.mapLabel')} estimateLabel={t('flight.estimatedZone')} />
     </>
   );
 }
@@ -220,13 +235,6 @@ function Tracker({ flight, from, to, position }: { flight: Flight; from: Airport
           </Glass>
         </Animated.View>
       ) : null}
-      {/* Harta stă jos și ocupă cam jumătate din ecran */}
-      <FlightRouteMap from={from} to={to} landmarks={landmarks} position={position} accessibilityLabel={t('flight.mapLabel')} estimateLabel={t('flight.estimatedZone')} />
-      {flightTracker.debug && (
-        <Pressable onPress={() => flightTracker.debug?.setSource(est ? 'gps' : 'estimate')} accessibilityRole="button" style={pressFeedback(styles.debugLink)}>
-          <AppText variant="caption" color={colors.textMuted}>{t('flight.debugGps')}</AppText>
-        </Pressable>
-      )}
     </>
   );
 }

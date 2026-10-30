@@ -74,11 +74,32 @@ const ISLANDS: Ring[] = [
   [[16.4, 56.2], [16.7, 57.2], [17, 57.2], [16.6, 56.2]],
 ];
 
+// Lanțurile muntoase (lon, lat), desenate cu violet ca să iasă în evidență pe uscat
+const MOUNTAINS: Ring[] = [
+  // Alpii
+  [[6.2, 45], [7.2, 44.2], [8.6, 44.2], [9.5, 45.4], [10.8, 45.9], [12.4, 46.2], [13.8, 46.4], [15.2, 47], [14, 47.6], [12.2, 47.7], [10.5, 47.4], [9.2, 47.1], [7.8, 46.5], [6.6, 46.2], [5.9, 45.6]],
+  // Pirineii
+  [[-2.4, 43.25], [-1, 43.15], [0.5, 42.95], [1.8, 42.65], [3.2, 42.45], [3.2, 42.2], [1.8, 42.3], [0.5, 42.5], [-1, 42.7], [-2.4, 42.9]],
+  // Carpații
+  [[18.5, 49.6], [20.5, 49.5], [22.8, 49], [24.8, 48.4], [26.4, 47.9], [26.4, 46], [25.6, 45.4], [24.8, 45.5], [23.6, 45.5], [22.5, 45.3], [21.8, 45.2], [22.6, 45.8], [23.6, 46], [24.8, 46.4], [25.6, 46.8], [25.4, 47.5], [24.4, 47.9], [22.8, 48.3], [20.6, 48.7], [19, 48.8]],
+  // Alpii Dinarici
+  [[13.8, 45.6], [15, 45], [16.5, 44], [18, 43.2], [19.5, 42.6], [20.5, 42.4], [20.8, 43.2], [19.6, 44], [18.4, 44.6], [16.8, 45.2], [15.2, 45.7]],
+  // Munții Balcani și Rila
+  [[22.5, 43.2], [24, 43.1], [26.4, 43.1], [26.4, 42.6], [24, 42.6], [22.5, 42.7]],
+  // Apeninii
+  [[9.5, 44.5], [11, 44.2], [12.5, 43.3], [13.8, 42.3], [15, 41.4], [15.8, 40.2], [16, 39.4], [15.4, 39.4], [14.8, 40.6], [13.4, 41.8], [12, 42.8], [10.6, 43.9], [9.4, 44.3]],
+];
+
 type Pt = { x: number; y: number };
 const project = (ll: LatLon) => projectSchematic(ll, BOUNDS, W, H);
 const projectRing = (ring: Ring): Pt[] => ring.map(([lon, lat]) => project({ lat, lon }));
 const SEA_PX = SEAS.map(projectRing);
 const ISLAND_PX = ISLANDS.map(projectRing);
+const MOUNTAIN_PX = MOUNTAINS.map(projectRing);
+const ringD = (polys: Pt[][]) => polys.map(poly => poly.map((q, i) => `${i ? 'L' : 'M'}${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join('') + 'Z').join('');
+const SEA_D = ringD(SEA_PX);
+const ISLAND_D = ringD(ISLAND_PX);
+const MOUNTAIN_D = ringD(MOUNTAIN_PX);
 
 function inside(pt: Pt, poly: Pt[]): boolean {
   let hit = false;
@@ -91,19 +112,21 @@ function inside(pt: Pt, poly: Pt[]): boolean {
 }
 
 // Punctele de uscat, calculate o singură dată: o grilă decalată pe rânduri (ca un fagure)
-let landDots: Pt[] | null = null;
-function getLandDots(): Pt[] {
+let landDots: { land: Pt[]; mountain: Pt[] } | null = null;
+function getLandDots() {
   if (landDots) return landDots;
-  const dots: Pt[] = [];
+  const land: Pt[] = [];
+  const mountain: Pt[] = [];
   for (let row = 0, y = DOT_STEP / 2; y < H; row++, y += DOT_STEP) {
     for (let x = row % 2 ? DOT_STEP : DOT_STEP / 2; x < W; x += DOT_STEP) {
       const pt = { x, y };
       const sea = SEA_PX.some(poly => inside(pt, poly)) && !ISLAND_PX.some(poly => inside(pt, poly));
-      if (!sea) dots.push(pt);
+      if (sea) continue;
+      (MOUNTAIN_PX.some(poly => inside(pt, poly)) ? mountain : land).push(pt);
     }
   }
-  landDots = dots;
-  return dots;
+  landDots = { land, mountain };
+  return landDots;
 }
 
 // Toate punctele într-un singur Path (mii de cercuri separate ar fi prea grele pentru SVG)
@@ -133,24 +156,21 @@ interface Props {
   estimateLabel: string;
 }
 
-// Harta de zbor „pe timp de noapte”: Europa din puncte, un culoar luminat de-a lungul rutei,
-// luminile orașelor, ruta parcursă cu strălucire și avionul cu puls de radar.
+// Harta de zbor luminoasă: Europa din puncte albastre, un culoar mai intens de-a lungul rutei,
+// orașele ca puncte calde, ruta parcursă cu gradient și avionul cu puls de radar.
 export const FlightRouteMap = memo(function FlightRouteMap({ from, to, landmarks, position, accessibilityLabel, estimateLabel }: Props) {
   const reduceMotion = useReducedMotion();
 
   // Ruta pe arc de cerc mare, eșantionată ca o curbă netedă
   const route = useMemo(() => Array.from({ length: SAMPLES + 1 }, (_, i) => interpolateGreatCircle(from, to, i / SAMPLES)), [from, to]);
   const routePx = useMemo(() => route.map(project), [route]);
-  const { baseD, litD } = useMemo(() => {
+  const { baseD, litD, mountainD } = useMemo(() => {
     const base: Pt[] = [];
     const lit: Pt[] = [];
-    for (const d of getLandDots()) (distToPolyline(d, routePx) < CORRIDOR ? lit : base).push(d);
-    return { baseD: dotsPath(base, 1.05), litD: dotsPath(lit, 1.35) };
+    const { land, mountain } = getLandDots();
+    for (const d of land) (distToPolyline(d, routePx) < CORRIDOR ? lit : base).push(d);
+    return { baseD: dotsPath(base, 1.05), litD: dotsPath(lit, 1.35), mountainD: dotsPath(mountain, 1.7) };
   }, [routePx]);
-  const coastD = useMemo(
-    () => [...SEA_PX, ...ISLAND_PX].map(poly => poly.map((q, i) => `${i ? 'L' : 'M'}${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join('') + 'Z').join(''),
-    [],
-  );
 
   const progress = position?.progress ?? 0;
   const split = Math.max(1, Math.round(progress * SAMPLES));
@@ -197,22 +217,18 @@ export const FlightRouteMap = memo(function FlightRouteMap({ from, to, landmarks
       <View style={styles.aspect}>
         <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`}>
           <Defs>
-            <LinearGradient id="night" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={colors.mapNightTop} />
-              <Stop offset="1" stopColor={colors.mapNight} />
-            </LinearGradient>
             <RadialGradient id="corridorGlow" cx="50%" cy="50%" r="50%">
               <Stop offset="0" stopColor={colors.accent} stopOpacity={0.35} />
               <Stop offset="1" stopColor={colors.accent} stopOpacity={0} />
             </RadialGradient>
             <RadialGradient id="cityLight" cx="50%" cy="50%" r="50%">
-              <Stop offset="0" stopColor={colors.cityCore} stopOpacity={1} />
-              <Stop offset="0.25" stopColor={colors.cityGlow} stopOpacity={0.75} />
+              <Stop offset="0" stopColor={colors.cityGlow} stopOpacity={0.9} />
+              <Stop offset="0.3" stopColor={colors.cityGlow} stopOpacity={0.4} />
               <Stop offset="1" stopColor={colors.cityGlow} stopOpacity={0} />
             </RadialGradient>
             <RadialGradient id="airportLight" cx="50%" cy="50%" r="50%">
-              <Stop offset="0" stopColor={colors.white} stopOpacity={1} />
-              <Stop offset="0.3" stopColor={colors.accentGlow} stopOpacity={0.8} />
+              <Stop offset="0" stopColor={colors.accent} stopOpacity={0.9} />
+              <Stop offset="0.3" stopColor={colors.accentGlow} stopOpacity={0.5} />
               <Stop offset="1" stopColor={colors.accentGlow} stopOpacity={0} />
             </RadialGradient>
             <LinearGradient id="flown" x1="0" y1="0" x2="1" y2="0">
@@ -221,11 +237,14 @@ export const FlightRouteMap = memo(function FlightRouteMap({ from, to, landmarks
             </LinearGradient>
           </Defs>
 
-          {/* Cerul de noapte, conturul coastelor abia vizibil și punctele de uscat */}
-          <Rect width={W} height={H} fill="url(#night)" />
-          <Path d={coastD} fill="none" stroke={colors.mapCoastNight} strokeWidth={0.6} />
+          {/* Uscatul deschis, mările albastre, munții în violet și punctele de pe uscat */}
+          <Rect width={W} height={H} fill={colors.mapLand} />
+          <Path d={MOUNTAIN_D} fill={colors.mapMountainFill} />
+          <Path d={SEA_D} fill={colors.mapSea} stroke={colors.mapCoast} strokeWidth={0.8} />
+          <Path d={ISLAND_D} fill={colors.mapLand} stroke={colors.mapCoast} strokeWidth={0.8} />
           <Path d={baseD} fill={colors.mapDot} />
           <Path d={litD} fill={colors.mapDotLit} />
+          <Path d={mountainD} fill={colors.mapMountain} />
 
           {/* Luminile orașelor de pe traseu; munții au doar eticheta */}
           {labels.map(({ l, pin, above }) => (
@@ -236,7 +255,7 @@ export const FlightRouteMap = memo(function FlightRouteMap({ from, to, landmarks
                   <Circle cx={pin.x} cy={pin.y} r={1.8} fill={colors.cityCore} />
                 </>
               ) : (
-                <Path d={`M${pin.x - 4} ${pin.y + 3}L${pin.x} ${pin.y - 4}L${pin.x + 4} ${pin.y + 3}Z`} fill={colors.mapLabelNight} fillOpacity={0.5} />
+                <Path d={`M${pin.x - 4} ${pin.y + 3}L${pin.x} ${pin.y - 4}L${pin.x + 4} ${pin.y + 3}Z`} fill={colors.mapMountain} />
               )}
               <SvgText
                 x={pin.x}
@@ -272,11 +291,11 @@ export const FlightRouteMap = memo(function FlightRouteMap({ from, to, landmarks
             return (
               <G key={a.code}>
                 <Circle cx={q.x} cy={q.y} r={18} fill="url(#airportLight)" />
-                <Circle cx={q.x} cy={q.y} r={3.4} fill={colors.white} />
-                <SvgText x={tx} y={below ? q.y + 22 : q.y - 14} fontSize={11} fontWeight="700" letterSpacing={1.2} fill={colors.white} textAnchor={anchor}>
+                <Circle cx={q.x} cy={q.y} r={4} fill={colors.accent} stroke={colors.white} strokeWidth={1.4} />
+                <SvgText x={tx} y={below ? q.y + 22 : q.y - 14} fontSize={11} fontWeight="800" letterSpacing={1.2} fill={colors.text} textAnchor={anchor}>
                   {a.code}
                 </SvgText>
-                <SvgText x={tx} y={below ? q.y + 33 : q.y - 26} fontSize={7.5} fontWeight="700" letterSpacing={1} fill={colors.accentGlow} textAnchor={anchor}>
+                <SvgText x={tx} y={below ? q.y + 33 : q.y - 26} fontSize={7.5} fontWeight="700" letterSpacing={1} fill={colors.accentText} textAnchor={anchor}>
                   {a.city.toUpperCase()}
                 </SvgText>
               </G>
@@ -294,7 +313,7 @@ export const FlightRouteMap = memo(function FlightRouteMap({ from, to, landmarks
                 fontSize={8.5}
                 fontWeight="700"
                 letterSpacing={0.8}
-                fill={colors.cityGlow}
+                fill={colors.warningText}
                 textAnchor={hp.x > W - 50 ? 'end' : hp.x < 50 ? 'start' : 'middle'}
               >
                 {estimateLabel.toUpperCase()}
@@ -307,7 +326,7 @@ export const FlightRouteMap = memo(function FlightRouteMap({ from, to, landmarks
             </G>
           ) : null}
           <G transform={`translate(${hp.x} ${hp.y}) rotate(${rotation}) scale(1.15)`} opacity={estimate ? 0.7 : 1}>
-            <Path d="M11 0 4-2-1-10h-3l2 8h-8l-2-3h-2l1 5-1 5h2l2-3h8l-2 8h3l5-8z" fill={colors.white} stroke={colors.accent} strokeWidth={1} />
+            <Path d="M11 0 4-2-1-10h-3l2 8h-8l-2-3h-2l1 5-1 5h2l2-3h8l-2 8h3l5-8z" fill={colors.accent} stroke={colors.white} strokeWidth={1.2} />
           </G>
         </Svg>
       </View>
@@ -316,6 +335,6 @@ export const FlightRouteMap = memo(function FlightRouteMap({ from, to, landmarks
 });
 
 const styles = StyleSheet.create({
-  card: { overflow: 'hidden', borderRadius: radii.xl, borderCurve: 'continuous', backgroundColor: colors.mapNight, boxShadow: `0 16px 36px ${colors.shadowHero}` },
+  card: { overflow: 'hidden', borderRadius: radii.xl, borderCurve: 'continuous', backgroundColor: colors.mapSea, borderWidth: 1, borderColor: colors.glassEdgeLit, boxShadow: `0 16px 36px ${colors.shadowHero}` },
   aspect: { width: '100%', aspectRatio: W / H },
 });

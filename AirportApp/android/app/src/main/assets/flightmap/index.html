@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<script src="lib/maplibre-gl.js"></script>
+<!--
+  Harta de zbor pe glob (ecranul Zbor). Rulează într-un WebView, complet offline:
+  tile-urile, relieful și fonturile sunt lângă acest fișier (le generează scripts/flightmap-assets.js).
+  Primește datele de la aplicație prin window.__FLYQ__ (la pornire) și window.flyq.setPosition (în zbor).
+-->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+  body { background: linear-gradient(180deg, var(--sky, #8FB0FF) 0, var(--sky2, #BBCBFF) 35%, var(--horizon, #E3DDFB) 70%, var(--fog, #FFE3D8) 100%); }
+  #map { position: absolute; inset: 0; }
+  .maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right { display: none; }
+  .credit { position: absolute; left: 10px; bottom: 7px; font: 600 7.5px/1 system-ui, sans-serif; color: var(--text); opacity: .45; pointer-events: none; }
+
+  /* Pastilele de sticlă ale aeroporturilor: codul și ora */
+  .pill { display: flex; align-items: center; gap: 7px; padding: 5px 11px 5px 6px; border-radius: 99px; background: rgba(255,255,255,.86); border: 1px solid rgba(255,255,255,.95); box-shadow: 0 6px 16px rgba(30,50,120,.22); font-family: system-ui, sans-serif; white-space: nowrap; }
+  .pill s { width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--violet)); box-shadow: 0 0 0 3px var(--accentSoft); }
+  .pill div { display: flex; flex-direction: column; line-height: 1.08; }
+  .pill b { font-size: 12px; font-weight: 800; letter-spacing: .8px; color: var(--text); }
+  .pill em { font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--accentText); letter-spacing: .2px; }
+
+  /* Avionul: cerc alb cu un inel luminos fix (o animație continuă ar redesena WebView-ul la fiecare cadru
+     și ar îngreuna derularea); cu poziție estimată, inel punctat și eticheta zonei */
+  .plane { position: relative; width: 34px; height: 34px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 4px 14px rgba(30,50,120,.38), 0 0 0 6px var(--accentSoft); }
+  .plane::before { content: ""; position: absolute; inset: -11px; border-radius: 50%; border: 1.5px solid var(--accentGlow); opacity: .55; }
+  .plane.est::before { display: none; }
+  .plane svg { width: 20px; height: 20px; }
+  .plane.est { opacity: .8; }
+  .plane.est::after { content: ""; position: absolute; inset: -22px; border-radius: 50%; border: 1.5px dashed var(--warning); background: rgba(255,196,107,.16); }
+  .plane .tag { display: none; position: absolute; bottom: 46px; left: 50%; transform: translateX(-50%); padding: 3px 8px; border-radius: 99px; background: rgba(255,255,255,.9); font: 800 8.5px/1.2 system-ui, sans-serif; letter-spacing: .8px; color: var(--warningText); white-space: nowrap; text-transform: uppercase; }
+  .plane.est .tag { display: block; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="credit">© OpenStreetMap · OpenMapTiles · Mapzen</div>
+<script>
+(function () {
+  var post = function (m) { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(m)); };
+  var ready = false;
+  var fail = function (message) { if (!ready) post({ type: 'error', message: String(message) }); };
+  window.onerror = function (msg) { fail(msg); };
+
+  var cfg = window.__FLYQ__;
+  if (!cfg) return fail('no-config');
+  if (!window.maplibregl) return fail('no-maplibre');
+  var probe = document.createElement('canvas');
+  if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return fail('no-webgl');
+
+  var C = cfg.colors;
+  var root = document.documentElement.style;
+  Object.keys(C).forEach(function (k) { root.setProperty('--' + k, C[k]); });
+
+  // Fișierele hărții stau lângă pagină: le citim cu XHR (fetch nu merge pe file:// în WebView)
+  maplibregl.addProtocol('flyq', function (params, abort) {
+    return new Promise(function (resolve, reject) {
+      var rel = params.url.replace('flyq://', '');
+      var dem = rel.indexOf('dem/') === 0;
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', rel);
+      xhr.responseType = 'arraybuffer';
+      xhr.onload = function () {
+        var ok = (xhr.status === 200 || xhr.status === 0) && xhr.response && xhr.response.byteLength > 0;
+        if (ok) resolve({ data: xhr.response });
+        else if (dem) reject(new Error('missing'));
+        else resolve({ data: new ArrayBuffer(0) }); // tile sau literă lipsă: gol, nu eroare
+      };
+      xhr.onerror = function () { dem ? reject(new Error('missing')) : resolve({ data: new ArrayBuffer(0) }); };
+      abort.signal.addEventListener('abort', function () { xhr.abort(); });
+      xhr.send();
+    });
+  });
+
+  // Ruta pe arc de cerc mare
+  var rad = function (d) { return d * Math.PI / 180; }, deg = function (r) { return r * 180 / Math.PI; };
+  function gc(A, B, t) {
+    var p1 = rad(A.lat), l1 = rad(A.lon), p2 = rad(B.lat), l2 = rad(B.lon);
+    var d = 2 * Math.asin(Math.sqrt(Math.pow(Math.sin((p2 - p1) / 2), 2) + Math.cos(p1) * Math.cos(p2) * Math.pow(Math.sin((l2 - l1) / 2), 2)));
+    if (d === 0) return [A.lon, A.lat];
+    var a = Math.sin((1 - t) * d) / Math.sin(d), b = Math.sin(t * d) / Math.sin(d);
+    var x = a * Math.cos(p1) * Math.cos(l1) + b * Math.cos(p2) * Math.cos(l2);
+    var y = a * Math.cos(p1) * Math.sin(l1) + b * Math.cos(p2) * Math.sin(l2);
+    var z = a * Math.sin(p1) + b * Math.sin(p2);
+    return [deg(Math.atan2(y, x)), deg(Math.atan2(z, Math.hypot(x, y)))];
+  }
+  var N = 128;
+  var route = [];
+  for (var i = 0; i <= N; i++) route.push(gc(cfg.from, cfg.to, i / N));
+  var line = function (coords) { return { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: coords } }; };
+  var pointFC = function (items) {
+    return { type: 'FeatureCollection', features: items.map(function (p) { return { type: 'Feature', properties: { name: p.name || '', kind: p.kind || '' }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } }; }) };
+  };
+
+  var name = ['coalesce', ['get', 'name:' + cfg.lang], ['get', 'name:latin'], ['get', 'name']];
+  var style = {
+    version: 8,
+    glyphs: 'flyq://fonts/{fontstack}/{range}.pbf',
+    projection: { type: 'globe' },
+    sky: {
+      'sky-color': C.sky, 'horizon-color': C.horizon, 'fog-color': C.fog,
+      'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.5, 'fog-ground-blend': 0.2,
+      'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 7, 0],
+    },
+    sources: {
+      v: { type: 'vector', tiles: ['flyq://v/{z}/{x}/{y}.pbf'], minzoom: 0, maxzoom: 3 },
+      dem: { type: 'raster-dem', tiles: ['flyq://dem/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 4, bounds: [-15, 30, 45, 72] },
+      flown: { type: 'geojson', lineMetrics: true, data: line(route.slice(0, 1)) },
+      rest: { type: 'geojson', data: line(route) },
+      full: { type: 'geojson', data: line(route) },
+      marks: { type: 'geojson', data: pointFC(cfg.landmarks) },
+      airports: { type: 'geojson', data: pointFC([cfg.from, cfg.to]) },
+    },
+    layers: [
+      { id: 'land', type: 'background', paint: { 'background-color': C.land } },
+      { id: 'relief', type: 'hillshade', source: 'dem', paint: { 'hillshade-shadow-color': C.relief, 'hillshade-highlight-color': '#FFFFFF', 'hillshade-accent-color': C.reliefAccent, 'hillshade-exaggeration': 0.6, 'hillshade-illumination-direction': 335 } },
+      { id: 'water', type: 'fill', source: 'v', 'source-layer': 'water', paint: { 'fill-color': C.water } },
+      { id: 'borders', type: 'line', source: 'v', 'source-layer': 'boundary', paint: { 'line-color': C.border, 'line-width': 0.8, 'line-dasharray': [3, 2] } },
+      { id: 'seas', type: 'symbol', source: 'v', 'source-layer': 'water_name', layout: { 'text-field': name, 'text-font': ['noto-italic'], 'text-size': 9.5, 'text-letter-spacing': 0.15, 'text-max-width': 6 }, paint: { 'text-color': C.waterText, 'text-halo-color': C.halo, 'text-halo-width': 1 } },
+      { id: 'countries', type: 'symbol', source: 'v', 'source-layer': 'place', filter: ['==', ['get', 'class'], 'country'],
+        layout: { 'text-field': name, 'text-font': ['noto-bold'], 'text-transform': 'uppercase', 'text-letter-spacing': 0.18, 'text-size': ['interpolate', ['linear'], ['zoom'], 2, 8, 5, 11], 'text-max-width': 7 },
+        paint: { 'text-color': C.text, 'text-opacity': 0.55, 'text-halo-color': C.halo, 'text-halo-width': 1.2 } },
+      { id: 'capitals', type: 'symbol', source: 'v', 'source-layer': 'place',
+        filter: ['all', ['==', ['get', 'class'], 'city'], ['in', ['get', 'name:en'], ['literal', cfg.contextCities]]],
+        layout: { 'text-field': name, 'text-font': ['noto-regular'], 'text-size': 9.5 },
+        paint: { 'text-color': C.text, 'text-opacity': 0.75, 'text-halo-color': C.halo, 'text-halo-width': 1.4 } },
+      // Ruta: strălucire, contur alb, rămasă (punctată), parcursă (gradient violet → albastru)
+      { id: 'route-glow', type: 'line', source: 'full', layout: { 'line-cap': 'round' }, paint: { 'line-color': C.accentGlow, 'line-width': 16, 'line-blur': 12, 'line-opacity': 0.5 } },
+      { id: 'route-halo', type: 'line', source: 'full', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#FFFFFF', 'line-width': 8, 'line-opacity': 0.9 } },
+      { id: 'route-rest', type: 'line', source: 'rest', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': C.accent, 'line-width': 2.4, 'line-dasharray': [0.1, 2.2] } },
+      { id: 'route-flown', type: 'line', source: 'flown', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-width': 5, 'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, C.violet, 1, C.accent] } },
+      // Orașele și munții de pe traseu (deasupra numelor de bază, deci au prioritate la suprapuneri)
+      { id: 'mark-dots', type: 'circle', source: 'marks', filter: ['==', ['get', 'kind'], 'city'], paint: { 'circle-radius': 4, 'circle-color': '#FFFFFF', 'circle-stroke-color': C.accent, 'circle-stroke-width': 2 } },
+      { id: 'mark-labels', type: 'symbol', source: 'marks', filter: ['!=', ['get', 'kind'], 'region'],
+        layout: { 'text-field': ['get', 'name'], 'text-font': ['match', ['get', 'kind'], 'mountain', ['literal', ['noto-italic']], ['literal', ['noto-bold']]], 'text-size': 10, 'text-variable-anchor': ['top', 'bottom', 'right', 'left'], 'text-radial-offset': 0.75, 'text-letter-spacing': 0.03 },
+        paint: { 'text-color': ['match', ['get', 'kind'], 'mountain', C.mountain, C.text], 'text-halo-color': C.halo, 'text-halo-width': 2 } },
+      { id: 'airport-ring', type: 'circle', source: 'airports', paint: { 'circle-radius': 11, 'circle-color': C.accent, 'circle-opacity': 0.18 } },
+      { id: 'airport-dot', type: 'circle', source: 'airports', paint: { 'circle-radius': 6, 'circle-color': C.accent, 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 3 } },
+    ],
+  };
+
+  var map = new maplibregl.Map({
+    container: 'map', style: style, interactive: false, attributionControl: false,
+    fadeDuration: 0, renderWorldCopies: false, maxTileCacheSize: 120,
+    pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    center: gc(cfg.from, cfg.to, 0.5), zoom: 3, pitch: 40,
+  });
+
+  // Pastilele aeroporturilor (codul și ora). `t` e locul aeroportului pe rută: 0 la plecare, 1 la sosire.
+  var pills = [];
+  function pill(a, text, t) {
+    var el = document.createElement('div');
+    el.className = 'pill';
+    el.innerHTML = '<s></s><div><b></b><em></em></div>';
+    el.querySelector('b').textContent = a.code;
+    el.querySelector('em').textContent = text;
+    var m = new maplibregl.Marker({ element: el }).setLngLat([a.lon, a.lat]).addTo(map);
+    pills.push({ marker: m, el: el, a: a, t: t });
+  }
+  // Pastila stă de partea opusă rutei (ca să nu acopere linia și orașele de pe ea)
+  // și se mută spre interior lângă margini, ca să nu fie tăiată
+  function placePills() {
+    var c = map.getContainer();
+    var w = c.clientWidth, h = c.clientHeight, gap = 14, edge = 8;
+    pills.forEach(function (p) {
+      var q = map.project([p.a.lon, p.a.lat]);
+      var next = map.project(gc(cfg.from, cfg.to, p.t === 0 ? 0.1 : 0.9));
+      var pw = p.el.offsetWidth, ph = p.el.offsetHeight;
+      var up = next.y > q.y;
+      if (up && q.y - gap - ph < edge) up = false;
+      else if (!up && q.y + gap + ph > h - edge) up = true;
+      var dx = Math.max(edge - (q.x - pw / 2), Math.min(0, w - edge - (q.x + pw / 2)));
+      var dy = up ? -(gap + ph / 2) : gap + ph / 2;
+      p.marker.setOffset([dx, dy]);
+    });
+  }
+  var planeEl = document.createElement('div');
+  planeEl.className = 'plane';
+  planeEl.innerHTML = '<svg viewBox="-13 -12 26 24"><path d="M11 0 4-2-1-10h-3l2 8h-8l-2-3h-2l1 5-1 5h2l2-3h8l-2 8h3l5-8z" fill="' + C.accent + '"/></svg><span class="tag"></span>';
+  planeEl.querySelector('.tag').textContent = cfg.estimateLabel;
+  var plane = new maplibregl.Marker({ element: planeEl }).setLngLat([cfg.from.lon, cfg.from.lat]);
+
+  // Camera: centrul rutei, înclinată, cu zoom-ul cel mai mare la care încap ruta și pastilele
+  function frame() {
+    var el = map.getContainer();
+    var w = el.clientWidth, h = el.clientHeight;
+    if (!w || !h) return;
+    var pad = { t: 64, b: 54, l: 26, r: 26 };
+    var probe = [];
+    for (var k = 0; k <= N; k += 8) probe.push(route[k]);
+    var fits = function () {
+      return probe.every(function (p) {
+        var q = map.project(p);
+        return q.x >= pad.l && q.x <= w - pad.r && q.y >= pad.t && q.y <= h - pad.b;
+      });
+    };
+    var center = gc(cfg.from, cfg.to, 0.5);
+    for (var z = 5.2; z > 1.2; z -= 0.08) {
+      map.jumpTo({ center: center, zoom: z, pitch: 40, bearing: 0 });
+      if (fits()) break;
+    }
+  }
+
+  var position = cfg.position;
+  function applyPosition() {
+    var p = position;
+    var here = p ? [p.lon, p.lat] : [cfg.from.lon, cfg.from.lat];
+    var progress = p ? Math.max(0, Math.min(1, p.progress)) : 0;
+    var split = Math.max(1, Math.round(progress * N));
+    map.getSource('flown').setData(line(p ? route.slice(0, split + 1).concat([here]) : route.slice(0, 1)));
+    map.getSource('rest').setData(line(p ? [here].concat(route.slice(split)) : route));
+    map.setLayoutProperty('route-flown', 'visibility', p ? 'visible' : 'none');
+    // Unghiul avionului pe ecran (globul înclinat deformează direcția)
+    var ahead = gc(cfg.from, cfg.to, Math.min(1, progress + 0.02));
+    var a = map.project(here), b = map.project(ahead);
+    if (progress >= 0.999) { b = a; a = map.project(gc(cfg.from, cfg.to, 0.98)); }
+    var angle = deg(Math.atan2(b.y - a.y, b.x - a.x));
+    planeEl.querySelector('svg').style.transform = 'rotate(' + angle + 'deg)';
+    planeEl.classList.toggle('est', !!(p && p.source === 'estimate'));
+    plane.setLngLat(here);
+  }
+
+  window.flyq = {
+    setPosition: function (p) { position = p; if (map.loaded()) applyPosition(); },
+  };
+
+  var resizeTimer;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { map.resize(); frame(); applyPosition(); placePills(); }, 120);
+  });
+
+  map.on('error', function (e) {
+    var msg = e && e.error && e.error.message;
+    if (msg && msg !== 'missing') fail(msg);
+  });
+  map.once('load', function () {
+    frame();
+    pill(cfg.from, cfg.departureLabel, 0);
+    pill(cfg.to, cfg.arrivalLabel, 1);
+    plane.addTo(map);
+    applyPosition();
+    placePills();
+    map.once('idle', function () { ready = true; post({ type: 'ready' }); });
+  });
+})();
+</script>
+</body>
+</html>
