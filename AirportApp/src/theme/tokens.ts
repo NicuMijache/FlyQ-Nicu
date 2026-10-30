@@ -26,8 +26,8 @@ export const colors = {
   text2: '#334155',
   /** Doar pentru iconițe și chevron-uri; pentru text folosește textMuted */
   text3: '#94A3B8',
-  /** Text estompat: etichete, ore, note mici (4.76:1 pe alb, trece WCAG AA) */
-  textMuted: '#64748B',
+  /** Text estompat: etichete, ore, note mici. 4,58:1 pe sticla de deasupra cerului albastru (cel mai rău caz), 5,9:1 pe alb: trece WCAG AA */
+  textMuted: '#56657D',
 
   accent: '#2E5BFF',
   accentText: '#2448D8',

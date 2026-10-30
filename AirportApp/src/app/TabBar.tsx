@@ -4,7 +4,6 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '../components/AppText';
 import { Glass } from '../components/Glass';
-import { GlassBackground } from '../components/GlassBackground';
 import { PressableScale } from '../components/press';
 import { useT, type TranslationKey } from '../i18n';
 import { flightData } from '../services';
@@ -38,9 +37,8 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
     const flight = ticket ? flightData.getFlight(ticket.flightId) : null;
     const origin = flight ? flightData.getAirport(flight.from) : null;
     return (
-      // Același fundal cu pete ca ecranele, ca meniul lateral să nu stea pe un panou alb
+      // Fundalul e cerul partajat din spatele tab-urilor (SharedBackground): același ca la ecrane, fără cusătură
       <View style={[styles.sideWrap, { paddingTop: insets.top + spacing.sm, paddingBottom: insets.bottom + spacing.lg, paddingLeft: insets.left + spacing.lg }]}>
-        <GlassBackground />
         <Glass radius={30} style={styles.side} accessibilityRole="tablist" accessibilityLabel={t('tabs.nav')}>
           <View style={styles.brand}>
             <BrandLogo size={36} />

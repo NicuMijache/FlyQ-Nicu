@@ -94,3 +94,11 @@ Memoria scade cu 34–76 MB. Derularea e mai bună sau neschimbată (în zgomot)
 **Rezultat.** Hartă vizibilă la intrarea pe Zbor: înainte după ~3,2 s (mediană, cu logoul animat până atunci), acum din primul cadru (captură la 0,6 s după atingerea tab-ului: imaginea e deja pe ecran). Timpul până la globul live nu se schimbă.
 
 **Limită.** Imaginea trebuie refăcută dacă se schimbă aspectul globului sau zborul demo.
+
+## Faza 6 — tabletă, contrast, curățenie, teste
+
+- **Tabletă** (emulator la 1800×2560, densitate 280 ≈ 1030 dp): meniul lateral, două coloane pe Călătorie și globul pe Zbor arată corect. Reparat: o cusătură de culoare între meniul lateral și conținut (meniul își desena propriul cer peste cel partajat).
+- **Contrast:** `textMuted` (#64748B) avea 3,7–4,2:1 pe sticla de deasupra cerului, sub pragul WCAG AA (4,5:1) pentru text mic. Acum #56657D: 4,58:1 în cel mai rău caz (sticlă peste albastrul de sus), 5,9:1 pe alb. `text2` (8–9:1) și `accentText` (5,4–6,2:1) treceau deja. `text3` (2–2,3:1) e folosit doar la iconițe, conform comentariului din tokeni.
+- **Curățenie:** tokeni nefolosiți scoși, cheia `profile.demoClock` scoasă, `.gitattributes` completat pentru binare.
+- **Teste:** `__tests__/flightMode.test.ts` (poziția la 1 Hz): 55 de teste, toate verzi.
+- **Nefăcut:** TalkBack pas cu pas (cere test manual cu cititorul de ecran pornit) și build release (scos din plan la cererea utilizatorului).
