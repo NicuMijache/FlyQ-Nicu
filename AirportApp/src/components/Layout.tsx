@@ -80,6 +80,9 @@ export function ScrollScreen(props: ScreenProps) {
   const insets = useSafeAreaInsets();
   const { width } = useLayout();
   const scrimHeight = insets.top + spacing.xl;
+  // Jos, sub bara de tab-uri: conținutul derulat se topește lin în cer înainte să ajungă sub bară
+  const tabInset = useTabBarInset();
+  const bottomScrim = props.bottomInset === 'safeArea' ? 0 : tabInset + spacing.xxl + spacing.lg;
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler(e => {
     scrollY.value = e.contentOffset.y;
@@ -119,6 +122,22 @@ export function ScrollScreen(props: ScreenProps) {
           <Rect width={width} height={scrimHeight} fill="url(#statusScrim)" />
         </Svg>
       </View>
+      {bottomScrim > 0 && (
+        <View pointerEvents="none" style={[styles.bottomScrim, { height: bottomScrim }]}>
+          <Svg width={width} height={bottomScrim}>
+            <Defs>
+              <LinearGradient id="bottomScrim" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor={colors.cloudWhite} stopOpacity={0} />
+                <Stop offset="0.25" stopColor={colors.cloudWhite} stopOpacity={0.35} />
+                <Stop offset="0.5" stopColor={colors.cloudWhite} stopOpacity={0.75} />
+                <Stop offset="0.75" stopColor={colors.cloudWhite} stopOpacity={0.95} />
+                <Stop offset="1" stopColor={colors.cloudWhite} stopOpacity={1} />
+              </LinearGradient>
+            </Defs>
+            <Rect width={width} height={bottomScrim} fill="url(#bottomScrim)" />
+          </Svg>
+        </View>
+      )}
       {topBar ? (
         <Animated.View
           style={[styles.floatingTop, topStyle]}
@@ -266,6 +285,7 @@ export function EmptyState({
 
 const styles = StyleSheet.create({
   statusScrim: { position: 'absolute', top: 0, left: 0, right: 0 },
+  bottomScrim: { position: 'absolute', bottom: 0, left: 0, right: 0 },
   fill: { flex: 1 },
   floatingTop: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2 },
   content: { gap: spacing.md, flexGrow: 1 },
