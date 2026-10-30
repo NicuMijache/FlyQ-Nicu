@@ -117,7 +117,7 @@ export function IconTile({
   size = 42,
 }: {
   icon: LucideIcon;
-  tone?: 'soft' | 'accent' | 'plain' | 'warning' | 'success';
+  tone?: 'soft' | 'accent' | 'plain' | 'warning' | 'success' | 'indigo' | 'violet';
   size?: number;
 }) {
   const bg = {
@@ -126,8 +126,11 @@ export function IconTile({
     plain: colors.tilePlain,
     warning: colors.warning,
     success: colors.success,
+    indigo: colors.indigoSoft,
+    violet: colors.violetSoft,
   }[tone];
-  const fg = tone === 'soft' ? colors.accentText : tone === 'plain' ? colors.text : colors.white;
+  const fg =
+    tone === 'soft' ? colors.accentText : tone === 'indigo' ? colors.accentIndigo : tone === 'violet' ? colors.accentViolet : tone === 'plain' ? colors.text : colors.white;
   return (
     <View style={[styles.tile, { width: size, height: size, borderRadius: size * 0.33, backgroundColor: bg }]} importantForAccessibility="no" accessibilityElementsHidden>
       <Icon size={size * 0.48} color={fg} strokeWidth={2} />

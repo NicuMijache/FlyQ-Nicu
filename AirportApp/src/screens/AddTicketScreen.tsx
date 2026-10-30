@@ -55,8 +55,8 @@ export function AddTicketScreen() {
       </View>
 
       <Option index={0} icon={ScanLine} title={t('add.scan')} hint={t('add.scanHint')} highlighted onPress={() => navigation.navigate('Scan')} />
-      <Option index={1} icon={ClipboardPaste} title={t('add.paste')} hint={t('add.pasteHint')} onPress={() => navigation.navigate('Paste')} />
-      <Option index={2} icon={Ticket} title={t('add.demo')} hint={t('add.demoHint')} badge={t('add.demoBadge')} onPress={addDemo} />
+      <Option index={1} icon={ClipboardPaste} tone="indigo" title={t('add.paste')} hint={t('add.pasteHint')} onPress={() => navigation.navigate('Paste')} />
+      <Option index={2} icon={Ticket} tone="violet" title={t('add.demo')} hint={t('add.demoHint')} badge={t('add.demoBadge')} onPress={addDemo} />
 
       {error ? <ErrorBanner message={error} /> : null}
 
@@ -78,9 +78,11 @@ function Option({
   hint,
   badge,
   highlighted,
+  tone = 'soft',
   onPress,
   index,
 }: {
+  tone?: 'soft' | 'indigo' | 'violet';
   icon: LucideIcon;
   title: string;
   hint: string;
@@ -90,10 +92,10 @@ function Option({
   index: number;
 }) {
   return (
-    <Animated.View entering={FadeInDown.delay(80 * index).duration(300)}>
+    <Animated.View entering={FadeInDown.delay(60 * index).duration(380)}>
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}. ${hint}`} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
         <Glass radius={22} style={[styles.option, highlighted && styles.optionHl]}>
-          <IconTile icon={icon} tone={highlighted ? 'accent' : 'soft'} size={48} />
+          <IconTile icon={icon} tone={highlighted ? 'accent' : tone} size={48} />
           <View style={styles.optionText}>
             <View style={styles.optionTitle}>
               <AppText variant="headline">{title}</AppText>
@@ -110,35 +112,43 @@ function Option({
   );
 }
 
+// Evantaiul de bilete: două bilete-exemplu în spate, rotite, și biletul demo în față, cu detalii
 function Hero() {
+  const t = useT();
   return (
     <View style={styles.hero} accessible={false} importantForAccessibility="no-hide-descendants">
       <Glass radius={22} style={[styles.miniPass, styles.miniBack]}>
-        <AppText variant="title" align="right">
-          CRA
-        </AppText>
-        <AppText variant="caption" color={colors.text2} align="right">
-          W6 3542
-        </AppText>
+        <AppText variant="label">CRA → OTP</AppText>
       </Glass>
-      <Glass tone="strong" radius={22} style={[styles.miniPass, styles.miniFront]}>
+      <Glass radius={22} style={[styles.miniPass, styles.miniMid]}>
+        <AppText variant="label">CRA → BCN</AppText>
+      </Glass>
+      <Glass tone="strong" radius={24} style={[styles.miniPass, styles.miniFront]}>
         <View style={styles.miniRoute}>
           <AppText variant="title">CRA</AppText>
-          <Plane size={22} color={colors.accent} />
+          <Plane size={20} color={colors.accent} />
           <AppText variant="title">LTN</AppText>
         </View>
         <View style={styles.miniLine}>
-          <AppText variant="caption" color={colors.text2}>
-            31 OCT · 10:40
-          </AppText>
-          <AppText variant="caption" color={colors.text2}>
-            Poarta 3
-          </AppText>
+          <MiniCell label={t('flight.title')} value="W6 3541" />
+          <MiniCell label={t('pass.gate')} value="3" />
+          <MiniCell label={t('pass.seat')} value="14C" />
+        </View>
+        <View style={styles.miniLine}>
+          <AppText variant="headline" tabular>10:40</AppText>
+          <AppText variant="caption" color={colors.textMuted}>→</AppText>
+          <AppText variant="headline" tabular>11:50</AppText>
         </View>
       </Glass>
-      <View style={styles.spark}>
-        <BrandLogo size={52} />
-      </View>
+    </View>
+  );
+}
+
+function MiniCell({ label, value }: { label: string; value: string }) {
+  return (
+    <View>
+      <AppText variant="label">{label}</AppText>
+      <AppText variant="caption" weight="700">{value}</AppText>
     </View>
   );
 }
@@ -146,15 +156,14 @@ function Hero() {
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  hero: { height: 170, marginTop: spacing.xs },
-  miniPass: { position: 'absolute', width: 228, height: 116, padding: spacing.lg, justifyContent: 'space-between' },
-  miniBack: { left: 110, top: 12, transform: [{ rotate: '7deg' }] },
-  // Biletul din față e opac, ca să nu se vadă prin el cel din spate
-  miniFront: { left: 14, top: 40, transform: [{ rotate: '-5deg' }], backgroundColor: colors.surfaceOpaque },
+  hero: { height: 214, marginTop: spacing.xs, alignItems: 'center' },
+  miniPass: { position: 'absolute', width: 250, padding: spacing.md, gap: spacing.sm },
+  miniBack: { top: 0, height: 150, width: 210, transform: [{ rotate: '-7deg' }, { translateX: -64 }], opacity: 0.8 },
+  miniMid: { top: 6, height: 150, width: 210, alignItems: 'flex-end', transform: [{ rotate: '5deg' }, { translateX: 64 }], opacity: 0.9 },
+  // Biletul din față e opac, ca să nu se vadă prin el cele din spate
+  miniFront: { top: 54, backgroundColor: colors.surfaceOpaque, boxShadow: `0 16px 36px ${colors.shadowHero}` },
   miniRoute: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  miniLine: { flexDirection: 'row', justifyContent: 'space-between' },
-  // Logo-ul FlyQ ca accent pe ilustrația cu bilete
-  spark: { position: 'absolute', left: 244, top: 0, boxShadow: `0 8px 24px ${colors.shadowFloat}`, borderRadius: 12 },
+  miniLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   intro: { gap: spacing.sm },
   option: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, padding: spacing.lg },
   optionHl: { borderColor: colors.accent, borderWidth: 2 },

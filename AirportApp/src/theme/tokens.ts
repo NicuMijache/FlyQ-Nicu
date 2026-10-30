@@ -34,6 +34,9 @@ export const colors = {
   // Gradientul „Arc” al butoanelor principale și al bulelor utilizatorului: albastru → indigo → violet
   accentIndigo: '#6366F1',
   accentViolet: '#8B5CF6',
+  /** Fundalurile iconițelor colorate (pătrate rotunjite) din listele de acțiuni */
+  indigoSoft: 'rgba(99,102,241,0.12)',
+  violetSoft: 'rgba(139,92,246,0.12)',
 
   success: '#0E9F6E',
   successSoft: '#DDF5EC',
