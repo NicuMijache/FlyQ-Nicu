@@ -25,18 +25,18 @@ export function CompactFlightHeaderPill({ from, to, flight, gate, departure, che
   return (
     <Glass tone="strong" floating radius={radii.pill} style={styles.pill}>
       <View style={styles.plane}>
-        <Plane size={15} color={colors.accent} strokeWidth={2.3} />
+        <Plane size={18} color={colors.accent} strokeWidth={2.3} />
       </View>
-      <AppText variant="caption" weight="700" numberOfLines={1} style={styles.route}>
+      <AppText variant="body" weight="700" numberOfLines={1} style={styles.route}>
         {from} → {to}
-        {compact ? '' : <AppText variant="caption" color={colors.textMuted}>{` · ${flight}`}</AppText>}
+        {compact ? '' : <AppText variant="body" color={colors.textMuted}>{` · ${flight}`}</AppText>}
       </AppText>
       <View style={styles.divider} />
-      <AppText variant="caption" color={colors.textMuted} numberOfLines={1}>
-        {t('pass.gate')} <AppText variant="caption" weight="700" color={colors.accentText}>{gate}</AppText>
+      <AppText variant="body" color={colors.textMuted} numberOfLines={1}>
+        {t('pass.gate')} <AppText variant="body" weight="700" color={colors.accentText}>{gate}</AppText>
       </AppText>
       <View style={styles.divider} />
-      <AppText variant="caption" weight="700" tabular>
+      <AppText variant="body" weight="700" tabular>
         {departure}
       </AppText>
       {chevron && !compact ? <ChevronRight size={16} color={colors.text3} /> : null}
@@ -46,8 +46,8 @@ export function CompactFlightHeaderPill({ from, to, flight, gate, departure, che
 
 const styles = StyleSheet.create({
   // Aproape opacă: cardurile derulate trec pe sub pastilă și textul lor nu trebuie să se vadă prin ea
-  pill: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 46, paddingLeft: 6, paddingRight: spacing.md, backgroundColor: colors.glassSolid },
-  plane: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSoft },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 56, paddingLeft: 8, paddingRight: spacing.md, backgroundColor: colors.glassSolid },
+  plane: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSoft },
   route: { flex: 1, minWidth: 0 },
-  divider: { width: 1, height: 18, backgroundColor: colors.lineVertical },
+  divider: { width: 1, height: 22, backgroundColor: colors.lineVertical },
 });

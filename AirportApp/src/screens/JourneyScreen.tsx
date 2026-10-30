@@ -230,11 +230,9 @@ function HeroCountdown({ flight, from, seat, now, walkMin }: { flight: Flight; f
       </View>
       {!closed && (
         <View style={styles.heroNumber}>
-          <AppText variant="countdown" color={tone} tabular style={{ fontSize: type.countdown.fontSize, lineHeight: type.countdown.fontSize * 1.1 }}>
-            {minutes}
-          </AppText>
-          <AppText variant="title" color={urgent ? colors.danger : colors.text2}>
-            {t('common.min')}
+          {/* „1 h 58 min”: ore și minute, ca înainte */}
+          <AppText variant="countdown" color={tone} tabular numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: type.countdown.fontSize, lineHeight: type.countdown.fontSize * 1.15 }}>
+            {formatDuration(minutes, language)}
           </AppText>
         </View>
       )}

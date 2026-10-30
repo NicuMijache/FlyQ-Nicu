@@ -47,6 +47,8 @@ export const colors = {
   success: '#0E9F6E',
   successSoft: '#DDF5EC',
   successGlow: 'rgba(16,185,129,0.30)',
+  /** Punctul verde „activ” de pe avatarul asistentului */
+  successDot: '#10B981',
   /** Verde pentru text pe fundal moale (4.67:1) */
   successText: '#0A7A55',
   warning: '#B86A00',
@@ -62,6 +64,8 @@ export const colors = {
   glassStrong: 'rgba(255,255,255,0.64)',
   /** Bara de tab-uri e opacă: pe Android, sticla translucidă lasă să se vadă conținutul derulat pe sub ea */
   glassBar: '#FBFCFF',
+  /** Bara de scris a asistentului: sticlă cu tentă violet */
+  inputTint: 'rgba(237,233,255,0.78)',
   glassSub: 'rgba(255,255,255,0.45)',
   glassSubBorder: 'rgba(255,255,255,0.70)',
   /** Sticlă aproape opacă, pentru banda care plutește peste conținutul derulat */
