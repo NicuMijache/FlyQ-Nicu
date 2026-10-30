@@ -58,6 +58,9 @@
   var root = document.documentElement.style;
   Object.keys(C).forEach(function (k) { root.setProperty('--' + k, C[k]); });
 
+  // Un singur worker: pornirea fiecăruia încarcă din nou biblioteca (~0,8 MB) și pe telefoane slabe costă mai mult decât câștigă
+  maplibregl.setWorkerCount(1);
+
   // Fișierele hărții stau lângă pagină: le citim cu XHR (fetch nu merge pe file:// în WebView)
   maplibregl.addProtocol('flyq', function (params, abort) {
     return new Promise(function (resolve, reject) {
@@ -110,7 +113,7 @@
     },
     sources: {
       v: { type: 'vector', tiles: ['flyq://v/{z}/{x}/{y}.pbf'], minzoom: 0, maxzoom: 3 },
-      dem: { type: 'raster-dem', tiles: ['flyq://dem/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 4, bounds: [-15, 30, 45, 72] },
+      dem: { type: 'raster-dem', tiles: ['flyq://dem/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 3, bounds: [-15, 30, 45, 72] },
       flown: { type: 'geojson', lineMetrics: true, data: line(route.slice(0, 1)) },
       rest: { type: 'geojson', data: line(route) },
       full: { type: 'geojson', data: line(route) },
@@ -149,7 +152,7 @@
   var map = new maplibregl.Map({
     container: 'map', style: style, interactive: false, attributionControl: false,
     fadeDuration: 0, renderWorldCopies: false, maxTileCacheSize: 120,
-    pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
     center: gc(cfg.from, cfg.to, 0.5), zoom: 3, pitch: 40,
   });
 
@@ -241,6 +244,7 @@
     var msg = e && e.error && e.error.message;
     if (msg && msg !== 'missing') fail(msg);
   });
+  map.on('sourcedata', function (e) { if (e.sourceId && e.isSourceLoaded && !window.__t['src_' + e.sourceId]) window.__t['src_' + e.sourceId] = Math.round(performance.now()); });
   map.once('styledata', function () { window.__t.style = Math.round(performance.now()); });
   map.once('load', function () {
     window.__t.load = Math.round(performance.now());

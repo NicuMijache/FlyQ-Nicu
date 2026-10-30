@@ -164,7 +164,7 @@ export const FlightGlobeMap = memo(function GlobeMap(props: Props) {
         />
       </Animated.View>
       {/* Cât se încarcă globul, același loader ca la harta terminalului; se estompează când harta e gata */}
-      {status === 'loading' && <FlyQLoader variant="panel" message={t('loader.globe')} />}
+      {status === 'loading' && <FlyQLoader variant="bare" label={t('loader.globe')} />}
     </View>
   );
 });

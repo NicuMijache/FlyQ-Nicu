@@ -101,7 +101,7 @@ export function MapPanel({ targetNodeId, showDebug, onFloorLabel }: Props) {
     <View style={styles.fill}>
       <View style={styles.mapArea}>
         <MapPlaceholder floor={floor} route={route} position={position} targetNodeId={targetNodeId} showDebug={showDebug} onReady={onMapReady} />
-        {!mapReady && <FlyQLoader variant="panel" message={t('loader.map')} />}
+        {!mapReady && <FlyQLoader variant="panel" label={t('loader.map')} />}
 
         {offRoute && (
           <Animated.View entering={FadeIn} exiting={FadeOut} style={styles.offRoute} accessibilityLiveRegion="assertive">

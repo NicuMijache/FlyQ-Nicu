@@ -10,15 +10,17 @@ import { FlyQLogoAnimated } from './FlyQLogoAnimated';
 import { LOGO_AT_REST, useGsapState, type LogoState } from './gsapBridge';
 
 interface Props {
-  /** overlay = card de sticlă peste ecran; inline = într-un rând; panel = acoperă containerul (de ex. harta); fullscreen = toată pagina */
-  variant: 'overlay' | 'inline' | 'panel' | 'fullscreen';
+  /** overlay = card de sticlă peste ecran; inline = într-un rând; panel = acoperă containerul (de ex. harta); bare = doar logoul, fără card, peste ce e dedesubt (de ex. cerul globului); fullscreen = toată pagina */
+  variant: 'overlay' | 'inline' | 'panel' | 'bare' | 'fullscreen';
   message?: string;
+  /** Fără text pe ecran: doar pentru cititoarele de ecran (de ex. pe hărți, unde se vede doar logoul animat) */
+  label?: string;
 }
 
-const SIZES = { overlay: 72, inline: 52, panel: 88, fullscreen: 104 } as const;
+const SIZES = { overlay: 72, inline: 52, panel: 112, bare: 112, fullscreen: 104 } as const;
 
 /** Loader-ul FlyQ: inel de radar din ramă, avionul plutește în lentilă, un arc orbitează în jur. */
-export function FlyQLoader({ variant, message }: Props) {
+export function FlyQLoader({ variant, message, label }: Props) {
   const reduceMotion = useReducedMotion();
   const { proxy, state, sync } = useGsapState<LogoState>({ ...LOGO_AT_REST, orbitOpacity: 1 });
 
@@ -42,7 +44,7 @@ export function FlyQLoader({ variant, message }: Props) {
     </View>
   );
 
-  const a11y = { accessible: true, accessibilityRole: 'progressbar' as const, accessibilityLabel: message, accessibilityLiveRegion: 'polite' as const };
+  const a11y = { accessible: true, accessibilityRole: 'progressbar' as const, accessibilityLabel: message ?? label, accessibilityLiveRegion: 'polite' as const };
 
   if (variant === 'inline') return <View {...a11y}>{content}</View>;
 
@@ -53,6 +55,14 @@ export function FlyQLoader({ variant, message }: Props) {
         <Glass tone="strong" style={[styles.center, styles.panelCard]}>
           {content}
         </Glass>
+      </Animated.View>
+    );
+  }
+
+  if (variant === 'bare') {
+    return (
+      <Animated.View entering={FadeIn.duration(250)} exiting={FadeOut.duration(450)} pointerEvents="none" style={[StyleSheet.absoluteFill, styles.center]} {...a11y}>
+        {content}
       </Animated.View>
     );
   }
