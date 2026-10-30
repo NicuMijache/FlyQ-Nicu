@@ -17,13 +17,10 @@ export const colors = {
   wingShade: '#A9B4CF',
   blob1: '#8DB6FF',
   blob2: '#C3B5FF',
-  blob3: '#A8E6FF',
-  blob4: '#FFD6CC',
   // Fundalul „cer” din modul avion: aceleași roluri, pete mai saturate
   skyBg: '#DDE8FF',
   skyBlob1: '#6E9BFF',
   skyBlob2: '#A592FF',
-  skyBlob3: '#7FD4FF',
 
   text: '#0F172A',
   text2: '#334155',
@@ -70,7 +67,6 @@ export const colors = {
   glassSubBorder: 'rgba(255,255,255,0.70)',
   /** Sticlă aproape opacă, pentru banda care plutește peste conținutul derulat */
   glassSolid: 'rgba(255,255,255,0.96)',
-  glassBorder: 'rgba(255,255,255,0.9)',
   // Contur specular: lumina vine de sus-stânga, deci marginile de jos-dreapta sunt mai slabe
   glassEdgeLit: 'rgba(255,255,255,0.92)',
   glassEdgeShade: 'rgba(255,255,255,0.35)',
@@ -118,7 +114,6 @@ export const colors = {
   mapCoast: '#6F98E6',
   mapMountain: '#6B52D9',
   mapMountainFill: 'rgba(107,82,217,0.16)',
-  mapLabelBg: 'rgba(255,255,255,0.88)',
   mapDot: 'rgba(112,140,214,0.42)',
   mapDotLit: '#2E5BFF',
   mapLabelNight: '#1E293B',

@@ -247,7 +247,6 @@ export const ro = {
   'profile.avoidStairsHint': 'Rutele prin aeroport folosesc doar lifturi',
   'profile.demoClockLabel': 'Ceas simulat',
   'profile.demo': 'Demo',
-  'profile.demoClock': 'Ceas demo: {time}',
   'profile.demoAdvance': '+30 min',
   'profile.demoReset': 'Resetează',
   'profile.demoSplash': 'Reia animația de pornire',

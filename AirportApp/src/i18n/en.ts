@@ -247,7 +247,6 @@ export const en: Record<TranslationKey, string> = {
   'profile.avoidStairsHint': 'Routes through the airport use lifts only',
   'profile.demoClockLabel': 'Simulated clock',
   'profile.demo': 'Demo',
-  'profile.demoClock': 'Demo clock: {time}',
   'profile.demoAdvance': '+30 min',
   'profile.demoReset': 'Reset',
   'profile.demoSplash': 'Replay intro animation',
