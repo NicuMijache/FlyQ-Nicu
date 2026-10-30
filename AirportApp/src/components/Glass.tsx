@@ -1,6 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Platform, StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSettings } from '../store/settings';
 import { colors, radii } from '../theme/tokens';
 
@@ -48,19 +47,9 @@ export function Glass({ children, tone = 'normal', radius = radii.xl, style, flo
       {...rest}
     >
       {level !== 'opaque' && (
-        // Reflexul de sus se estompează treptat, ca să nu apară o linie la jumătatea cardului
-        // Un View dă dimensiunea exactă a reflexului; SVG-ul doar îl umple
-        <View pointerEvents="none" style={[styles.sheen, { borderTopLeftRadius: radius, borderTopRightRadius: radius }]}>
-          <Svg width="100%" height="100%">
-            <Defs>
-              <LinearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor={colors.white} stopOpacity={0.45} />
-                <Stop offset="1" stopColor={colors.white} stopOpacity={0} />
-              </LinearGradient>
-            </Defs>
-            <Rect width="100%" height="100%" fill="url(#sheen)" />
-          </Svg>
-        </View>
+        // Reflexul de sus se estompează treptat, ca să nu apară o linie la jumătatea cardului.
+        // Gradient nativ (fără SVG): un card nu mai costă un Svg în plus
+        <View pointerEvents="none" style={[styles.sheen, { borderTopLeftRadius: radius, borderTopRightRadius: radius }]} />
       )}
       {/* Linia de luciu de 1 px din interiorul marginii de sus */}
       {level !== 'opaque' && <View pointerEvents="none" style={styles.gloss} />}
@@ -89,6 +78,7 @@ const styles = StyleSheet.create({
     top: 0,
     height: 56,
     overflow: 'hidden',
+    backgroundImage: `linear-gradient(to bottom, rgba(255,255,255,0.45), rgba(255,255,255,0))`,
   },
   // Cardurile au o umbră albastră difuză; elementele care plutesc (tab bar, sheet, banda cu biletul) una mai adâncă
   resting: { boxShadow: `0 8px 20px ${colors.shadowCard}` },
