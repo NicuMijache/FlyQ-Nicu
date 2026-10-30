@@ -114,6 +114,7 @@ function scroll() {
   run('Zbor (la sol)', () => goTab('Zbor'));
   // Ultimul, pentru că după comutare ecranul rămâne în modul „în avion” până la repornire
   run('Zbor (in avion)', () => {
+    goTab('Zbor'); // și când e rulat singur (ONLY), intră mai întâi pe tab-ul Zbor
     tap([935, 770]); // comutatorul „Sunt în avion”, cu ecranul derulat sus
     sleep(8);
   });

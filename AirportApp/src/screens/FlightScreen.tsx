@@ -273,13 +273,14 @@ const FlightProgress = memo(function FlightProgressView({ progress, estimated, f
   const t = useT();
   const reduceMotion = useReducedMotion();
   const pct = Math.min(1, Math.max(0, progress)) * 100;
-  // Poziția vine o dată pe secundă; bara alunecă lin spre ea, fără re-randări React
+  // Poziția vine o dată pe secundă și se mută cu câțiva px: o alunecare scurtă (nu continuă, ca să nu ținem ecranul la 60 fps)
   const shown = useSharedValue(pct);
   useEffect(() => {
-    shown.value = withTiming(pct, { duration: reduceMotion ? 0 : 1000, easing: Easing.linear });
+    shown.value = withTiming(pct, { duration: reduceMotion ? 0 : 250, easing: Easing.out(Easing.quad) });
   }, [pct, reduceMotion, shown]);
-  const fillStyle = useAnimatedStyle(() => ({ width: `${shown.value}%` }));
-  const planeStyle = useAnimatedStyle(() => ({ left: `${shown.value}%` }));
+  // Doar transformări (fără width/left): animația rulează pe compozitor, fără un layout nou la fiecare cadru
+  const fillStyle = useAnimatedStyle(() => ({ transform: [{ translateX: `${shown.value - 100}%` }] }));
+  const planeStyle = useAnimatedStyle(() => ({ transform: [{ translateX: `${shown.value}%` }] }));
   return (
     <Glass tone="strong" style={styles.progressCard} accessible accessibilityLabel={`${t('flight.progress')}: ${from} → ${to}, ${Math.round(pct)}%`}>
       <AppText variant="label">{t('flight.progress')}</AppText>
@@ -289,11 +290,15 @@ const FlightProgress = memo(function FlightProgressView({ progress, estimated, f
         <AppText variant="title">{to}</AppText>
       </View>
       <View style={styles.track}>
-        <Animated.View style={[styles.fill, fillStyle, estimated && styles.fillDim]}>
-          <GradientFill colors={progressGradient} />
-        </Animated.View>
-        <Animated.View style={[styles.planeOnTrack, planeStyle]}>
-          <Plane size={14} color={colors.onAccent} strokeWidth={2.4} />
+        <View style={styles.fillClip}>
+          <Animated.View style={[styles.fill, fillStyle, estimated && styles.fillDim]}>
+            <GradientFill colors={progressGradient} />
+          </Animated.View>
+        </View>
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, planeStyle]}>
+          <View style={styles.planeOnTrack}>
+            <Plane size={14} color={colors.onAccent} strokeWidth={2.4} />
+          </View>
         </Animated.View>
       </View>
       <View style={styles.progressEnds}>
@@ -370,10 +375,13 @@ const styles = StyleSheet.create({
   progressCard: { padding: spacing.lg, gap: spacing.sm },
   progressEnds: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   track: { height: 8, borderRadius: 4, backgroundColor: colors.progressTrack, justifyContent: 'center', marginVertical: spacing.sm },
-  fill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 4, overflow: 'hidden' },
+  fillClip: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: 4, overflow: 'hidden' },
+  fill: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: 4, overflow: 'hidden' },
   fillDim: { opacity: 0.55 },
   planeOnTrack: {
     position: 'absolute',
+    left: 0,
+    top: -10,
     width: 28,
     height: 28,
     marginLeft: -14,

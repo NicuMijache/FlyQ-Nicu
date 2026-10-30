@@ -1,0 +1,207 @@
+{
+  "startup": {
+    "totalMs": [
+      2857,
+      2486,
+      2486,
+      2519,
+      2570
+    ],
+    "waitMs": [
+      2862,
+      2490,
+      2498,
+      2522,
+      2581
+    ],
+    "medianTotalMs": 2519,
+    "medianWaitMs": 2522
+  },
+  "meta": {
+    "device": "sdk_gphone64_x86_64",
+    "date": "2026-10-30T16:56:39.434Z",
+    "screen": "1080x2400"
+  },
+  "scroll": {
+    "Calatorie": {
+      "frames": 519,
+      "jankyPct": 2.12,
+      "p50": 30,
+      "p90": 36,
+      "p95": 40,
+      "p99": 57
+    },
+    "Profil": {
+      "frames": 252,
+      "jankyPct": 6.75,
+      "p50": 34,
+      "p90": 40,
+      "p95": 46,
+      "p99": 53
+    },
+    "Asistent": {
+      "frames": 1,
+      "jankyPct": 100,
+      "p50": 34,
+      "p90": 34,
+      "p95": 34,
+      "p99": 34
+    },
+    "Harta": {
+      "frames": 515,
+      "jankyPct": 3.69,
+      "p50": 18,
+      "p90": 31,
+      "p95": 32,
+      "p99": 34
+    },
+    "Zbor (la sol)": {
+      "frames": 255,
+      "jankyPct": 5.1,
+      "p50": 32,
+      "p90": 38,
+      "p95": 40,
+      "p99": 44
+    },
+    "Zbor (in avion)": {
+      "frames": 371,
+      "jankyPct": 23.72,
+      "p50": 34,
+      "p90": 48,
+      "p95": 61,
+      "p99": 85
+    }
+  },
+  "tabs": {
+    "-> Zbor": {
+      "frames": 61,
+      "jankyPct": 32.79,
+      "p50": 44,
+      "p90": 65,
+      "p95": 69,
+      "p99": 450
+    },
+    "-> Harta": {
+      "frames": 64,
+      "jankyPct": 20.31,
+      "p50": 34,
+      "p90": 57,
+      "p95": 65,
+      "p99": 85
+    },
+    "-> Asistent": {
+      "frames": 6,
+      "jankyPct": 83.33,
+      "p50": 150,
+      "p90": 250,
+      "p95": 250,
+      "p99": 250
+    },
+    "-> Profil": {
+      "frames": 3,
+      "jankyPct": 66.67,
+      "p50": 150,
+      "p90": 150,
+      "p95": 150,
+      "p99": 150
+    },
+    "-> Calatorie": {
+      "frames": 102,
+      "jankyPct": 9.8,
+      "p50": 29,
+      "p90": 32,
+      "p95": 32,
+      "p99": 81
+    }
+  },
+  "globe": {
+    "runs": [
+      {
+        "readyMs": 3673,
+        "marks": {
+          "start": 542,
+          "lib": 644,
+          "cfg": 730,
+          "style": 901,
+          "src_flown": 1278,
+          "src_rest": 1285,
+          "src_full": 1455,
+          "src_airports": 1483,
+          "src_dem": 1753,
+          "src_marks": 2924,
+          "src_v": 3062,
+          "load": 3211,
+          "frame": 3277
+        }
+      },
+      {
+        "readyMs": 3182,
+        "marks": {
+          "start": 392,
+          "lib": 568,
+          "cfg": 683,
+          "style": 829,
+          "src_flown": 1228,
+          "src_rest": 1289,
+          "src_full": 1297,
+          "src_airports": 1448,
+          "src_dem": 1903,
+          "src_marks": 2296,
+          "src_v": 2652,
+          "load": 2697,
+          "frame": 2831
+        }
+      },
+      {
+        "readyMs": 3186,
+        "marks": {
+          "start": 580,
+          "lib": 706,
+          "cfg": 774,
+          "style": 984,
+          "src_flown": 1401,
+          "src_rest": 1417,
+          "src_full": 1527,
+          "src_airports": 1568,
+          "src_dem": 2370,
+          "src_marks": 2378,
+          "src_v": 2707,
+          "load": 2727,
+          "frame": 2802
+        }
+      }
+    ],
+    "medianReadyMs": 3186
+  },
+  "memory": {
+    "dupaNavigare": {
+      "totalPssMB": 533,
+      "graphicsMB": 0,
+      "nativeHeapMB": 340,
+      "javaHeapMB": 26
+    },
+    "inZbor": {
+      "totalPssMB": 571,
+      "graphicsMB": 0,
+      "nativeHeapMB": 342,
+      "javaHeapMB": 23
+    }
+  },
+  "idle": {
+    "Calatorie": {
+      "framesIn8s": 481
+    },
+    "Zbor": {
+      "framesIn8s": 0
+    },
+    "Harta": {
+      "framesIn8s": 464
+    },
+    "Asistent": {
+      "framesIn8s": 0
+    },
+    "Profil": {
+      "framesIn8s": 0
+    }
+  }
+}

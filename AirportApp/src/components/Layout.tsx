@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { ChevronLeft } from 'lucide-react-native';
-import { useState, type ReactNode } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   Extrapolation,
@@ -23,6 +24,7 @@ import { IconTile } from './Controls';
 import { Glass } from './Glass';
 import { pressFeedback } from './press';
 import { GlassBackground } from './GlassBackground';
+import { useHasSharedBackground, useSharedSky } from './SharedBackground';
 
 // ───────── Screen: fundal + safe area + padding responsive ─────────
 // Două variante explicite: Screen (conținut fix, de exemplu harta sau chat-ul) și ScrollScreen.
@@ -37,6 +39,18 @@ interface ScreenProps {
   column?: keyof typeof layout;
   /** Element fixat sus, care nu se derulează odată cu conținutul (de exemplu banda cu biletul) */
   top?: ReactNode;
+}
+
+// Fundalul ecranului: în tab-uri e cel partajat (doar anunță varianta cât e focalizat), altfel și-l desenează singur
+function ScreenBackground({ variant }: { variant: 'default' | 'sky' }) {
+  const shared = useHasSharedBackground();
+  const setVariant = useSharedSky(state => state.setVariant);
+  useFocusEffect(
+    useCallback(() => {
+      if (shared) setVariant(variant);
+    }, [shared, setVariant, variant]),
+  );
+  return shared ? null : <GlassBackground variant={variant} />;
 }
 
 function useScreenFrame({ bottomInset = 'tabBar', column, top, contentStyle }: ScreenProps) {
@@ -62,7 +76,7 @@ export function Screen(props: ScreenProps) {
   const { inner, topBar } = useScreenFrame(props);
   return (
     <View style={styles.fill}>
-      <GlassBackground variant={props.background ?? 'default'} />
+      <ScreenBackground variant={props.background ?? 'default'} />
       {topBar}
       <View style={[styles.fill, inner]}>{props.children}</View>
     </View>
@@ -100,7 +114,7 @@ export function ScrollScreen(props: ScreenProps) {
   }));
   return (
     <View style={styles.fill}>
-      <GlassBackground variant={props.background ?? 'default'} />
+      <ScreenBackground variant={props.background ?? 'default'} />
       <Animated.ScrollView
         onScroll={onScroll}
         scrollEventThrottle={16}

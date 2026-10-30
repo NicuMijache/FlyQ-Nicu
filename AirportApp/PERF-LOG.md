@@ -12,17 +12,22 @@ Jurnalul optimizărilor: ce s-a schimbat, cifrele înainte → după (emulator, 
 - `FlightProgress`: bara și avionul alunecă lin spre poziția nouă cu `withTiming` pe UI thread (1 s, liniar), fără re-randări React.
 - `StatTile`: `memo`, se re-randează doar când se schimbă valoarea afișată.
 
-**Rezultate** (Zbor în avion, 3× derulare sus/jos, `dumpsys gfxinfo`)
+**Corectură importantă.** Prima versiune a acestui jurnal raporta 29 % → sub 1 % cadre întârziate. **Cifra era greșită**: rularea izolată a scenariului „în avion” nu deschidea mai întâi tab-ul Zbor, deci a măsurat de fapt ecranul Călătorie. Scriptul a fost reparat (`scripts/perf/measure.js` intră acum pe Zbor înainte de comutator) și toate cifrele de mai jos sunt cele corecte.
+
+**Ce s-a schimbat în a doua rundă** (după măsurătoarea corectă, 3 rulări fiecare)
+- Bara de progres era animată cu `width`/`left` (layout nou la fiecare cadru, continuu): mutată pe `transform: translateX`.
+- Animația liniară de 1 s, repetată la fiecare poziție, ținea ecranul în redesenare permanentă (mediana a urcat la 42–44 ms): acum o alunecare de 250 ms (poziția se mută cu câțiva pixeli pe secundă).
+- Experimente respinse: (a) oprirea trimiterii poziției către glob nu a schimbat nimic (22,9 % / 26,4 %), deci actualizările globului nu sunt cauza; (b) scoaterea umbrelor cardurilor nu a ajutat (32–34 %, în zgomot), deci umbrele nu sunt cauza principală; `Glass` a rămas neschimbat.
+
+**Rezultate** (Zbor în avion, 3× derulare sus/jos)
 
 | | cadre | janky % | p50 | p90 | p95 | p99 |
 |---|---|---|---|---|---|---|
-| înainte | 232 | 29,31 | 42 ms | 65 ms | 73 ms | 85 ms |
-| după (rularea 1) | 527 | 0,95 | 28 ms | 32 ms | 36 ms | 48 ms |
-| după (rularea 2) | 529 | 0,57 | 28 ms | 34 ms | 36 ms | 46 ms |
+| înainte (baseline) | 232 | 29,31 | 42 ms | 65 ms | 73 ms | 85 ms |
+| după selectori + poziție 1 Hz + memo (3 rulări) | ~400 | 23,6–25,1 | 32–34 ms | 46–48 ms | 48–61 ms | 65–85 ms |
+| după și bara pe transform, 250 ms (3 rulări) | ~316 | 14,7–17,0 | 34 ms | 48–53 ms | 61–65 ms | 73–97 ms |
 
-Câștigul e mult peste zgomotul de măsurare (±40 %): cadre întârziate de la 29 % la sub 1 %, p90 de la 65 la 32–34 ms. Verificat vizual: cifrele, bara de progres, avionul pe glob și zona estimată funcționează la fel.
-
-**Notă.** Numărul de cadre s-a dublat (232 → ~528) pentru aceeași derulare: ecranul nu mai pierde cadre. Nu am măsurat numărul de re-randări cu profilul React (se face în Faza 2, dacă e nevoie de cifre pe componentă).
+**Concluzie:** cadre întârziate 29 % → ~16 %, p50 42 → 34 ms, p90 65 → ~50 ms. Îmbunătățire reală, dar ecranul în avion rămâne mai greu decât restul (la sol: ~5 %). Cauza rămasă nu e globul, nici umbrele; de investigat cu un profil (Perfetto) pe un telefon real, deoarece pe emulator cu grafică software orice strat translucid mare costă mult.
 
 ## Pas 2 — `Glass` și `GradientFill` fără SVG
 
@@ -43,3 +48,20 @@ Câștigul e mult peste zgomotul de măsurare (±40 %): cadre întârziate de la
 | Zbor la sol, p90 | 44 ms | 36–44 ms |
 
 Călătorie arată o îmbunătățire reală, dar modestă (p90 −20 %, p99 −30 %); Zbor la sol rămâne în zgomotul de măsurare. Câștigul principal e structural: zero `Svg` în carduri, deci mai puține noduri și o re-randare mai puțin la fiecare `GradientFill`.
+
+## Pas 3 — Fundalul „cer” o singură dată
+
+**Ce s-a schimbat.** `SharedBackground` desenează cerul o dată, în spatele celor 5 tab-uri; ecranele din tab-uri nu-și mai desenează `GlassBackground` (doar anunță varianta, `default` sau `sky` în modul avion, cât sunt focalizate). Ecranele din stack-ul de onboarding își desenează fundalul ca înainte.
+
+**Rezultate**
+
+| | înainte | după |
+|---|---|---|
+| Memorie PSS după navigare | 567 MB | 533 MB (−6 %) |
+| Memorie PSS în Zbor (glob) | 647 MB | 571 MB (−12 %) |
+| Native heap în Zbor | 416 MB | 342 MB |
+| Derulare Călătorie, janky % / p90 | 5,85 % / 46 ms | 2,12 % / 36 ms |
+| Derulare Hartă, p50 | 26 ms | 18 ms |
+| Derulare Zbor la sol, janky % | 7,87 % | 5,10 % |
+
+Memoria scade cu 34–76 MB. Derularea e mai bună sau neschimbată (în zgomot). Tranzițiile între tab-uri: Asistent 350 → 250 ms, Profil 250 → 150 ms, Hartă p99 250 → 85 ms; la prima intrare în Zbor p99 a ieșit 300 → 450 ms (în zgomotul unui singur cadru de montare a globului). Aspect neschimbat în capturi (modul avion păstrează varianta `sky`, Profilul pe cea normală).

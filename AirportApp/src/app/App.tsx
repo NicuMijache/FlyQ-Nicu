@@ -1,11 +1,12 @@
 import { createBottomTabNavigator, type BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { DefaultTheme, NavigationContainer, type Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { StatusBar, StyleSheet } from 'react-native';
+import { StatusBar, StyleSheet, View } from 'react-native';
 import { FlyQSplashIntro } from '../components/brand/FlyQSplashIntro';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Screen } from '../components/Layout';
+import { SharedBackground, SharedBackgroundContext } from '../components/SharedBackground';
 import { SkeletonScreen } from '../components/Skeleton';
 import { hasUpcomingTicket } from '../lib/tickets';
 import { AddTicketScreen } from '../screens/AddTicketScreen';
@@ -28,7 +29,7 @@ import { TabBar } from './TabBar';
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tabs = createBottomTabNavigator<TabParamList>();
 
-// Fundalul real e desenat de fiecare ecran (GlassBackground); navigatorul rămâne transparent.
+// Fundalul real e cerul din SharedBackground (o singură dată, în spatele tab-urilor); navigatorul rămâne transparent.
 const navTheme: Theme = {
   ...DefaultTheme,
   colors: { ...DefaultTheme.colors, background: colors.bg, primary: colors.accent, text: colors.text, card: colors.bg },
@@ -40,22 +41,27 @@ const renderTabBar = (props: BottomTabBarProps) => <TabBar {...props} />;
 function MainTabs() {
   const { sideNav } = useLayout();
   return (
-    <Tabs.Navigator
-      tabBar={renderTabBar}
-      screenOptions={{
-        headerShown: false,
-        tabBarPosition: sideNav ? 'left' : 'bottom',
-        sceneStyle: { backgroundColor: 'transparent' },
-        animation: 'fade',
-      }}
-    >
-      <Tabs.Screen name="Journey" component={JourneyScreen} />
-      <Tabs.Screen name="Flight" component={FlightScreen} />
-      {/* Harta stă în centru: e ecranul folosit cel mai des în aeroport */}
-      <Tabs.Screen name="Map" component={MapScreen} />
-      <Tabs.Screen name="Assistant" component={AssistantScreen} />
-      <Tabs.Screen name="Profile" component={ProfileScreen} />
-    </Tabs.Navigator>
+    <SharedBackgroundContext.Provider value>
+      <View style={styles.root}>
+        <SharedBackground />
+        <Tabs.Navigator
+          tabBar={renderTabBar}
+          screenOptions={{
+            headerShown: false,
+            tabBarPosition: sideNav ? 'left' : 'bottom',
+            sceneStyle: { backgroundColor: 'transparent' },
+            animation: 'fade',
+          }}
+        >
+          <Tabs.Screen name="Journey" component={JourneyScreen} />
+          <Tabs.Screen name="Flight" component={FlightScreen} />
+          {/* Harta stă în centru: e ecranul folosit cel mai des în aeroport */}
+          <Tabs.Screen name="Map" component={MapScreen} />
+          <Tabs.Screen name="Assistant" component={AssistantScreen} />
+          <Tabs.Screen name="Profile" component={ProfileScreen} />
+        </Tabs.Navigator>
+      </View>
+    </SharedBackgroundContext.Provider>
   );
 }
 
@@ -111,4 +117,5 @@ export default function App() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  root: { flex: 1 },
 });
