@@ -1,10 +1,11 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
-import { useLanguage } from '../i18n';
+import { useLanguage, useT } from '../i18n';
 import { colors, radii } from '../theme/tokens';
 import type { Airport, FlightPosition, Landmark } from '../types';
+import { FlyQLoader } from './brand/FlyQLoader';
 import { FlightRouteMap } from './FlightRouteMap';
 import { GradientFill } from './GradientFill';
 
@@ -13,7 +14,7 @@ const SOURCE = { uri: 'file:///android_asset/flightmap/index.html' };
 // Capitale arătate doar ca reper; cele de lângă aeroporturile demo (Londra, București) ar acoperi pastilele
 const CONTEXT_CITIES = ['Paris', 'Berlin', 'Rome', 'Warsaw', 'Madrid', 'Prague', 'Amsterdam'];
 // Dacă harta nu răspunde în acest timp, rămâne harta desenată
-const READY_TIMEOUT_MS = 20000;
+const READY_TIMEOUT_MS = 25000;
 const POSITION_EVERY_MS = 1000;
 const SKY = [colors.globeSky, colors.globeSky2, colors.globeHorizon, colors.globeFog] as const;
 // În tipurile react-native-webview, P = undefined face toate prop-urile „never”; îl fixăm la object
@@ -39,13 +40,17 @@ const positionPayload = (p: FlightPosition | null) => (p ? { lat: p.lat, lon: p.
 // Merge offline (tot ce îi trebuie e în aplicație). Dacă WebView-ul sau WebGL lipsesc, arată harta desenată în SVG.
 export const FlightGlobeMap = memo(function GlobeMap(props: Props) {
   const { from, to, landmarks, position, accessibilityLabel, estimateLabel, departureLabel, arrivalLabel } = props;
+  const t = useT();
   const language = useLanguage();
   const reduceMotion = useReducedMotion();
   const web = useRef<InstanceType<typeof Web>>(null);
+  const mountedAt = useRef(Date.now());
   const latest = useRef(position);
   latest.current = position;
   const [status, setStatus] = useState<Status>(Platform.OS === 'android' ? 'loading' : 'failed');
   const [attempt, setAttempt] = useState(0);
+  // O eroare sau o întârziere (telefon ocupat la pornire) nu duce direct la harta desenată: mai încercăm o dată
+  const giveUp = useCallback(() => (attempt < 1 ? setAttempt(a => a + 1) : setStatus('failed')), [attempt]);
   const opacity = useSharedValue(0);
   const fade = useAnimatedStyle(() => ({ opacity: opacity.value }));
 
@@ -81,9 +86,12 @@ export const FlightGlobeMap = memo(function GlobeMap(props: Props) {
 
   useEffect(() => {
     if (status !== 'loading') return;
-    const timer = setTimeout(() => setStatus('failed'), READY_TIMEOUT_MS);
+    const timer = setTimeout(() => {
+      if (__DEV__) console.log('globe timeout');
+      giveUp();
+    }, READY_TIMEOUT_MS);
     return () => clearTimeout(timer);
-  }, [status, config, attempt]);
+  }, [status, config, attempt, giveUp]);
 
   // Poziția vine des (la 0,5 s în demo); harta o primește cel mult o dată pe secundă, mereu pe cea mai nouă
   const lastSent = useRef(0);
@@ -103,6 +111,7 @@ export const FlightGlobeMap = memo(function GlobeMap(props: Props) {
   }, [position, status]);
 
   const onMessage = (e: WebViewMessageEvent) => {
+    if (__DEV__) console.log('globe msg', e.nativeEvent.data.slice(0, 200));
     let msg: { type?: string };
     try {
       msg = JSON.parse(e.nativeEvent.data);
@@ -110,15 +119,16 @@ export const FlightGlobeMap = memo(function GlobeMap(props: Props) {
       return;
     }
     if (msg.type === 'ready') {
+      if (__DEV__) console.log('globe ready', Date.now() - mountedAt.current, 'ms', JSON.stringify(msg));
       setStatus('ready');
       opacity.value = withTiming(1, { duration: reduceMotion ? 0 : 450 });
     } else if (msg.type === 'error') {
-      setStatus('failed');
+      giveUp();
     }
   };
 
   // Dacă procesul WebView-ului moare (memorie puțină), încercăm o dată din nou, apoi rămâne harta desenată
-  const onGone = () => (attempt < 1 ? setAttempt(a => a + 1) : setStatus('failed'));
+  const onGone = giveUp;
 
   if (status === 'failed') {
     return <FlightRouteMap from={from} to={to} landmarks={landmarks} position={position} accessibilityLabel={accessibilityLabel} estimateLabel={estimateLabel} />;
@@ -138,7 +148,10 @@ export const FlightGlobeMap = memo(function GlobeMap(props: Props) {
           allowFileAccessFromFileURLs
           injectedJavaScriptBeforeContentLoaded={inject}
           onMessage={onMessage}
-          onError={() => setStatus('failed')}
+          onError={ev => {
+            if (__DEV__) console.log('globe webview error', ev.nativeEvent.description);
+            giveUp();
+          }}
           onRenderProcessGone={onGone}
           javaScriptEnabled
           scrollEnabled={false}
@@ -150,6 +163,8 @@ export const FlightGlobeMap = memo(function GlobeMap(props: Props) {
           style={styles.web}
         />
       </Animated.View>
+      {/* Cât se încarcă globul, același loader ca la harta terminalului; se estompează când harta e gata */}
+      {status === 'loading' && <FlyQLoader variant="panel" message={t('loader.globe')} />}
     </View>
   );
 });

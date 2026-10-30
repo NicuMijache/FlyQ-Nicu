@@ -7,6 +7,7 @@ export const ro = {
   'loader.ticket': 'Verificăm cartea de îmbarcare…',
   'loader.route': 'Calculăm ruta spre {target}…',
   'loader.map': 'Se încarcă harta terminalului…',
+  'loader.globe': 'Pregătim globul…',
   'loader.flight': 'Actualizăm poziția zborului…',
   'common.back': 'Înapoi',
   'common.retry': 'Reîncearcă',

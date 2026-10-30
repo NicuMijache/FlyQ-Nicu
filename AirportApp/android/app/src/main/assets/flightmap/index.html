@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="lib/maplibre-gl.css">
+<script>window.__t={start:Math.round(performance.now())};</script>
 <script src="lib/maplibre-gl.js"></script>
+<script>window.__t.lib=Math.round(performance.now());</script>
 <!--
   Harta de zbor pe glob (ecranul Zbor). Rulează într-un WebView, complet offline:
   tile-urile, relieful și fonturile sunt lângă acest fișier (le generează scripts/flightmap-assets.js).
@@ -143,6 +145,7 @@
     ],
   };
 
+  window.__t.cfg = Math.round(performance.now());
   var map = new maplibregl.Map({
     container: 'map', style: style, interactive: false, attributionControl: false,
     fadeDuration: 0, renderWorldCopies: false, maxTileCacheSize: 120,
@@ -238,14 +241,18 @@
     var msg = e && e.error && e.error.message;
     if (msg && msg !== 'missing') fail(msg);
   });
+  map.once('styledata', function () { window.__t.style = Math.round(performance.now()); });
   map.once('load', function () {
+    window.__t.load = Math.round(performance.now());
     frame();
+    window.__t.frame = Math.round(performance.now());
     pill(cfg.from, cfg.departureLabel, 0);
     pill(cfg.to, cfg.arrivalLabel, 1);
     plane.addTo(map);
     applyPosition();
     placePills();
-    map.once('idle', function () { ready = true; post({ type: 'ready' }); });
+    ready = true;
+    post({ type: 'ready', t: Math.round(performance.now()), marks: window.__t });
   });
 })();
 </script>

@@ -7,6 +7,7 @@ export const en: Record<TranslationKey, string> = {
   'loader.ticket': 'Checking your boarding pass…',
   'loader.route': 'Finding the route to {target}…',
   'loader.map': 'Loading the terminal map…',
+  'loader.globe': 'Preparing the globe…',
   'loader.flight': 'Updating the flight position…',
   'common.back': 'Back',
   'common.retry': 'Try again',
