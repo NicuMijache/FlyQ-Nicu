@@ -86,3 +86,11 @@ Memoria scade cu 34–76 MB. Derularea e mai bună sau neschimbată (în zgomot)
 
 - **Pas 5, buget de umbre:** în testul cu `Glass` fără umbră pe ecranul în avion, cifrele n-au arătat niciun câștig (32–34 % cadre întârziate față de 24 %, deci în zgomot sau mai rău). Umbrele rămân; nu am revendicat un câștig care nu se vede în măsurători.
 - **Pas 6, ceas partajat / `freezeOnBlur`:** `useNow` rulează doar în 2 ecrane, la 15 s; ecranele inactive sunt deja detașate pe Android (idle = 0 cadre pe ecranele nefocalizate, verificat). Cost neglijabil, risc nenul (`freezeOnBlur` cu Reanimated/WebView), deci nu l-am făcut.
+
+## Pas 9 — Globul: imagine instantanee
+
+**Ce s-a schimbat.** `src/assets/flightmap-poster.jpg` (120 KB): o captură a globului real pentru zborul demo (CRA → LTN, în română), decupată din cardul de pe emulator. `FlightGlobeMap` o afișează imediat sub WebView, cât se încarcă globul (~3 s pe emulator); globul live se estompează peste ea când e gata. Pentru alt zbor sau altă limbă rămâne cerul cu logoul animat.
+
+**Rezultat.** Hartă vizibilă la intrarea pe Zbor: înainte după ~3,2 s (mediană, cu logoul animat până atunci), acum din primul cadru (captură la 0,6 s după atingerea tab-ului: imaginea e deja pe ecran). Timpul până la globul live nu se schimbă.
+
+**Limită.** Imaginea trebuie refăcută dacă se schimbă aspectul globului sau zborul demo.

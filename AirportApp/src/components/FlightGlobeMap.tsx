@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Image, Platform, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { useLanguage, useT } from '../i18n';
@@ -16,6 +16,10 @@ const CONTEXT_CITIES = ['Paris', 'Berlin', 'Rome', 'Warsaw', 'Madrid', 'Prague',
 // Dacă harta nu răspunde în acest timp, rămâne harta desenată
 const READY_TIMEOUT_MS = 25000;
 const POSITION_EVERY_MS = 1000;
+// Captură a globului real pentru zborul demo (CRA → LTN, în română), afișată imediat cât se încarcă harta,
+// ca să nu aștepți niciodată un card gol. Pentru alt zbor sau altă limbă rămâne cerul cu logoul animat.
+// Se reface (captură a cardului de pe emulator, decupată) după orice schimbare de aspect a globului.
+const POSTER = { from: 'CRA', to: 'LTN', lang: 'ro', image: require('../assets/flightmap-poster.jpg') };
 const SKY = [colors.globeSky, colors.globeSky2, colors.globeHorizon, colors.globeFog] as const;
 // În tipurile react-native-webview, P = undefined face toate prop-urile „never”; îl fixăm la object
 const Web = WebView<object>;
@@ -42,6 +46,7 @@ export const FlightGlobeMap = memo(function GlobeMap(props: Props) {
   const { from, to, landmarks, position, accessibilityLabel, estimateLabel, departureLabel, arrivalLabel } = props;
   const t = useT();
   const language = useLanguage();
+  const poster = from.code === POSTER.from && to.code === POSTER.to && language === POSTER.lang ? POSTER.image : null;
   const reduceMotion = useReducedMotion();
   const web = useRef<InstanceType<typeof Web>>(null);
   const mountedAt = useRef(Date.now());
@@ -137,6 +142,7 @@ export const FlightGlobeMap = memo(function GlobeMap(props: Props) {
   return (
     <View style={styles.card} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
       <GradientFill colors={SKY} vertical />
+      {poster ? <Image source={poster} style={styles.poster} resizeMode="cover" fadeDuration={0} accessibilityIgnoresInvertColors /> : null}
       {/* Harta nu primește atingeri: derularea ecranului trece prin ea */}
       <Animated.View style={[StyleSheet.absoluteFill, fade]} pointerEvents="none">
         <Web
@@ -164,7 +170,7 @@ export const FlightGlobeMap = memo(function GlobeMap(props: Props) {
         />
       </Animated.View>
       {/* Cât se încarcă globul, același loader ca la harta terminalului; se estompează când harta e gata */}
-      {status === 'loading' && <FlyQLoader variant="bare" label={t('loader.globe')} />}
+      {status === 'loading' && !poster && <FlyQLoader variant="bare" label={t('loader.globe')} />}
     </View>
   );
 });
@@ -181,4 +187,6 @@ const styles = StyleSheet.create({
     boxShadow: `0 16px 36px ${colors.shadowHero}`,
   },
   web: { flex: 1, backgroundColor: 'transparent' },
+  // Dimensiuni explicite: cu absoluteFill singur, imaginea rămânea la mărimea ei în pixeli
+  poster: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
 });
