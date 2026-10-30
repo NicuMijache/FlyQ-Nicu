@@ -7,6 +7,7 @@ import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Segmented, Toggle } from '../components/Controls';
 import { Glass } from '../components/Glass';
+import { GradientFill } from '../components/GradientFill';
 import { ListRow, ScrollScreen, ScreenHeader } from '../components/Layout';
 import { useLanguage, useT } from '../i18n';
 import { formatLocalTime, formatLongDate } from '../lib/time';
@@ -18,7 +19,7 @@ import { useSplash } from '../store/splash';
 import { appStorage } from '../store/storage';
 import { useTickets } from '../store/tickets';
 import { useLayout } from '../theme/responsive';
-import { colors, spacing } from '../theme/tokens';
+import { colors, radii, spacing } from '../theme/tokens';
 
 export function ProfileScreen() {
   const t = useT();
@@ -51,18 +52,6 @@ export function ProfileScreen() {
   const sections = (
     <>
       <View style={styles.section}>
-        <AppText variant="label">{t('profile.language')}</AppText>
-        <Segmented
-          value={language}
-          onChange={settings.setLanguage}
-          options={[
-            { value: 'ro', label: 'Română' },
-            { value: 'en', label: 'English' },
-          ]}
-        />
-      </View>
-
-      <View style={styles.section}>
         <AppText variant="label">{t('profile.tickets')}</AppText>
         <Glass style={styles.list}>
           {tickets.map((ticket, i) => {
@@ -93,25 +82,29 @@ export function ProfileScreen() {
       <View style={styles.section}>
         <AppText variant="label">{t('profile.landing')}</AppText>
         <Glass style={styles.list}>
-          <ListRow icon={Clock} title={t('profile.localTime')} right={<Toggle value={settings.landingLocalTime} onChange={settings.setLandingLocalTime} label={t('profile.localTime')} />} />
-          <ListRow icon={Bell} title={t('profile.airplaneReminder')} right={<Toggle value={settings.landingAirplaneReminder} onChange={settings.setLandingAirplaneReminder} label={t('profile.airplaneReminder')} />} last />
+          <ListRow icon={Clock} title={t('profile.localTime')} subtitle={t('profile.localTimeHint')} right={<Toggle value={settings.landingLocalTime} onChange={settings.setLandingLocalTime} label={t('profile.localTime')} />} />
+          <ListRow icon={Bell} title={t('profile.airplaneReminder')} subtitle={t('profile.airplaneReminderHint')} right={<Toggle value={settings.landingAirplaneReminder} onChange={settings.setLandingAirplaneReminder} label={t('profile.airplaneReminder')} />} last />
         </Glass>
       </View>
 
       <View style={styles.section}>
         <AppText variant="label">{t('profile.accessibility')}</AppText>
         <Glass style={styles.list}>
-          <ListRow icon={Layers} title={t('profile.reduceTransparency')} right={<Toggle value={settings.reduceTransparency} onChange={settings.setReduceTransparency} label={t('profile.reduceTransparency')} />} />
-          <ListRow icon={ArrowUpDown} title={t('profile.avoidStairs')} right={<Toggle value={settings.avoidStairs} onChange={settings.setAvoidStairs} label={t('profile.avoidStairs')} />} last />
+          <ListRow icon={Layers} title={t('profile.reduceTransparency')} subtitle={t('profile.reduceTransparencyHint')} right={<Toggle value={settings.reduceTransparency} onChange={settings.setReduceTransparency} label={t('profile.reduceTransparency')} />} />
+          <ListRow icon={ArrowUpDown} title={t('profile.avoidStairs')} subtitle={t('profile.avoidStairsHint')} right={<Toggle value={settings.avoidStairs} onChange={settings.setAvoidStairs} label={t('profile.avoidStairs')} />} last />
         </Glass>
       </View>
 
       <View style={styles.section}>
         <AppText variant="label">{t('profile.demo')}</AppText>
         <Glass style={styles.demo}>
-          <AppText variant="headline" tabular>
-            {t('profile.demoClock', { time: formatLocalTime(demoNow, 120) })}
-          </AppText>
+          {/* Ceasul simulat, mare, ca pe un ecran de plecări */}
+          <View>
+            <AppText variant="label">{t('profile.demoClockLabel')}</AppText>
+            <AppText variant="countdown" tabular>
+              {formatLocalTime(demoNow, 120)}
+            </AppText>
+          </View>
           <View style={styles.demoActions}>
             <Button label={t('profile.demoAdvance')} variant="glass" size="sm" onPress={() => { clock.advance(30); refresh(n => n + 1); }} style={styles.flex} />
             <Button label={t('profile.demoReset')} icon={RotateCcw} variant="glass" size="sm" onPress={() => { clock.reset(); refresh(n => n + 1); }} style={styles.flex} />
@@ -127,17 +120,43 @@ export function ProfileScreen() {
     </>
   );
 
+  // Cardul de profil: avatar cu gradient, numele pasagerului, zborul activ și limba aplicației
+  const activeTicket = tickets.find(x => x.id === activeTicketId);
   const header = (
-    <View style={styles.header}>
-      <View style={styles.avatar}>
-        <AppText variant="headline" color={colors.onAccent}>
-          {initials(tickets.find(x => x.id === activeTicketId)?.pass.passengerName)}
-        </AppText>
-      </View>
-      <View style={styles.flex}>
-        <ScreenHeader title={t('profile.title')} subtitle={t('profile.subtitle')} />
-      </View>
-    </View>
+    <>
+      <ScreenHeader title={t('profile.title')} subtitle={t('profile.subtitle')} />
+      <Glass tone="strong" radius={radii.hero} style={styles.hero}>
+        <View style={styles.heroRow}>
+          <View style={styles.avatar}>
+            <GradientFill />
+            <AppText variant="title" color={colors.onAccent}>
+              {initials(activeTicket?.pass.passengerName)}
+            </AppText>
+          </View>
+          <View style={styles.flex}>
+            <AppText variant="headline" numberOfLines={1}>
+              {displayName(activeTicket?.pass.passengerName) ?? t('profile.title')}
+            </AppText>
+            {activeTicket ? (
+              <AppText variant="caption" color={colors.textMuted} numberOfLines={1}>
+                {activeTicket.pass.from} → {activeTicket.pass.to} · {activeTicket.pass.carrier} {activeTicket.pass.flightNumber}
+              </AppText>
+            ) : null}
+          </View>
+        </View>
+        <View style={styles.heroLang}>
+          <AppText variant="label">{t('profile.language')}</AppText>
+          <Segmented
+            value={language}
+            onChange={settings.setLanguage}
+            options={[
+              { value: 'ro', label: 'Română' },
+              { value: 'en', label: 'English' },
+            ]}
+          />
+        </View>
+      </Glass>
+    </>
   );
 
   if (columns === 2) {
@@ -161,6 +180,14 @@ export function ProfileScreen() {
   );
 }
 
+/** „POPESCU/ANDREI” → „Andrei Popescu” */
+function displayName(name?: string): string | null {
+  if (!name) return null;
+  const cap = (w: string) => w.charAt(0) + w.slice(1).toLowerCase();
+  const [last, first] = name.split('/');
+  return [first, last].filter(Boolean).map(w => cap(w!.trim())).join(' ');
+}
+
 /** „POPESCU/ANDREI” → „AP” */
 function initials(name?: string): string {
   if (!name) return '·';
@@ -170,8 +197,20 @@ function initials(name?: string): string {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  hero: { padding: spacing.lg, gap: spacing.lg, boxShadow: `0 16px 36px ${colors.shadowHero}` },
+  heroRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  heroLang: { gap: spacing.sm },
+  avatar: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: colors.glassEdgeLit,
+    boxShadow: `0 6px 16px ${colors.shadowGlow}`,
+  },
   section: { gap: spacing.sm },
   list: { paddingHorizontal: spacing.lg, paddingVertical: 2 },
   demo: { padding: spacing.lg, gap: spacing.md },
