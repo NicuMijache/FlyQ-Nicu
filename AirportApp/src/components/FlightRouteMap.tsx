@@ -11,9 +11,10 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 // Fereastra hărții: din Canalul Mânecii până la Marea Neagră
-const BOUNDS = { minLat: 41.5, maxLat: 54.5, minLon: -3, maxLon: 30.5 };
+// Mai înaltă decât proporția inițială de 340×197, ca harta să ocupe mai mult din ecran
+const BOUNDS = { minLat: 39.6, maxLat: 56.4, minLon: -3, maxLon: 30.5 };
 const W = 340;
-const H = 197;
+const H = 254;
 const SAMPLES = 64;
 
 // Contururi simplificate (lon, lat), suficiente pentru o hartă schematică de aviație

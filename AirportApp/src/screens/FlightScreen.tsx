@@ -9,7 +9,6 @@ import {
   PlaneLanding,
   Satellite,
   Signal,
-  Sparkles,
   Ticket,
   TrainFront,
   ChevronRight,
@@ -25,7 +24,7 @@ import { FlightRouteMap } from '../components/FlightRouteMap';
 import { Glass } from '../components/Glass';
 import { GradientFill } from '../components/GradientFill';
 import { pressFeedback } from '../components/press';
-import { EmptyState, ListRow, RoundButton, Screen, ScrollScreen, ScreenHeader } from '../components/Layout';
+import { EmptyState, ListRow, Screen, ScrollScreen, ScreenHeader } from '../components/Layout';
 import { FlyQLoader } from '../components/brand/FlyQLoader';
 import { StatTile } from '../components/StatTile';
 import { useLanguage, useT } from '../i18n';
@@ -65,11 +64,6 @@ export function FlightScreen() {
 
   return (
     <ScrollScreen background={inAir ? 'sky' : 'default'} column="columnWide">
-      <ScreenHeader
-        title={t('flight.title')}
-        subtitle={`${flight.carrier} ${flight.flightNumber} · ${from.code} → ${to.code}`}
-        right={<RoundButton icon={Sparkles} label={t('flight.askAssistant')} onPress={() => navigation.navigate('Main', { screen: 'Assistant' })} />}
-      />
       <Glass tone={inAir ? 'strong' : 'normal'} style={[styles.toggle, inAir && styles.toggleOn]}>
         <IconTile icon={Plane} tone={inAir ? 'accent' : 'soft'} />
         <View style={styles.flex}>
@@ -101,6 +95,7 @@ function PreFlight({ flight, from, to, ticket }: { flight: Flight; from: Airport
   const distance = haversineKm(from, to);
   return (
     <>
+      <FlightRouteMap from={from} to={to} landmarks={flightData.getLandmarks()} position={null} accessibilityLabel={t('flight.mapLabel')} estimateLabel={t('flight.estimatedZone')} />
       <Glass style={styles.card}>
         <View style={styles.times}>
           <View>
@@ -125,7 +120,6 @@ function PreFlight({ flight, from, to, ticket }: { flight: Flight; from: Airport
           <Fact label={t('flight.seat')} value={ticket.pass.seat} />
         </View>
       </Glass>
-      <FlightRouteMap from={from} to={to} landmarks={flightData.getLandmarks()} position={null} accessibilityLabel={t('flight.mapLabel')} estimateLabel={t('flight.estimatedZone')} />
       <Glass style={styles.fact}>
         <IconTile icon={CloudDownload} />
         <View style={styles.flex}>
@@ -169,6 +163,8 @@ function Tracker({ flight, from, to, position }: { flight: Flight; from: Airport
 
   return (
     <>
+      {/* Harta e elementul principal al ecranului, imediat sub comutatorul „Sunt în avion” */}
+      <FlightRouteMap from={from} to={to} landmarks={landmarks} position={position} accessibilityLabel={t('flight.mapLabel')} estimateLabel={t('flight.estimatedZone')} />
       {est && (
         <Animated.View entering={FadeIn}>
           <Glass style={styles.window}>
@@ -198,7 +194,6 @@ function Tracker({ flight, from, to, position }: { flight: Flight; from: Airport
         departure={formatLocalTime(flight.departureUtc, from.utcOffsetMin)}
         arrival={eta}
       />
-      <FlightRouteMap from={from} to={to} landmarks={landmarks} position={position} accessibilityLabel={t('flight.mapLabel')} estimateLabel={t('flight.estimatedZone')} />
       {est ? (
         <Glass style={styles.fact}>
           <IconTile icon={Info} />
