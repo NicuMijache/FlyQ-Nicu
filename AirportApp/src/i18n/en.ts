@@ -78,6 +78,7 @@ export const en: Record<TranslationKey, string> = {
   'pass.pnr': 'PNR',
   'pass.start': 'Start the journey',
   'pass.barcode': 'Boarding pass barcode',
+  'pass.barcodeHint': 'BCBP code · Scan at boarding',
 
   'strip.a11y': 'Your ticket: {from} to {to}, flight {flight}, seat {seat}, gate {gate}, departs at {time}',
   'strip.hint': 'Opens the boarding pass',

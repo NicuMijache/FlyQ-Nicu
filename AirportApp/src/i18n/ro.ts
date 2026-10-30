@@ -78,6 +78,7 @@ export const ro = {
   'pass.pnr': 'PNR',
   'pass.start': 'Începe călătoria',
   'pass.barcode': 'Cod de bare al cărții de îmbarcare',
+  'pass.barcodeHint': 'Cod BCBP · Scanează la îmbarcare',
 
   'strip.a11y': 'Biletul tău: {from} spre {to}, zborul {flight}, locul {seat}, poarta {gate}, plecare la {time}',
   'strip.hint': 'Deschide cartea de îmbarcare',
