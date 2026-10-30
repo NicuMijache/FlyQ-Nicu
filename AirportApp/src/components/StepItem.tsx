@@ -59,12 +59,22 @@ export function StepItem({ icon: Icon, title, meta, status, right, last, childre
   );
 }
 
-// Inelul care pulsează în jurul pasului curent (1 → 1,18, 1,4 s, dus-întors); oprit la mișcare redusă
+// Inelul care pulsează în jurul pasului curent (1 → 1,18, 1,4 s, dus-întors); oprit la mișcare redusă.
+// Pulsează două cicluri, apoi stă liniștit și mai pulsează o dată la 20 s: o animație continuă ținea ecranul
+// la 60 fps chiar când nu se întâmpla nimic (baterie, căldură).
+const PULSE_EVERY_MS = 20_000;
 function PulseRing() {
   const reduceMotion = useReducedMotion();
   const p = useSharedValue(0);
   useEffect(() => {
-    if (!reduceMotion) p.value = withRepeat(withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.sin) }), -1, true);
+    if (reduceMotion) return;
+    const burst = () => {
+      p.value = 0;
+      p.value = withRepeat(withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.sin) }), 4, true);
+    };
+    burst();
+    const id = setInterval(burst, PULSE_EVERY_MS);
+    return () => clearInterval(id);
   }, [p, reduceMotion]);
   const style = useAnimatedStyle(() => ({ opacity: 0.55 - 0.35 * p.value, transform: [{ scale: 1 + 0.18 * p.value }] }));
   return <Animated.View pointerEvents="none" style={[styles.ring, style]} />;

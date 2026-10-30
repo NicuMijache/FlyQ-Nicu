@@ -65,3 +65,24 @@ Călătorie arată o îmbunătățire reală, dar modestă (p90 −20 %, p99 −
 | Derulare Zbor la sol, janky % | 7,87 % | 5,10 % |
 
 Memoria scade cu 34–76 MB. Derularea e mai bună sau neschimbată (în zgomot). Tranzițiile între tab-uri: Asistent 350 → 250 ms, Profil 250 → 150 ms, Hartă p99 250 → 85 ms; la prima intrare în Zbor p99 a ieșit 300 → 450 ms (în zgomotul unui singur cadru de montare a globului). Aspect neschimbat în capturi (modul avion păstrează varianta `sky`, Profilul pe cea normală).
+
+## Pas 4 — Idle la 0 cadre
+
+**Ce s-a schimbat.** `StepItem`/`PulseRing`: inelul pasului curent pulsează două cicluri, apoi stă liniștit și mai pulsează o dată la 20 s (înainte: `withRepeat(..., -1)`, deci o animație continuă). Mișcarea redusă o oprește complet, ca înainte.
+
+**Rezultate** (cadre desenate în 8 s, fără nicio mișcare)
+
+| ecran | înainte | după |
+|---|---|---|
+| Călătorie | 481 (≈ 60 fps) | **0** |
+| Zbor | 0 | 0 |
+| Asistent | 0 | 0 |
+| Profil | 0 | 0 |
+| Hartă | 464 | 466 (neatins) |
+
+**Hartă:** rămâne la ~58 fps în idle. Nu e o animație infinită (în `components/map` nu există `withRepeat`): vine din simularea mock a poziției (`MockIndoorPositionService`, tick la 200 ms) care mută bara de progres și instrucțiunea. Fișierele hărții sunt ale colegului, deci nu le-am atins; când poziția va veni de la harta reală/senzori, comportamentul se schimbă oricum.
+
+## Decizii: ce NU s-a făcut și de ce
+
+- **Pas 5, buget de umbre:** în testul cu `Glass` fără umbră pe ecranul în avion, cifrele n-au arătat niciun câștig (32–34 % cadre întârziate față de 24 %, deci în zgomot sau mai rău). Umbrele rămân; nu am revendicat un câștig care nu se vede în măsurători.
+- **Pas 6, ceas partajat / `freezeOnBlur`:** `useNow` rulează doar în 2 ecrane, la 15 s; ecranele inactive sunt deja detașate pe Android (idle = 0 cadre pe ecranele nefocalizate, verificat). Cost neglijabil, risc nenul (`freezeOnBlur` cu Reanimated/WebView), deci nu l-am făcut.
