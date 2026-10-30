@@ -1,3 +1,8 @@
+# Scripturile de shell trebuie să rămână cu LF ca să ruleze pe macOS/Linux
+AirportApp/android/gradlew text eol=lf
+*.sh text eol=lf
+# Fișierele .bat au nevoie de CRLF pe Windows
+*.bat text eol=crlf
 # Fișierele binare nu se convertesc niciodată (tile-urile hărții, imaginile, fonturile)
 *.pbf binary
 *.png binary
@@ -8,6 +13,3 @@
 *.otf binary
 *.jar binary
 *.keystore binary
-# Scripturile shell rulează și pe Linux/macOS (Gradle wrapper)
-*.sh text eol=lf
-gradlew text eol=lf
