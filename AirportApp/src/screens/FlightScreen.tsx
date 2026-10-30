@@ -14,8 +14,9 @@ import {
   ChevronRight,
   RotateCcw,
 } from 'lucide-react-native';
+import { memo, useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, ZoomIn } from 'react-native-reanimated';
 import { AppText } from '../components/AppText';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
@@ -42,7 +43,10 @@ export function FlightScreen() {
   const t = useT();
   const navigation = useNavigation();
   const ticket = useActiveTicket();
-  const { phase, position, takeOff, backToGround } = useFlightMode();
+  // Selectori înguste: ecranul se re-randează doar când se schimbă faza, nu la fiecare poziție nouă
+  const phase = useFlightMode(state => state.phase);
+  const takeOff = useFlightMode(state => state.takeOff);
+  const backToGround = useFlightMode(state => state.backToGround);
 
   const flight = ticket ? flightData.getFlight(ticket.flightId) : null;
   const from = flight ? flightData.getAirport(flight.from) : null;
@@ -69,32 +73,56 @@ export function FlightScreen() {
         <IconTile icon={Plane} tone={inAir ? 'accent' : 'soft'} />
         <View style={styles.flex}>
           <AppText variant="headline">{t('flight.inAir')}</AppText>
-          {inAir && position ? <SourceBadge position={position} /> : (
+          {inAir ? <InAirStatus /> : (
             <AppText variant="caption" weight="400" color={colors.text2}>{t('flight.inAirHint')}</AppText>
           )}
         </View>
         <Toggle value={inAir} onChange={toggle} label={t('flight.inAir')} />
       </Glass>
 
-      {inAir ? <Tracker flight={flight} from={from} to={to} position={position} /> : <PreFlight />}
+      {inAir ? <Tracker flight={flight} from={from} to={to} /> : <PreFlight />}
       {/* Harta stă jos și ocupă cam jumătate din ecran. E aceeași înainte și în timpul zborului
           (nu se reîncarcă la comutare): se mută doar avionul. */}
-      <FlightGlobeMap
-        from={from}
-        to={to}
-        landmarks={flightData.getLandmarks()}
-        position={inAir ? position : null}
-        accessibilityLabel={t('flight.mapLabel')}
-        estimateLabel={t('flight.estimatedZone')}
-        departureLabel={`${t('flight.departure')} ${formatLocalTime(flight.departureUtc, from.utcOffsetMin)}`}
-        arrivalLabel={`${t('flight.arrival')} ${formatLocalTime(flight.arrivalUtc, to.utcOffsetMin)}`}
-      />
-      {inAir && position && flightTracker.debug && (
-        <Pressable onPress={() => flightTracker.debug?.setSource(position.source === 'estimate' ? 'gps' : 'estimate')} accessibilityRole="button" style={pressFeedback(styles.debugLink)}>
-          <AppText variant="caption" color={colors.textMuted}>{t('flight.debugGps')}</AppText>
-        </Pressable>
-      )}
+      <GlobeSection flight={flight} from={from} to={to} inAir={inAir} />
+      {inAir && flightTracker.debug ? <DebugSourceLink /> : null}
     </ScrollScreen>
+  );
+}
+
+// Sub comutator: sursa poziției (GPS sau estimare); până vine prima poziție, nota de pe sol
+function InAirStatus() {
+  const t = useT();
+  const position = useFlightMode(state => state.position);
+  if (!position) return <AppText variant="caption" weight="400" color={colors.text2}>{t('flight.inAirHint')}</AppText>;
+  return <SourceBadge position={position} />;
+}
+
+// Harta stă într-o componentă proprie, ca poziția nouă să nu re-randeze tot ecranul
+const GlobeSection = memo(function GlobeSectionView({ flight, from, to, inAir }: { flight: Flight; from: Airport; to: Airport; inAir: boolean }) {
+  const t = useT();
+  const position = useFlightMode(state => state.position);
+  return (
+    <FlightGlobeMap
+      from={from}
+      to={to}
+      landmarks={flightData.getLandmarks()}
+      position={inAir ? position : null}
+      accessibilityLabel={t('flight.mapLabel')}
+      estimateLabel={t('flight.estimatedZone')}
+      departureLabel={`${t('flight.departure')} ${formatLocalTime(flight.departureUtc, from.utcOffsetMin)}`}
+      arrivalLabel={`${t('flight.arrival')} ${formatLocalTime(flight.arrivalUtc, to.utcOffsetMin)}`}
+    />
+  );
+});
+
+function DebugSourceLink() {
+  const t = useT();
+  const source = useFlightMode(state => state.position?.source);
+  if (!source) return null;
+  return (
+    <Pressable onPress={() => flightTracker.debug?.setSource(source === 'estimate' ? 'gps' : 'estimate')} accessibilityRole="button" style={pressFeedback(styles.debugLink)}>
+      <AppText variant="caption" color={colors.textMuted}>{t('flight.debugGps')}</AppText>
+    </Pressable>
   );
 }
 
@@ -164,8 +192,9 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Tracker({ flight, from, to, position }: { flight: Flight; from: Airport; to: Airport; position: FlightPosition | null }) {
+function Tracker({ flight, from, to }: { flight: Flight; from: Airport; to: Airport }) {
   const t = useT();
+  const position = useFlightMode(state => state.position);
   const language = useLanguage();
   const { columns } = useLayout();
   const localized = (v: { ro: string; en: string }) => v[language];
@@ -240,9 +269,17 @@ function Tracker({ flight, from, to, position }: { flight: Flight; from: Airport
 }
 
 // Progresul zborului: codurile aeroporturilor, bara cu gradient și avionul în capătul ei, orele dedesubt
-function FlightProgress({ progress, estimated, from, to, departure, arrival }: { progress: number; estimated: boolean; from: string; to: string; departure: string; arrival: string }) {
+const FlightProgress = memo(function FlightProgressView({ progress, estimated, from, to, departure, arrival }: { progress: number; estimated: boolean; from: string; to: string; departure: string; arrival: string }) {
   const t = useT();
+  const reduceMotion = useReducedMotion();
   const pct = Math.min(1, Math.max(0, progress)) * 100;
+  // Poziția vine o dată pe secundă; bara alunecă lin spre ea, fără re-randări React
+  const shown = useSharedValue(pct);
+  useEffect(() => {
+    shown.value = withTiming(pct, { duration: reduceMotion ? 0 : 1000, easing: Easing.linear });
+  }, [pct, reduceMotion, shown]);
+  const fillStyle = useAnimatedStyle(() => ({ width: `${shown.value}%` }));
+  const planeStyle = useAnimatedStyle(() => ({ left: `${shown.value}%` }));
   return (
     <Glass tone="strong" style={styles.progressCard} accessible accessibilityLabel={`${t('flight.progress')}: ${from} → ${to}, ${Math.round(pct)}%`}>
       <AppText variant="label">{t('flight.progress')}</AppText>
@@ -252,12 +289,12 @@ function FlightProgress({ progress, estimated, from, to, departure, arrival }: {
         <AppText variant="title">{to}</AppText>
       </View>
       <View style={styles.track}>
-        <View style={[styles.fill, { width: `${pct}%` }, estimated && styles.fillDim]}>
+        <Animated.View style={[styles.fill, fillStyle, estimated && styles.fillDim]}>
           <GradientFill colors={progressGradient} />
-        </View>
-        <View style={[styles.planeOnTrack, { left: `${pct}%` }]}>
+        </Animated.View>
+        <Animated.View style={[styles.planeOnTrack, planeStyle]}>
           <Plane size={14} color={colors.onAccent} strokeWidth={2.4} />
-        </View>
+        </Animated.View>
       </View>
       <View style={styles.progressEnds}>
         <AppText variant="caption" color={colors.textMuted} tabular>{departure}</AppText>
@@ -265,7 +302,7 @@ function FlightProgress({ progress, estimated, from, to, departure, arrival }: {
       </View>
     </Glass>
   );
-}
+});
 
 /** Nivelul de zbor, în sute de picioare, rotunjit la 10: 11 280 m → FL370 */
 function flightLevel(altitudeM: number): string {

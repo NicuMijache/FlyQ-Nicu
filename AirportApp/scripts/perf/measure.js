@@ -97,7 +97,10 @@ function startup() {
 function scroll() {
   startApp();
   const out = {};
+  // ONLY="Zbor (in avion)" rulează doar ecranele al căror nume conține textul
+  const only = process.env.ONLY;
   const run = (label, setup) => {
+    if (only && !label.includes(only)) return;
     setup();
     sleep(6);
     gfxReset();

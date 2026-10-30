@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { colors, spacing } from '../theme/tokens';
 import { AppText } from './AppText';
@@ -12,7 +13,7 @@ interface Props {
   estimated?: boolean;
 }
 
-export function StatTile({ label, value, unit, hint, estimated }: Props) {
+export const StatTile = memo(function StatTileView({ label, value, unit, hint, estimated }: Props) {
   return (
     <Glass tone="strong" style={styles.tile} accessible accessibilityLabel={`${label}: ${value} ${unit ?? ''}. ${hint ?? ''}`}>
       <AppText variant="label" numberOfLines={1}>
@@ -35,7 +36,7 @@ export function StatTile({ label, value, unit, hint, estimated }: Props) {
       ) : null}
     </Glass>
   );
-}
+});
 
 const styles = StyleSheet.create({
 // Celulă din grila de telemetrie: etichetă mică, cifră mare (800), unitate și o notă estompată
