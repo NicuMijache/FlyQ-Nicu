@@ -1,7 +1,17 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { ChevronLeft } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, {
+  Extrapolation,
+  interpolate,
+  useAnimatedReaction,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTabBarInset } from '../app/tabBarInset';
 import { useT } from '../i18n';
@@ -59,20 +69,64 @@ export function Screen(props: ScreenProps) {
   );
 }
 
+// Cât trebuie derulat (pt) ca banda de sus să dispară complet
+const TOP_FADE_DISTANCE = 72;
+
 export function ScrollScreen(props: ScreenProps) {
   const { inner, topBar } = useScreenFrame(props);
-  // Banda de sus plutește peste conținut: cardurile trec pe sub sticla ei în loc să fie tăiate la margine
+  // Banda de sus plutește peste conținut și se estompează când derulezi în jos, ca să nu acopere pașii
   const [topHeight, setTopHeight] = useState(0);
+  const [topHidden, setTopHidden] = useState(false);
+  const insets = useSafeAreaInsets();
+  const { width } = useLayout();
+  const scrimHeight = insets.top + spacing.xl;
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler(e => {
+    scrollY.value = e.contentOffset.y;
+  });
+  // Ascunsă, banda nu mai primește atingeri (altfel ai deschide biletul atingând un card de sub ea)
+  useAnimatedReaction(
+    () => scrollY.value > TOP_FADE_DISTANCE * 0.6,
+    (hidden, prev) => {
+      if (hidden !== prev) scheduleOnRN(setTopHidden, hidden);
+    },
+  );
+  const topStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(scrollY.value, [0, TOP_FADE_DISTANCE], [1, 0], Extrapolation.CLAMP),
+    transform: [{ translateY: interpolate(scrollY.value, [0, TOP_FADE_DISTANCE], [0, -16], Extrapolation.CLAMP) }],
+  }));
   return (
     <View style={styles.fill}>
       <GlassBackground variant={props.background ?? 'default'} />
-      <ScrollView contentContainerStyle={[inner, topBar ? { paddingTop: topHeight + spacing.md } : null]} showsVerticalScrollIndicator={false}>
+      <Animated.ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={[inner, topBar ? { paddingTop: topHeight + spacing.md } : null]}
+        showsVerticalScrollIndicator={false}
+      >
         {props.children}
-      </ScrollView>
+      </Animated.ScrollView>
+      {/* Sub bara de stare, o fâșie de cer care se estompează: conținutul derulat nu trece pe sub ceas */}
+      <View pointerEvents="none" style={[styles.statusScrim, { height: scrimHeight }]}>
+        <Svg width={width} height={scrimHeight}>
+          <Defs>
+            <LinearGradient id="statusScrim" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={colors.skyTop} stopOpacity={1} />
+              <Stop offset="0.55" stopColor={colors.skyTop} stopOpacity={0.95} />
+              <Stop offset="1" stopColor={colors.skyTop} stopOpacity={0} />
+            </LinearGradient>
+          </Defs>
+          <Rect width={width} height={scrimHeight} fill="url(#statusScrim)" />
+        </Svg>
+      </View>
       {topBar ? (
-        <View style={styles.floatingTop} onLayout={e => setTopHeight(e.nativeEvent.layout.height)} pointerEvents="box-none">
+        <Animated.View
+          style={[styles.floatingTop, topStyle]}
+          onLayout={e => setTopHeight(e.nativeEvent.layout.height)}
+          pointerEvents={topHidden ? 'none' : 'box-none'}
+        >
           {topBar}
-        </View>
+        </Animated.View>
       ) : null}
     </View>
   );
@@ -211,6 +265,7 @@ export function EmptyState({
 }
 
 const styles = StyleSheet.create({
+  statusScrim: { position: 'absolute', top: 0, left: 0, right: 0 },
   fill: { flex: 1 },
   floatingTop: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2 },
   content: { gap: spacing.md, flexGrow: 1 },
