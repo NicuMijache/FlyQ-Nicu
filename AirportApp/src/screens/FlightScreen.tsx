@@ -20,9 +20,10 @@ import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { AppText } from '../components/AppText';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
-import { IconTile, ProgressBar, Toggle } from '../components/Controls';
+import { IconTile, Toggle } from '../components/Controls';
 import { FlightRouteMap } from '../components/FlightRouteMap';
 import { Glass } from '../components/Glass';
+import { GradientFill } from '../components/GradientFill';
 import { pressFeedback } from '../components/press';
 import { EmptyState, ListRow, RoundButton, Screen, ScrollScreen, ScreenHeader } from '../components/Layout';
 import { FlyQLoader } from '../components/brand/FlyQLoader';
@@ -35,7 +36,7 @@ import { useFlightMode } from '../store/flightMode';
 import { useSettings } from '../store/settings';
 import { useActiveTicket } from '../store/tickets';
 import { useLayout } from '../theme/responsive';
-import { colors, spacing } from '../theme/tokens';
+import { colors, progressGradient, spacing } from '../theme/tokens';
 import type { Airport, Flight, FlightPosition, Ticket as TicketT } from '../types';
 
 export function FlightScreen() {
@@ -189,11 +190,14 @@ function Tracker({ flight, from, to, position }: { flight: Flight; from: Airport
           <StatTile label={t('flight.distanceLeft')} value={`${tilde}${formatNumber(position.distanceRemainingKm)}`} unit="km" hint={est ? t('flight.estimated') : t('flight.of', { total: formatNumber(total) })} estimated={est} />
         </View>
       </View>
-      <View style={styles.progressRow} accessible accessibilityLabel={`${from.code} → ${to.code}, ${Math.round(position.progress * 100)}%`}>
-        <AppText variant="headline">{from.code}</AppText>
-        <ProgressBar value={position.progress} height={10} dim={est} />
-        <AppText variant="headline">{to.code}</AppText>
-      </View>
+      <FlightProgress
+        progress={position.progress}
+        estimated={est}
+        from={from.code}
+        to={to.code}
+        departure={formatLocalTime(flight.departureUtc, from.utcOffsetMin)}
+        arrival={eta}
+      />
       <FlightRouteMap from={from} to={to} landmarks={landmarks} position={position} accessibilityLabel={t('flight.mapLabel')} estimateLabel={t('flight.estimatedZone')} />
       {est ? (
         <Glass style={styles.fact}>
@@ -220,6 +224,34 @@ function Tracker({ flight, from, to, position }: { flight: Flight; from: Airport
         </Pressable>
       )}
     </>
+  );
+}
+
+// Progresul zborului: codurile aeroporturilor, bara cu gradient și avionul în capătul ei, orele dedesubt
+function FlightProgress({ progress, estimated, from, to, departure, arrival }: { progress: number; estimated: boolean; from: string; to: string; departure: string; arrival: string }) {
+  const t = useT();
+  const pct = Math.min(1, Math.max(0, progress)) * 100;
+  return (
+    <Glass tone="strong" style={styles.progressCard} accessible accessibilityLabel={`${t('flight.progress')}: ${from} → ${to}, ${Math.round(pct)}%`}>
+      <AppText variant="label">{t('flight.progress')}</AppText>
+      <View style={styles.progressEnds}>
+        <AppText variant="title">{from}</AppText>
+        <AppText variant="headline" color={colors.accentText} tabular>{Math.round(pct)}%</AppText>
+        <AppText variant="title">{to}</AppText>
+      </View>
+      <View style={styles.track}>
+        <View style={[styles.fill, { width: `${pct}%` }, estimated && styles.fillDim]}>
+          <GradientFill colors={progressGradient} />
+        </View>
+        <View style={[styles.planeOnTrack, { left: `${pct}%` }]}>
+          <Plane size={14} color={colors.onAccent} strokeWidth={2.4} />
+        </View>
+      </View>
+      <View style={styles.progressEnds}>
+        <AppText variant="caption" color={colors.textMuted} tabular>{departure}</AppText>
+        <AppText variant="caption" color={colors.textMuted} tabular>{arrival}</AppText>
+      </View>
+    </Glass>
   );
 }
 
@@ -286,7 +318,24 @@ const styles = StyleSheet.create({
   metrics: { gap: spacing.md },
   metricsWide: { flexDirection: 'row' },
   metricRow: { flexDirection: 'row', gap: spacing.md, flex: 1 },
-  progressRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  progressCard: { padding: spacing.lg, gap: spacing.sm },
+  progressEnds: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  track: { height: 8, borderRadius: 4, backgroundColor: colors.progressTrack, justifyContent: 'center', marginVertical: spacing.sm },
+  fill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 4, overflow: 'hidden' },
+  fillDim: { opacity: 0.55 },
+  planeOnTrack: {
+    position: 'absolute',
+    width: 28,
+    height: 28,
+    marginLeft: -14,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.accent,
+    borderWidth: 2,
+    borderColor: colors.white,
+    boxShadow: `0 4px 10px ${colors.shadowGlow}`,
+  },
   debugLink: { alignSelf: 'center', padding: spacing.sm, minHeight: 44, justifyContent: 'center' },
   hero: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.lg },
   ring: { width: 80, height: 80, borderRadius: 40, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', borderWidth: 10, borderColor: colors.accentSoft, marginBottom: spacing.sm },

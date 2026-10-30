@@ -14,7 +14,7 @@ interface Props {
 
 export function StatTile({ label, value, unit, hint, estimated }: Props) {
   return (
-    <Glass radius={22} style={styles.tile} accessible accessibilityLabel={`${label}: ${value} ${unit ?? ''}. ${hint ?? ''}`}>
+    <Glass tone="strong" style={styles.tile} accessible accessibilityLabel={`${label}: ${value} ${unit ?? ''}. ${hint ?? ''}`}>
       <AppText variant="label" numberOfLines={1}>
         {label}
       </AppText>
@@ -23,13 +23,13 @@ export function StatTile({ label, value, unit, hint, estimated }: Props) {
           {value}
         </AppText>
         {unit ? (
-          <AppText variant="caption" color={colors.text2} style={styles.unit}>
+          <AppText variant="headline" color={colors.textMuted} style={styles.unit}>
             {unit}
           </AppText>
         ) : null}
       </View>
       {hint ? (
-        <AppText variant="caption" color={colors.text2} weight="400" numberOfLines={2}>
+        <AppText variant="caption" color={colors.textMuted} weight="400" numberOfLines={2}>
           {hint}
         </AppText>
       ) : null}
@@ -38,8 +38,9 @@ export function StatTile({ label, value, unit, hint, estimated }: Props) {
 }
 
 const styles = StyleSheet.create({
-  tile: { flex: 1, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: 2, minWidth: 140 },
+// Celulă din grila de telemetrie: etichetă mică, cifră mare (800), unitate și o notă estompată
+  tile: { flex: 1, paddingHorizontal: spacing.lg, paddingVertical: spacing.lg, gap: 4, minWidth: 140 },
   valueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 3 },
-  value: { flexShrink: 1 },
-  unit: { marginBottom: spacing.xs },
+  value: { flexShrink: 1, fontSize: 32, letterSpacing: -1 },
+  unit: { marginBottom: 2 },
 });

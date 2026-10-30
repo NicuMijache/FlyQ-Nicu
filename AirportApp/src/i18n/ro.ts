@@ -164,6 +164,7 @@ export const ro = {
   'flight.inAirHint': 'Activează după ce se închid ușile',
   'flight.departure': 'Decolare',
   'flight.arrival': 'Aterizare',
+  'flight.progress': 'Progres zbor',
   'flight.distance': 'Distanță',
   'flight.aircraft': 'Avion',
   'flight.seat': 'Loc',

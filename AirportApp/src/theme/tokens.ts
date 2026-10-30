@@ -52,7 +52,7 @@ export const colors = {
   glassFrosted: 'rgba(255,255,255,0.64)',
   glassStrong: 'rgba(255,255,255,0.80)',
   /** Bara de tab-uri: conținutul derulat trece pe sub ea, deci e mai opacă decât cardurile */
-  glassBar: 'rgba(255,255,255,0.94)',
+  glassBar: 'rgba(255,255,255,0.97)',
   glassSub: 'rgba(255,255,255,0.45)',
   glassSubBorder: 'rgba(255,255,255,0.70)',
   /** Sticlă aproape opacă, pentru banda care plutește peste conținutul derulat */
@@ -114,6 +114,9 @@ export const colors = {
 
 /** Gradientul „Arc” (albastru → indigo → violet) al butoanelor principale */
 export const ctaGradient = [colors.accent, colors.accentIndigo, colors.accentViolet] as const;
+
+/** Gradientul barei de progres al zborului: bleumarin → albastru → cer */
+export const progressGradient = [colors.brandDeep, colors.accent, colors.brandSky] as const;
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 

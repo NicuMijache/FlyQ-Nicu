@@ -164,6 +164,7 @@ export const en: Record<TranslationKey, string> = {
   'flight.inAirHint': 'Turn on once the doors close',
   'flight.departure': 'Departure',
   'flight.arrival': 'Arrival',
+  'flight.progress': 'Flight progress',
   'flight.distance': 'Distance',
   'flight.aircraft': 'Aircraft',
   'flight.seat': 'Seat',
