@@ -1,9 +1,10 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { colors, radii, spacing, touchTarget } from '../theme/tokens';
 import { AppText } from './AppText';
 import { Glass } from './Glass';
 import { GradientFill } from './GradientFill';
+import { PressableScale } from './press';
 
 interface Props {
   label: string;
@@ -29,14 +30,14 @@ export function Button({ label, onPress, icon: Icon, variant = 'primary', size =
   );
 
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!disabled }}
-      style={({ pressed }) => [{ opacity: disabled ? 0.5 : pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }, style]}
+      style={[disabled && styles.disabled, style]}
     >
       {variant === 'primary' ? (
         <View style={[styles.base, styles.primary, { minHeight: height, borderRadius: height / 2 }]}>
@@ -48,11 +49,12 @@ export function Button({ label, onPress, icon: Icon, variant = 'primary', size =
           {content}
         </Glass>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
+  disabled: { opacity: 0.5 },
   base: { borderCurve: 'continuous', justifyContent: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
   // Butonul principal: gradient albastru → violet cu o strălucire indigo dedesubt

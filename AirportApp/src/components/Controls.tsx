@@ -1,11 +1,11 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { colors, spacing } from '../theme/tokens';
 import { AppText } from './AppText';
 import { Glass } from './Glass';
-import { pressFeedback } from './press';
+import { PressableScale } from './press';
 
 // ───────── Chip (filtre, sugestii) ─────────
 
@@ -30,14 +30,14 @@ export function Chip({
     </View>
   );
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: !!selected }}
       // Chip-ul arată 38 pt, dar zona de atingere are 48
       hitSlop={{ top: 5, bottom: 5 }}
-      style={pressFeedback()}
+     
     >
       {selected ? (
         <View style={[styles.chip, styles.chipOn]}>{inner}</View>
@@ -46,7 +46,7 @@ export function Chip({
           {inner}
         </Glass>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -59,7 +59,7 @@ export function Toggle({ value, onChange, label }: { value: boolean; onChange: (
   }, [value, x]);
   const knob = useAnimatedStyle(() => ({ transform: [{ translateX: x.value * 20 }] }));
   return (
-    <Pressable
+    <PressableScale
       onPress={() => onChange(!value)}
       accessibilityRole="switch"
       accessibilityLabel={label}
@@ -69,7 +69,7 @@ export function Toggle({ value, onChange, label }: { value: boolean; onChange: (
       <View style={[styles.track, value && styles.trackOn]}>
         <Animated.View style={[styles.knob, knob]} />
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -90,10 +90,10 @@ export function Segmented<T extends string>({
         const on = opt.value === value;
         const Icon = opt.icon;
         return (
-          <Pressable
+          <PressableScale
             key={opt.value}
             onPress={() => onChange(opt.value)}
-            style={pressFeedback([styles.segItem, on && styles.segOn])}
+            style={[styles.segItem, on && styles.segOn]}
             accessibilityRole="radio"
             accessibilityState={{ selected: on }}
             accessibilityLabel={opt.label}
@@ -102,7 +102,7 @@ export function Segmented<T extends string>({
             <AppText variant="caption" color={on ? colors.text : colors.text2} weight="700" numberOfLines={1}>
               {opt.label}
             </AppText>
-          </Pressable>
+          </PressableScale>
         );
       })}
     </Glass>

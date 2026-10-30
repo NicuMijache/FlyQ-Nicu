@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import { ChevronLeft } from 'lucide-react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   Extrapolation,
   interpolate,
@@ -22,7 +22,7 @@ import { AppText } from './AppText';
 import { Button } from './Button';
 import { IconTile } from './Controls';
 import { Glass } from './Glass';
-import { pressFeedback } from './press';
+import { PressableScale } from './press';
 import { GlassBackground } from './GlassBackground';
 import { useHasSharedBackground, useSharedSky } from './SharedBackground';
 
@@ -186,7 +186,7 @@ export function ScreenHeader({
   return (
     <View style={styles.header}>
       {onBack && <RoundButton icon={ChevronLeft} label={t('common.back')} onPress={onBack} />}
-      <Pressable style={styles.headerText} onLongPress={onTitleLongPress} delayLongPress={600} disabled={!onTitleLongPress} accessibilityRole="header">
+      <PressableScale style={styles.headerText} onLongPress={onTitleLongPress} delayLongPress={600} disabled={!onTitleLongPress} accessibilityRole="header">
         <AppText variant={titleSize} weight={titleSize === 'headline' ? '700' : undefined} numberOfLines={2}>
           {title}
         </AppText>
@@ -195,7 +195,7 @@ export function ScreenHeader({
             {subtitle}
           </AppText>
         ) : null}
-      </Pressable>
+      </PressableScale>
       {right}
     </View>
   );
@@ -203,7 +203,7 @@ export function ScreenHeader({
 
 export function RoundButton({ icon: Icon, label, onPress, active }: { icon: LucideIcon; label: string; onPress?: () => void; active?: boolean }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4} style={pressFeedback()}>
+    <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}>
       {active ? (
         <View style={[styles.round, styles.roundActive]}>
           <Icon size={20} color={colors.onAccent} />
@@ -213,7 +213,7 @@ export function RoundButton({ icon: Icon, label, onPress, active }: { icon: Luci
           <Icon size={20} color={colors.text} />
         </Glass>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -258,9 +258,9 @@ export function ListRow({
     </View>
   );
   return onPress ? (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title} style={pressFeedback()}>
+    <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={title}>
       {body}
-    </Pressable>
+    </PressableScale>
   ) : (
     body
   );

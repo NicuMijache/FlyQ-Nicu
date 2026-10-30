@@ -1,11 +1,11 @@
 import { useNavigation } from '@react-navigation/native';
-import { Pressable } from 'react-native';
 import { useT } from '../i18n';
 import { formatLocalTime } from '../lib/time';
 import { flightData } from '../services';
 import { useActiveTicket } from '../store/tickets';
 import { useLayout } from '../theme/responsive';
 import { CompactFlightHeaderPill } from './CompactFlightHeaderPill';
+import { PressableScale } from './press';
 
 // Biletul în formă mică, fixat sus pe Călătorie, Hartă și Asistent: pastila cu ruta, zborul,
 // poarta și ora de plecare. Atingerea deschide boarding pass-ul complet.
@@ -31,12 +31,11 @@ export function TicketStrip() {
   });
 
   return (
-    <Pressable
+    <PressableScale
       onPress={() => navigation.navigate('Pass', { ticketId: ticket.id })}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={t('strip.hint')}
-      style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
     >
       <CompactFlightHeaderPill
         from={flight.from}
@@ -46,7 +45,7 @@ export function TicketStrip() {
         departure={departure}
         chevron
       />
-    </Pressable>
+    </PressableScale>
   );
 }
 

@@ -1,7 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import { ChevronRight, ClipboardPaste, Globe, Lock, Plane, ScanLine, Ticket, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { AppText } from '../components/AppText';
 import { Badge } from '../components/Badge';
@@ -18,6 +18,7 @@ import { useSettings } from '../store/settings';
 import { useLayout } from '../theme/responsive';
 import { colors, spacing } from '../theme/tokens';
 import { BrandLogo } from '../components/BrandLogo';
+import { PressableScale } from '../components/press';
 
 export function AddTicketScreen() {
   const t = useT();
@@ -93,7 +94,7 @@ function Option({
 }) {
   return (
     <Animated.View entering={FadeInDown.delay(60 * index).duration(380)}>
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}. ${hint}`} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+      <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}. ${hint}`}>
         <Glass radius={22} style={[styles.option, highlighted && styles.optionHl]}>
           <IconTile icon={icon} tone={highlighted ? 'accent' : tone} size={48} />
           <View style={styles.optionText}>
@@ -107,7 +108,7 @@ function Option({
           </View>
           <ChevronRight size={20} color={colors.text3} />
         </Glass>
-      </Pressable>
+      </PressableScale>
     </Animated.View>
   );
 }

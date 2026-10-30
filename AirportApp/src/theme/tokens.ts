@@ -168,6 +168,12 @@ export const type = {
 
 export const touchTarget = 48;
 
+// Mișcare: același „spring” la apăsare peste tot (strâns la apăsare, elastic la eliberare)
+export const motion = {
+  pressIn: { damping: 20, stiffness: 520, mass: 0.6 },
+  pressOut: { damping: 14, stiffness: 320, mass: 0.6 },
+} as const;
+
 /** Lățimile maxime ale conținutului pe tablete: coloană îngustă (formulare, bilet) și lată (zbor, chat) */
 export const layout = { columnNarrow: 560, columnWide: 760 } as const;
 

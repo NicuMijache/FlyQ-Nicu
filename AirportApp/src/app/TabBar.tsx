@@ -1,11 +1,11 @@
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Map, Plane, Route, Sparkles, User, type LucideIcon } from 'lucide-react-native';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '../components/AppText';
 import { Glass } from '../components/Glass';
 import { GlassBackground } from '../components/GlassBackground';
-import { pressFeedback } from '../components/press';
+import { PressableScale } from '../components/press';
 import { useT, type TranslationKey } from '../i18n';
 import { flightData } from '../services';
 import { useActiveTicket } from '../store/tickets';
@@ -51,10 +51,10 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
             const focused = state.index === index;
             const Icon = tab.icon;
             return (
-              <Pressable
+              <PressableScale
                 key={route.key}
                 onPress={() => go(route.key, route.name, focused)}
-                style={pressFeedback([styles.sideItem, focused && styles.sideItemOn])}
+                style={[styles.sideItem, focused && styles.sideItemOn]}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: focused }}
                 accessibilityLabel={t(tab.label)}
@@ -63,7 +63,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
                 <AppText variant="headline" weight="700" color={focused ? colors.onAccent : colors.text2}>
                   {t(tab.label)}
                 </AppText>
-              </Pressable>
+              </PressableScale>
             );
           })}
           {ticket && flight && origin && (
@@ -102,10 +102,10 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
           const focused = state.index === index;
           const Icon = tab.icon;
           return (
-            <Pressable
+            <PressableScale
               key={route.key}
               onPress={() => go(route.key, route.name, focused)}
-              style={pressFeedback([styles.tab, focused && styles.tabOn])}
+              style={[styles.tab, focused && styles.tabOn]}
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
               accessibilityLabel={t(tab.label)}
@@ -116,7 +116,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
                   {t(tab.label)}
                 </AppText>
               )}
-            </Pressable>
+            </PressableScale>
           );
         })}
       </Glass>

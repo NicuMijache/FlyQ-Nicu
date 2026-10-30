@@ -15,7 +15,7 @@ import {
   RotateCcw,
 } from 'lucide-react-native';
 import { memo, useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, ZoomIn } from 'react-native-reanimated';
 import { AppText } from '../components/AppText';
 import { Badge } from '../components/Badge';
@@ -24,7 +24,7 @@ import { IconTile, Toggle } from '../components/Controls';
 import { FlightGlobeMap } from '../components/FlightGlobeMap';
 import { Glass } from '../components/Glass';
 import { GradientFill } from '../components/GradientFill';
-import { pressFeedback } from '../components/press';
+import { PressableScale } from '../components/press';
 import { EmptyState, ListRow, Screen, ScrollScreen, ScreenHeader } from '../components/Layout';
 import { FlyQLoader } from '../components/brand/FlyQLoader';
 import { StatTile } from '../components/StatTile';
@@ -120,9 +120,9 @@ function DebugSourceLink() {
   const source = useFlightMode(state => state.position?.source);
   if (!source) return null;
   return (
-    <Pressable onPress={() => flightTracker.debug?.setSource(source === 'estimate' ? 'gps' : 'estimate')} accessibilityRole="button" style={pressFeedback(styles.debugLink)}>
+    <PressableScale onPress={() => flightTracker.debug?.setSource(source === 'estimate' ? 'gps' : 'estimate')} accessibilityRole="button" style={styles.debugLink}>
       <AppText variant="caption" color={colors.textMuted}>{t('flight.debugGps')}</AppText>
-    </Pressable>
+    </PressableScale>
   );
 }
 
