@@ -1,28 +1,38 @@
-// Tokenii din design/wireframes.html (paleta Alb-albastru, doar temă luminoasă).
+// Tokenii „Liquid Glass & Sky” (Antigravity/airport-app-glass-sketches/DESIGN_SYSTEM_SPEC.md), doar temă luminoasă.
 // Componentele citesc culorile doar de aici — nicio culoare scrisă direct în ecrane.
 
 export const colors = {
   bg: '#EEF3FF',
+  // Fundalul „Sky & Dawn”: cer sus, bandă de orizont lavandă și piersică, nori albi jos
+  skyTop: '#C7DBFF',
+  skyMid: '#D8E6FF',
+  horizonLav: '#F3E8FF',
+  horizonPeach: '#FFE8E5',
+  cloudWhite: '#F8FAFF',
   blob1: '#8DB6FF',
   blob2: '#C3B5FF',
   blob3: '#A8E6FF',
+  blob4: '#FFD6CC',
   // Fundalul „cer” din modul avion: aceleași roluri, pete mai saturate
   skyBg: '#DDE8FF',
   skyBlob1: '#6E9BFF',
   skyBlob2: '#A592FF',
   skyBlob3: '#7FD4FF',
 
-  text: '#0B1430',
-  text2: '#4A5677',
-  /** Doar pentru iconițe și chevron-uri (3.27:1); pentru text folosește textMuted */
-  text3: '#7A86A6',
-  /** Text estompat: placeholder, note mici (4.76:1, trece WCAG AA) */
-  textMuted: '#606B8A',
+  text: '#0F172A',
+  text2: '#334155',
+  /** Doar pentru iconițe și chevron-uri; pentru text folosește textMuted */
+  text3: '#94A3B8',
+  /** Text estompat: etichete, ore, note mici (4.76:1 pe alb, trece WCAG AA) */
+  textMuted: '#64748B',
 
   accent: '#2E5BFF',
   accentText: '#2448D8',
   onAccent: '#FFFFFF',
   accentSoft: 'rgba(46,91,255,0.12)',
+  // Gradientul „Arc” al butoanelor principale și al bulelor utilizatorului: albastru → indigo → violet
+  accentIndigo: '#6366F1',
+  accentViolet: '#8B5CF6',
 
   success: '#0E9F6E',
   successSoft: '#DDF5EC',
@@ -34,13 +44,19 @@ export const colors = {
   warningText: '#9E5A00',
   danger: '#D93636',
   dangerSoft: '#FDE3E3',
+  dangerLine: 'rgba(220,38,38,0.22)',
 
   // Fără blur real, sticla e puțin mai opacă decât în schițe ca textul să rămână lizibil
   glassFrosted: 'rgba(255,255,255,0.64)',
-  glassStrong: 'rgba(255,255,255,0.84)',
+  glassStrong: 'rgba(255,255,255,0.80)',
+  glassSub: 'rgba(255,255,255,0.45)',
+  glassSubBorder: 'rgba(255,255,255,0.70)',
   /** Sticlă aproape opacă, pentru banda care plutește peste conținutul derulat */
   glassSolid: 'rgba(255,255,255,0.96)',
   glassBorder: 'rgba(255,255,255,0.9)',
+  // Contur specular: lumina vine de sus-stânga, deci marginile de jos-dreapta sunt mai slabe
+  glassEdgeLit: 'rgba(255,255,255,0.92)',
+  glassEdgeShade: 'rgba(255,255,255,0.35)',
   sheen: 'rgba(255,255,255,0.22)',
   surfaceOpaque: '#FFFFFF',
   opaqueBorder: '#D3DCEE',
@@ -82,24 +98,31 @@ export const colors = {
   brandSky: '#5B9BFF',
   brandPlane: '#3368FF',
   /** Umbre pentru boxShadow: doar pe elementele care plutesc (bara de tab-uri, sheet, comutator) */
-  shadowFloat: 'rgba(30,50,120,0.16)',
+  shadowFloat: 'rgba(27,47,143,0.15)',
+  /** Umbra colorată a cardurilor de sticlă și a butoanelor cu gradient */
+  shadowCard: 'rgba(46,91,255,0.10)',
+  shadowHero: 'rgba(46,91,255,0.18)',
+  shadowGlow: 'rgba(99,102,241,0.35)',
   shadowKnob: 'rgba(30,50,120,0.25)',
 } as const;
 
+/** Gradientul „Arc” (albastru → indigo → violet) al butoanelor principale */
+export const ctaGradient = [colors.accent, colors.accentIndigo, colors.accentViolet] as const;
+
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
-export const radii = { sm: 10, md: 14, lg: 20, xl: 26, pill: 999 } as const;
+export const radii = { sm: 10, md: 14, lg: 20, xl: 28, hero: 32, pill: 999 } as const;
 
-// Scara de tipografie: 7 trepte și doar două greutăți (400 și 700). Valorile sunt pentru telefon
+// Scara de tipografie: 7 trepte; 400 pentru text, 700 pentru titluri, 800 doar pentru cifrele mari. Valorile sunt pentru telefon
 // (Regular); `typeFor()` le micșorează pe Compact și mărește titlul pe tabletă.
 export const type = {
-  display: { fontSize: 52, fontWeight: '700', letterSpacing: -1.8 },
-  countdown: { fontSize: 36, fontWeight: '700', letterSpacing: -1.2 },
+  display: { fontSize: 52, fontWeight: '800', letterSpacing: -1.8 },
+  countdown: { fontSize: 44, fontWeight: '800', letterSpacing: -1.4 },
   title: { fontSize: 24, fontWeight: '700', letterSpacing: -0.6 },
-  headline: { fontSize: 16, fontWeight: '700' },
+  headline: { fontSize: 17, fontWeight: '700', letterSpacing: -0.3 },
   body: { fontSize: 15, fontWeight: '400' },
   caption: { fontSize: 13, fontWeight: '400' },
-  label: { fontSize: 11, fontWeight: '700', letterSpacing: 0.9, textTransform: 'uppercase' },
+  label: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' },
 } as const;
 
 export const touchTarget = 48;

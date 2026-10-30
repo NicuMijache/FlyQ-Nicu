@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, radii, spacing, touchTarget } from '../theme/tokens';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { colors, ctaGradient, radii, spacing, touchTarget } from '../theme/tokens';
 import { AppText } from './AppText';
 import { Glass } from './Glass';
 
@@ -39,6 +40,17 @@ export function Button({ label, onPress, icon: Icon, variant = 'primary', size =
     >
       {variant === 'primary' ? (
         <View style={[styles.base, styles.primary, { minHeight: height, borderRadius: height / 2 }]}>
+          {/* Gradientul „Arc” umple butonul; SVG-ul e decupat de colțurile rotunjite */}
+          <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none">
+            <Defs>
+              <LinearGradient id="cta" x1="0" y1="0" x2="1" y2="1">
+                {ctaGradient.map((c, i) => (
+                  <Stop key={c} offset={i / (ctaGradient.length - 1)} stopColor={c} />
+                ))}
+              </LinearGradient>
+            </Defs>
+            <Rect width="100%" height="100%" fill="url(#cta)" />
+          </Svg>
           {content}
         </View>
       ) : (
@@ -53,8 +65,8 @@ export function Button({ label, onPress, icon: Icon, variant = 'primary', size =
 const styles = StyleSheet.create({
   base: { borderCurve: 'continuous', justifyContent: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
-  // Fără „glow” albastru: butonul plin se distinge prin culoare, nu prin strălucire
-  primary: { backgroundColor: colors.accent, overflow: 'hidden', borderCurve: 'continuous' },
-  dangerBorder: { borderColor: colors.danger, borderRadius: radii.pill },
+  // Butonul principal: gradient albastru → violet cu o strălucire indigo dedesubt
+  primary: { backgroundColor: colors.accent, overflow: 'hidden', borderCurve: 'continuous', boxShadow: `0 6px 16px ${colors.shadowGlow}` },
+  dangerBorder: { backgroundColor: colors.dangerSoft, borderColor: colors.dangerLine, borderRadius: radii.pill },
   smallText: { fontSize: 15 },
 });

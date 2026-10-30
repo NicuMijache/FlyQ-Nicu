@@ -12,15 +12,15 @@ export function sizeClassFor(width: number): SizeClass {
   return 'expanded';
 }
 
-// Pe ecrane mici totul se strânge puțin; pe tabletă doar titlul crește (20–24 pt pe telefon, 28 pe tabletă)
+// Pe ecrane mici totul se strânge puțin; pe tabletă cresc titlul și cifrele mari (DESIGN_SYSTEM_SPEC §3)
 const compactScale: Partial<Record<keyof typeof type, number>> = {
   display: 42,
-  countdown: 28,
+  countdown: 36,
   title: 22,
-  headline: 15,
+  headline: 16,
   body: 14,
 };
-const tabletScale: Partial<Record<keyof typeof type, number>> = { title: 28 };
+const tabletScale: Partial<Record<keyof typeof type, number>> = { display: 56, countdown: 48, title: 28 };
 
 export type TypeScale = {
   [K in keyof typeof type]: Omit<(typeof type)[K], 'fontSize'> & { fontSize: number };

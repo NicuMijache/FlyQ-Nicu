@@ -23,13 +23,15 @@ describe('typeFor', () => {
     expect(typeFor('expanded').title.fontSize).toBe(28);
   });
 
-  it('pe tabletă doar titlul se schimbă', () => {
-    expect(typeFor('expanded').countdown.fontSize).toBe(36);
+  it('pe tabletă cresc titlul și cifrele mari, textul rămâne la fel', () => {
+    expect(typeFor('expanded').countdown.fontSize).toBe(48);
+    expect(typeFor('regular').countdown.fontSize).toBe(44);
     expect(typeFor('expanded').body.fontSize).toBe(15);
   });
 
-  it('folosește doar două greutăți de font', () => {
+  it('folosește 400 pentru text, 700 pentru titluri și 800 doar pentru cifrele mari', () => {
     const weights = new Set(Object.values(typeFor('regular')).map(v => v.fontWeight));
-    expect([...weights].sort()).toEqual(['400', '700']);
+    expect([...weights].sort()).toEqual(['400', '700', '800']);
+    expect(typeFor('regular').countdown.fontWeight).toBe('800');
   });
 });

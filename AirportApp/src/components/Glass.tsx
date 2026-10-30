@@ -29,7 +29,8 @@ export function useGlassLevel(): GlassLevel {
   return reduce || systemReduce ? 'opaque' : 'glass';
 }
 
-// Sticlă „frosted”: alb translucid + contur luminos + reflex sus. Blur-ul real nu e folosit
+// Sticlă „frosted”: alb translucid + contur specular (luminos sus-stânga, stins jos-dreapta) + reflex sus
+// + umbră colorată albastră. Blur-ul real nu e folosit
 // (biblioteca de blur nu e compatibilă cu RN 0.88), dar petele din fundal se văd prin suprafață.
 export function Glass({ children, tone = 'normal', radius = radii.xl, style, floating, ...rest }: Props) {
   const level = useGlassLevel();
@@ -61,6 +62,8 @@ export function Glass({ children, tone = 'normal', radius = radii.xl, style, flo
           </Svg>
         </View>
       )}
+      {/* Linia de luciu de 1 px din interiorul marginii de sus */}
+      {level !== 'opaque' && <View pointerEvents="none" style={styles.gloss} />}
       {children}
     </View>
   );
@@ -68,13 +71,17 @@ export function Glass({ children, tone = 'normal', radius = radii.xl, style, flo
 
 const styles = StyleSheet.create({
   base: {
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
+    borderWidth: 1.5,
+    borderTopColor: colors.glassEdgeLit,
+    borderLeftColor: colors.glassEdgeLit,
+    borderBottomColor: colors.glassEdgeShade,
+    borderRightColor: colors.glassEdgeShade,
     // Colțuri continue (squircle) pe iOS; boxShadow nu e tăiat de overflow, deci putem tăia conținutul
     borderCurve: 'continuous',
     overflow: 'hidden',
   },
   opaqueBorder: { borderColor: colors.opaqueBorder },
+  gloss: { position: 'absolute', top: 0, left: 14, right: 14, height: 1, backgroundColor: colors.glassEdgeLit },
   sheen: {
     position: 'absolute',
     left: 0,
@@ -83,8 +90,7 @@ const styles = StyleSheet.create({
     height: 56,
     overflow: 'hidden',
   },
-  // Cardurile obișnuite se separă doar prin contur (o singură metodă, nu contur și umbră)
-  resting: {},
-  // Elementele care plutesc (bara de tab-uri, sheet-ul, banda cu biletul) au o umbră moale
-  floating: { boxShadow: `0 8px 24px ${colors.shadowFloat}` },
+  // Cardurile au o umbră albastră difuză; elementele care plutesc (tab bar, sheet, banda cu biletul) una mai adâncă
+  resting: { boxShadow: `0 8px 20px ${colors.shadowCard}` },
+  floating: { boxShadow: `0 12px 28px ${colors.shadowFloat}` },
 });
