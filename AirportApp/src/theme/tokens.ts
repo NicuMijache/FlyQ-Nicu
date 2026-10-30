@@ -4,11 +4,17 @@
 export const colors = {
   bg: '#EEF3FF',
   // Fundalul „Sky & Dawn”: cer sus, bandă de orizont lavandă și piersică, nori albi jos
-  skyTop: '#C7DBFF',
-  skyMid: '#D8E6FF',
-  horizonLav: '#F3E8FF',
-  horizonPeach: '#FFE8E5',
-  cloudWhite: '#F8FAFF',
+  skyTop: '#AFC6FF',
+  skyMid: '#C9D6FF',
+  horizonLav: '#E4D9FF',
+  horizonPeach: '#FFDCD2',
+  cloudWhite: '#FFF3EE',
+  // Soarele care răsare la orizont
+  sunCore: '#FFF4E0',
+  sunGlow: '#FFC9B0',
+  // Aripa avionului din ilustrațiile cardurilor
+  wingLight: '#F4F6FB',
+  wingShade: '#A9B4CF',
   blob1: '#8DB6FF',
   blob2: '#C3B5FF',
   blob3: '#A8E6FF',
@@ -51,9 +57,9 @@ export const colors = {
   dangerSoft: '#FDE3E3',
   dangerLine: 'rgba(220,38,38,0.22)',
 
-  // Fără blur real, sticla e puțin mai opacă decât în schițe ca textul să rămână lizibil
-  glassFrosted: 'rgba(255,255,255,0.64)',
-  glassStrong: 'rgba(255,255,255,0.80)',
+  // Sticlă translucidă: norii și culorile cerului se văd prin carduri (textul e închis, deci rămâne lizibil)
+  glassFrosted: 'rgba(255,255,255,0.50)',
+  glassStrong: 'rgba(255,255,255,0.64)',
   /** Bara de tab-uri e opacă: pe Android, sticla translucidă lasă să se vadă conținutul derulat pe sub ea */
   glassBar: '#FBFCFF',
   glassSub: 'rgba(255,255,255,0.45)',

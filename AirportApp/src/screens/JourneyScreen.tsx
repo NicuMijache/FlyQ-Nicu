@@ -24,6 +24,7 @@ import { Glass } from '../components/Glass';
 import { EmptyState, Screen, ScrollScreen, ScreenHeader } from '../components/Layout';
 import { TicketStrip } from '../components/TicketStrip';
 import { MapPanel } from '../components/map/MapPanel';
+import { SkyArt } from '../components/SkyArt';
 import { StepItem } from '../components/StepItem';
 import { useLanguage, useT, type TranslationKey } from '../i18n';
 import { buildSteps, remainingWalkMin, stepStates, URGENT_GATE_MIN, type JourneyStep, type PrepKey, type StepState } from '../lib/journey';
@@ -220,6 +221,7 @@ function HeroCountdown({ flight, from, seat, now, walkMin }: { flight: Flight; f
       accessibilityLiveRegion={urgent ? 'polite' : 'none'}
       accessibilityLabel={closed ? label : `${label} ${formatDuration(minutes, language)}. ${t('journey.gate')} ${flight.gate}`}
     >
+      {!urgent && !closed && <SkyArt />}
       <View style={styles.heroTop}>
         <AppText variant="label" color={urgent || closed ? colors.danger : colors.textMuted}>
           {label}
