@@ -85,6 +85,8 @@ export const ro = {
 
   'journey.title': 'Călătorie',
   'journey.gateClosesIn': 'Poarta se închide în',
+  'journey.untilBoarding': 'Până la îmbarcare',
+  'journey.gateCloseAt': 'Poarta se închide la {time}',
   'journey.gateClosesAt': 'la {time} · îmbarcare {boarding}',
   'journey.gateClosed': 'Poarta s-a închis',
   'journey.hurry': 'Grăbește-te: mai ai ~{walk} min de mers',

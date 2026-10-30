@@ -125,7 +125,8 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
 }
 
 const styles = StyleSheet.create({
-  floatWrap: { position: 'absolute', alignItems: 'center' },
+  // Deasupra cardurilor derulate: umbrele lor (boxShadow) le-ar putea desena peste bară pe Android
+  floatWrap: { position: 'absolute', alignItems: 'center', zIndex: 10, elevation: 12 },
   bar: { backgroundColor: colors.glassBar, height: TAB_BAR_HEIGHT, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 6, alignSelf: 'stretch' },
   barCentered: { alignSelf: 'center', width: 480 },
   tab: { flex: 1, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', gap: 2 },

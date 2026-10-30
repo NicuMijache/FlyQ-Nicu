@@ -85,6 +85,8 @@ export const en: Record<TranslationKey, string> = {
 
   'journey.title': 'Journey',
   'journey.gateClosesIn': 'Gate closes in',
+  'journey.untilBoarding': 'Until boarding',
+  'journey.gateCloseAt': 'Gate closes at {time}',
   'journey.gateClosesAt': 'at {time} · boarding {boarding}',
   'journey.gateClosed': 'The gate has closed',
   'journey.hurry': "Hurry: it’s about {walk} min on foot",

@@ -15,7 +15,6 @@ import {
   Building2,
   type LucideIcon,
 } from 'lucide-react-native';
-import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { AppText } from '../components/AppText';
@@ -33,7 +32,7 @@ import { useNow } from '../lib/useNow';
 import { flightData } from '../services';
 import { useActiveTicket, useTickets } from '../store/tickets';
 import { useLayout } from '../theme/responsive';
-import { colors, spacing } from '../theme/tokens';
+import { colors, radii, spacing } from '../theme/tokens';
 import type { Airport, Flight } from '../types';
 
 const STEP_ICONS: Record<JourneyStep['id'], LucideIcon> = {
@@ -89,9 +88,7 @@ export function JourneyScreen() {
 
   const timeline = (
     <>
-      <GateBanner flight={flight} from={from} now={now} walkMin={remainingWalkMin(steps, states)}>
-        {sideNav ? <GateNumber gate={flight.gate} /> : null}
-      </GateBanner>
+      <HeroCountdown flight={flight} from={from} seat={ticket.pass.seat} now={now} walkMin={remainingWalkMin(steps, states)} />
       <Glass style={styles.timeline}>
         {steps.map((step, i) => (
           <StepItem
@@ -197,50 +194,70 @@ function StepRight({ state, step, flight, from }: { state: StepState; step: Jour
   return null;
 }
 
-/** Timpul până la închiderea porții; sub 30 de minute bannerul devine roșu. */
-// Bannerul primește poarta ca element copil, doar când banda cu biletul nu e afișată (tabletă landscape)
-function GateBanner({ flight, from, now, walkMin, children }: { flight: Flight; from: Airport; now: Date; walkMin: number; children?: ReactNode }) {
+/**
+ * Cardul principal: minutele până la îmbarcare (aceeași cifră ca în Asistent), apoi locul, poarta și ora
+ * îmbarcării pe o sub-placă de sticlă. După îmbarcare numără până la închiderea porții; sub 30 de minute
+ * până la închidere cardul devine roșu.
+ */
+function HeroCountdown({ flight, from, seat, now, walkMin }: { flight: Flight; from: Airport; seat: string; now: Date; walkMin: number }) {
   const t = useT();
   const language = useLanguage();
   const { type } = useLayout();
-  const minutes = minutesBetween(now, flight.gateCloseUtc);
-  const closed = minutes <= 0;
-  const urgent = !closed && minutes < URGENT_GATE_MIN;
+  const toBoarding = minutesBetween(now, flight.boardingUtc);
+  const toGateClose = minutesBetween(now, flight.gateCloseUtc);
+  const closed = toGateClose <= 0;
+  const urgent = !closed && toGateClose < URGENT_GATE_MIN;
+  const minutes = Math.max(0, Math.round(toBoarding > 0 ? toBoarding : toGateClose));
+  const label = closed ? t('journey.gateClosed') : toBoarding > 0 ? t('journey.untilBoarding') : t('journey.gateClosesIn');
   const tone = closed || urgent ? colors.danger : colors.text;
+  const gateCloseAt = formatLocalTime(flight.gateCloseUtc, from.utcOffsetMin);
   return (
     <Glass
-      style={[styles.banner, (urgent || closed) && styles.bannerUrgent]}
+      tone="strong"
+      radius={radii.hero}
+      style={[styles.hero, (urgent || closed) && styles.heroUrgent]}
       accessible
       accessibilityLiveRegion={urgent ? 'polite' : 'none'}
-      accessibilityLabel={closed ? t('journey.gateClosed') : `${t('journey.gateClosesIn')} ${formatDuration(minutes, language)}. ${t('journey.gate')} ${flight.gate}`}
+      accessibilityLabel={closed ? label : `${label} ${formatDuration(minutes, language)}. ${t('journey.gate')} ${flight.gate}`}
     >
-      <View style={styles.flex}>
-        <AppText variant="label" color={urgent || closed ? colors.danger : colors.text2}>
-          {closed ? t('journey.gateClosed') : t('journey.gateClosesIn')}
+      <View style={styles.heroTop}>
+        <AppText variant="label" color={urgent || closed ? colors.danger : colors.textMuted}>
+          {label}
         </AppText>
-        {!closed && (
-          <AppText variant="countdown" color={tone} tabular numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: type.countdown.fontSize }}>
-            {formatDuration(minutes, language)}
-          </AppText>
-        )}
-        <AppText variant="caption" color={urgent ? colors.text : colors.text2}>
-          {urgent
-            ? t('journey.hurry', { walk: walkMin })
-            : t('journey.gateClosesAt', { time: formatLocalTime(flight.gateCloseUtc, from.utcOffsetMin), boarding: formatLocalTime(flight.boardingUtc, from.utcOffsetMin) })}
-        </AppText>
+        {!closed && <Badge label={t('journey.gateCloseAt', { time: gateCloseAt })} tone={urgent ? 'danger' : 'accent'} />}
       </View>
-      {children}
+      {!closed && (
+        <View style={styles.heroNumber}>
+          <AppText variant="countdown" color={tone} tabular style={{ fontSize: type.countdown.fontSize, lineHeight: type.countdown.fontSize * 1.1 }}>
+            {minutes}
+          </AppText>
+          <AppText variant="title" color={urgent ? colors.danger : colors.text2}>
+            {t('common.min')}
+          </AppText>
+        </View>
+      )}
+      {urgent && (
+        <AppText variant="caption" color={colors.text}>
+          {t('journey.hurry', { walk: walkMin })}
+        </AppText>
+      )}
+      <View style={styles.heroStrip}>
+        <HeroMetric label={t('pass.seat')} value={seat} />
+        <View style={styles.vline} />
+        <HeroMetric label={t('journey.gate')} value={flight.gate} accent />
+        <View style={styles.vline} />
+        <HeroMetric label={t('pass.boarding')} value={formatLocalTime(flight.boardingUtc, from.utcOffsetMin)} />
+      </View>
     </Glass>
   );
 }
 
-function GateNumber({ gate }: { gate: string }) {
-  const t = useT();
+function HeroMetric({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
-    <View style={styles.gate}>
-      <AppText variant="label">{t('journey.gate')}</AppText>
-      <AppText variant="countdown" color={colors.accentText}>
-        {gate}
+    <View style={styles.heroMetric}>
+      <AppText variant="label">{label}</AppText>
+      <AppText variant="headline" color={accent ? colors.accentText : colors.text} tabular numberOfLines={1}>
+        {value}
       </AppText>
     </View>
   );
@@ -248,9 +265,22 @@ function GateNumber({ gate }: { gate: string }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingHorizontal: spacing.lg, paddingVertical: spacing.lg },
-  bannerUrgent: { backgroundColor: colors.dangerGlass, borderColor: colors.danger, borderWidth: 1.5 },
-  gate: { alignItems: 'center', paddingLeft: spacing.lg, borderLeftWidth: 1, borderLeftColor: colors.line },
+  hero: { padding: spacing.lg, gap: spacing.sm, boxShadow: `0 16px 36px ${colors.shadowHero}` },
+  heroUrgent: { backgroundColor: colors.dangerGlass, borderColor: colors.danger, borderWidth: 1.5 },
+  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, flexWrap: 'wrap' },
+  heroNumber: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
+  heroStrip: {
+    flexDirection: 'row',
+    marginTop: spacing.xs,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    borderColor: colors.glassSubBorder,
+    backgroundColor: colors.glassSub,
+  },
+  heroMetric: { flex: 1, alignItems: 'center', gap: 2 },
+  vline: { width: 1, alignSelf: 'stretch', backgroundColor: colors.lineVertical },
   timeline: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xs },
   prep: { marginTop: spacing.sm, padding: spacing.md, borderRadius: 18, backgroundColor: colors.tilePlain, gap: 7 },
   prepRow: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },

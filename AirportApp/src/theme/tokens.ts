@@ -37,6 +37,7 @@ export const colors = {
 
   success: '#0E9F6E',
   successSoft: '#DDF5EC',
+  successGlow: 'rgba(16,185,129,0.30)',
   /** Verde pentru text pe fundal moale (4.67:1) */
   successText: '#0A7A55',
   warning: '#B86A00',
@@ -51,7 +52,7 @@ export const colors = {
   glassFrosted: 'rgba(255,255,255,0.64)',
   glassStrong: 'rgba(255,255,255,0.80)',
   /** Bara de tab-uri: conținutul derulat trece pe sub ea, deci e mai opacă decât cardurile */
-  glassBar: 'rgba(255,255,255,0.97)',
+  glassBar: 'rgba(255,255,255,0.94)',
   glassSub: 'rgba(255,255,255,0.45)',
   glassSubBorder: 'rgba(255,255,255,0.70)',
   /** Sticlă aproape opacă, pentru banda care plutește peste conținutul derulat */
