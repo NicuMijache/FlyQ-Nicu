@@ -2,6 +2,91 @@
 
 Turul complet al aplicației FlyQ în **2:00** (+ 2 s end card), în stilul „de la schiță la sticlă”: fiecare capitol începe ca desen de caiet și devine ecranul real, Liquid Glass. Totul e o pagină HTML animată de un singur `gsap.timeline()`, randată cadru cu cadru (determinist) prin Chrome-ul instalat și codată cu ffmpeg.
 
+## Pentru un coleg nou: cum continui în Claude Code
+
+Pașii de mai jos sunt pentru Windows (proiectul a fost făcut și testat pe Windows 11).
+
+### 1. Accesul și instalările (o singură dată)
+
+1. Acceptă invitația pe GitHub la repo-ul `NicuMijache/FlyQ-Nicu` (e privat; fără invitație vezi 404).
+2. Instalează, dacă nu le ai:
+   - **Git**: https://git-scm.com
+   - **Node.js 22 sau mai nou** (randatorul folosește WebSocket-ul inclus în Node). Verifică cu `node -v`.
+   - **Google Chrome** (sau Edge). Randarea se face prin el, fără Playwright.
+   - **Claude Code** (aplicația desktop sau CLI-ul `claude`).
+
+### 2. Ia proiectul
+
+```bash
+git clone https://github.com/NicuMijache/FlyQ-Nicu.git
+cd FlyQ-Nicu
+git checkout video-prezentare
+cd video-prezentare
+```
+
+Nu e nevoie de `npm install`: GSAP e deja în `src/vendor`, fonturile în `assets/fonts`, capturile pregătite în `assets/web`.
+
+### 3. Pune ffmpeg (nu e în git, are ~100 MB)
+
+În PowerShell, din folderul `video-prezentare`:
+
+```powershell
+$z = "$env:TEMP\ffmpeg.zip"
+Invoke-WebRequest https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip -OutFile $z
+(Invoke-WebRequest https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip.sha256 -UseBasicParsing).Content.Trim()
+(Get-FileHash $z -Algorithm SHA256).Hash.ToLower()   # trebuie să fie identic cu rândul de mai sus
+Expand-Archive $z "$env:TEMP\ffmpeg-x" -Force
+New-Item -ItemType Directory -Force tools | Out-Null
+Move-Item (Get-ChildItem "$env:TEMP\ffmpeg-x" -Directory | Select-Object -First 1).FullName tools\ffmpeg
+tools\ffmpeg\bin\ffmpeg.exe -version
+```
+
+La final trebuie să existe `tools/ffmpeg/bin/ffmpeg.exe`.
+
+### 4. Verifică că totul merge
+
+```bash
+node render/render.js --stills 0,64.6,121.9
+node render/sheet.js
+```
+
+Deschide `out/stills/_sheet.png`: trebuie să vezi caietul cu ceasul, globul și logo-ul final. Apoi randează tot filmul (~10 min):
+
+```bash
+node render/film.js
+```
+
+### 5. Deschide Claude Code în folderul `video-prezentare`
+
+Pornește Claude Code cu folderul `FlyQ-Nicu/video-prezentare` (în aplicația desktop: alegi folderul; în terminal: `cd video-prezentare` și apoi `claude`). Fișierul [CLAUDE.md](CLAUDE.md) se încarcă singur și îi explică lui Claude cum e construit proiectul, ce reguli are și cum se re-randează.
+
+Exemple de cereri:
+
+- „În capitolul Zbor (`src/scenes/s5-zbor.js`) schimbă cuvântul «Offline.» în «Fără internet.», re-randează doar capitolul și arată-mi 3 cadre-cheie.”
+- „Fă eticheta de mână din Flo mai mare și mut-o mai sus; verifică pe cadre înainte de randare.”
+- „Adaugă o subtitrare nouă în `src/subs.js` la 1:05 și refă subtitrările .srt/.vtt.”
+
+### 6. Bucla de lucru
+
+1. `git pull` înainte să începi.
+2. Modifici (tu sau Claude) fișierul capitolului din `src/scenes/`.
+3. Verifici pe cadre: `node render/render.js --stills <timpi>` și `node render/sheet.js`, sau live: `node render/serve.js` → http://localhost:5177/src/index.html?play.
+4. Re-randezi doar capitolul schimbat: `node render/film.js --chapter <id>` (~3 min, refăcând și filmul final, teaserul și hook-ul). Pentru 9:16: `node render/vertical.js`.
+5. `git add` + `git commit` (mesaje în română) + `git push`. Videourile din `out/` nu se comit: le trimiteți separat (Drive / WeTransfer).
+
+Ca să nu vă suprapuneți: fiecare lucrează pe alt capitol (alt fișier din `src/scenes/`) și anunțați-vă înainte să schimbați `src/kit.js`, `src/master.js` sau `src/subs.js`, care sunt comune.
+
+### 7. Capturi noi din aplicație (doar dacă e nevoie)
+
+Ecranele din video sunt în `assets/web` (în git). Pentru capturi noi îți trebuie emulatorul Android cu aplicația pornită (`porneste-aplicatia.bat` din rădăcina repo-ului), apoi:
+
+```bash
+node render/adb.js tap Profil , wait 1500 , shot nume-captura
+node render/prep-screens.js
+```
+
+Capturile brute (PNG) rămân doar local (`assets/screens`, ignorat de git); în video se folosesc cele din `assets/web`.
+
 ## Livrabile (`out/`)
 
 | Fișier | Ce e |
