@@ -22,10 +22,16 @@
   ];
   const END_CARD = 2; // end card fără voce după cele 120 s
 
+  // img.decode() poate aștepta la nesfârșit într-o pagină din fundal: limită de 4 s (imaginile sunt oricum încărcate)
+  const decodeAll = () => Promise.race([
+    Promise.all([...document.images].map(img => (img.decode ? img.decode().catch(() => null) : null))),
+    new Promise(r => setTimeout(r, 4000)),
+  ]);
+
   async function waitAssets() {
     await Promise.all([...document.fonts].map(f => f.load().catch(() => null)));
     await document.fonts.ready;
-    await Promise.all([...document.images].map(img => (img.decode ? img.decode().catch(() => null) : null)));
+    await decodeAll();
   }
 
   async function boot() {
@@ -60,7 +66,7 @@
     };
     FQ.master = master;
     // Imaginile adăugate de scene trebuie decodate înainte de primul cadru
-    await Promise.all([...document.images].map(img => (img.decode ? img.decode().catch(() => null) : null)));
+    await decodeAll();
     window.__seek(0);
     window.__ready = true;
     preview();

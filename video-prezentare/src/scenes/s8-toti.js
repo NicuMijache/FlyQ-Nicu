@@ -55,18 +55,18 @@
 
       // --- Lightning round: 2 grile × 6, fiecare cu etichetă de mână și bifă ---
       const grids = [
-        [['scan', 282, 2160, 'lanternă'], ['paste-ok', 860, 770, 'contor 60 / 60'], ['add', 900, 230, 'schimbă limba'],
-          ['journey-top-fresh', 540, 260, 'pastila se estompează'], ['profile-mid', 600, 520, 'reminder mod avion'], ['profile-a11y-on', 600, 1010, 'rute fără scări (lift)']],
-        [['flight-bottom-est', 540, 1960, 'demo: GPS / estimare'], ['profile-demo', 540, 1700, 'reia animația de pornire'], ['splash-real', 540, 1180, 'animația de pornire'],
-          ['add', 540, 2210, 'biletul rămâne pe telefon'], ['profile-top', 540, 1000, 'bilete salvate'], ['pass-added', 800, 1300, 'PNR mascat · K7••2M']],
+        [['scan', 282, 2160, 'lanternă'], ['paste-ok', 905, 770, 'contor 60 / 60'], ['add', 900, 230, 'schimbă limba'],
+          ['journey-top-fresh', 540, 260, 'pastila se estompează'], ['profile-mid', 600, 520, 'reminder mod avion'], ['profile-a11y-on', 600, 1010, 'fără scări (lift)']],
+        [['flight-bottom-est', 540, 1960, 'demo: GPS / estimare'], ['profile-demo', 540, 1700, 'reia pornirea'], ['splash-real', 540, 1180, 'pornirea'],
+          ['add', 540, 2210, 'biletul rămâne local'], ['profile-top', 540, 1000, 'bilete salvate'], ['pass-added', 800, 1300, 'PNR mascat']],
       ];
-      const TW = 330, TH = 300, GX = 760, GY = 150;
+      const TW = 330, TH = 300, GX = 760, GY = 150, Z = 0.95; // Z: cât de mărită e captura în plăcuță
       grids.forEach((grid, gi) => {
         const g0 = T + 4.5 + gi * 2.0;
         grid.forEach(([img, x, y, text], i) => {
           const col = i % 3, row = Math.floor(i / 3);
           const left = GX + col * (TW + 26), top = GY + row * (TH + 110);
-          const tile = FQ.div('abs', front, null, { left: left + 'px', top: top + 'px', width: TW + 'px', height: TH + 'px', borderRadius: '30px', overflow: 'hidden', border: '3px solid rgba(255,255,255,.9)', boxShadow: '0 18px 40px rgba(46,91,255,.18)', background: `url(../assets/web/${img}.jpg)`, backgroundSize: `${1080 * 0.62}px auto`, backgroundPosition: `${-(Math.min(Math.max(x * 0.62 - TW / 2, 0), 1080 * 0.62 - TW))}px ${-(Math.min(Math.max(y * 0.62 - TH / 2, 0), 2400 * 0.62 - TH))}px`, opacity: 0 });
+          const tile = FQ.div('abs', front, null, { left: left + 'px', top: top + 'px', width: TW + 'px', height: TH + 'px', borderRadius: '30px', overflow: 'hidden', border: '3px solid rgba(255,255,255,.9)', boxShadow: '0 18px 40px rgba(46,91,255,.18)', background: `url(../assets/web/${img}.jpg)`, backgroundSize: `${1080 * Z}px auto`, backgroundPosition: `${-(Math.min(Math.max(x * Z - TW / 2, 0), 1080 * Z - TW))}px ${-(Math.min(Math.max(y * Z - TH / 2, 0), 2400 * Z - TH))}px`, opacity: 0 });
           const at = g0 + i * 0.07;
           tl.fromTo(tile, { opacity: 0, scale: 0.8, rotation: (i % 2 ? 2 : -2) }, { opacity: 1, scale: 1, rotation: 0, duration: 0.35, ease: 'back.out(1.6)', immediateRender: false }, at);
           const lb = FQ.label(front, tl, at + 0.25, text, left + 46, top + TH + 18, { size: 30, rot: 0 });

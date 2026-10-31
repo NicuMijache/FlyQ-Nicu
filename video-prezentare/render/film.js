@@ -4,6 +4,7 @@
 //   node render/film.js                       # tot: sunet, 9 capitole, filmul final, teaser, hook, subtitrări
 //   node render/film.js --chapter s5-zbor     # doar un capitol (+ reasamblare)
 //   node render/film.js --assemble            # doar lipirea + decupajele (după ce ai re-randat ceva)
+//   node render/film.js --from-chapter s4-harta  # reia de la un capitol (după o întrerupere)
 //   --scale 2                                 # 4K (FlyQ-tur-complet-4k.mp4)
 const { spawnSync } = require('child_process');
 const fs = require('fs');
@@ -44,16 +45,26 @@ async function renderChapter(c, workers = 4) {
   const t0 = Date.now();
   const { proc, port } = await launch();
   try {
-    const pages = [];
-    for (let i = 0; i < workers; i++) pages.push(await openPage(port, SCALE));
     let next = 0;
-    await Promise.all(pages.map(async cdp => {
+    const opened = [];
+    for (let w = 0; w < workers; w++) opened.push(await openPage(port, SCALE)); // pe rând, nu în paralel
+    await Promise.all(opened.map(async first => {
+      let cdp = first;
       while (next < total) {
         const i = next++;
-        await capture(cdp, (f0 + i) / FPS, path.join(dir, `${String(i).padStart(5, '0')}.jpg`));
+        const file = path.join(dir, `${String(i).padStart(5, '0')}.jpg`);
+        for (let attempt = 1; ; attempt++) {
+          try { await capture(cdp, (f0 + i) / FPS, file); break; } catch (e) {
+            // pagina s-a blocat: o închidem, deschidem alta și refacem cadrul (determinist, deci identic)
+            if (attempt >= 3) throw e;
+            console.warn(`  cadrul ${i} (${c.id}): ${e.message} → reîncerc pe o pagină nouă`);
+            try { cdp.close(); } catch {}
+            cdp = await openPage(port, SCALE);
+          }
+        }
       }
+      cdp.close();
     }));
-    pages.forEach(p => p.close());
   } finally { proc.kill(); }
   fs.mkdirSync(path.join(OUT, 'chapters' + TAG), { recursive: true });
   ff(['-framerate', String(FPS), '-i', path.join(dir, '%05d.jpg'),
@@ -92,7 +103,8 @@ async function main() {
   const one = opt('chapter');
   if (!opt('assemble')) {
     if (!one) { console.log('Sunet…'); spawnSync('node', [path.join(__dirname, 'audio.js')], { stdio: 'inherit' }); }
-    const todo = one ? list.filter(c => c.id === one) : list;
+    const fromId = opt('from-chapter');
+    const todo = one ? list.filter(c => c.id === one) : fromId ? list.slice(list.findIndex(c => c.id === fromId)) : list;
     if (one && !todo.length) throw new Error('Capitol necunoscut: ' + one + ' (sunt: ' + list.map(c => c.id).join(', ') + ')');
     console.log(`Randez ${todo.length} capitol(e)${SCALE !== 1 ? ' la scara ' + SCALE : ''}…`);
     for (const c of todo) await renderChapter(c, SCALE === 1 ? 4 : 2);

@@ -20,13 +20,13 @@ function ff(a, label) {
 const ZONES = [
   { crop: [520, 935, 1140, 60], w: 658, x: 211, y: 640, on: 'not(between(t,0,10)+between(t,46,56)+between(t,58.9,61)+between(t,62.5,67.4)+between(t,106,122))' },
   { crop: [520, 935, 1220, 60], w: 658, x: 211, y: 640, on: 'between(t,46,56)' },
-  { crop: [1500, 880, 210, 120], w: 1080, x: 0, y: 760, on: 'between(t,0,10)' },
-  { crop: [1100, 520, 120, 400], w: 1080, x: 0, y: 740, on: 'between(t,58.9,61)' },
+  { crop: [1500, 880, 210, 120], w: 1080, x: 0, y: 600, on: 'between(t,0,10)' },
+  { crop: [1250, 520, 60, 400], w: 1080, x: 0, y: 740, on: 'between(t,58.9,61)' },
   { crop: [680, 680, 130, 320], w: 1000, x: 40, y: 690, on: 'between(t,62.5,67.4)' },
   { crop: [1800, 690, 60, 300], w: 1080, x: 0, y: 820, on: 'between(t,106,108.8)' },
   { crop: [1200, 860, 680, 130], w: 1080, x: 0, y: 760, on: 'between(t,108.8,114.4)' },
   { crop: [1800, 640, 90, 300], w: 1080, x: 0, y: 820, on: 'between(t,114.4,116)' },
-  { crop: [1400, 860, 260, 130], w: 1080, x: 0, y: 720, on: 'between(t,116,122)' },
+  { crop: [1400, 860, 260, 130], w: 1080, x: 0, y: 560, on: 'between(t,116,122)' },
 ];
 
 function vertical() {
@@ -39,7 +39,8 @@ function vertical() {
     f += `[z${i}]crop=${w}:${h}:${x}:${y},scale=${z.w}:-2[zz${i}];`;
   });
   let cur = 'bg';
-  f += `[${cur}][top]overlay=0:90[o_top];`;
+  // titlul capitolului sus, dar nu în hook și în final (acolo zona centrală conține deja totul)
+  f += `[${cur}][top]overlay=0:90:enable='not(between(t,0,10)+between(t,116,122))'[o_top];`;
   cur = 'o_top';
   ZONES.forEach((z, i) => {
     f += `[${cur}][zz${i}]overlay=${z.x}:${z.y}:enable='${z.on}'[o${i}];`;
@@ -47,7 +48,7 @@ function vertical() {
   });
   // subtitrările burned-in din 16:9 sunt prea mici aici: le randăm din .srt, mari, jos
   const srt = 'out/subtitrari/FlyQ-ro.srt';
-  const style = "FontName=Bricolage Grotesque,FontSize=11,PrimaryColour=&H002A170F,BackColour=&H40FFFFFF,BorderStyle=3,Outline=6,Shadow=0,MarginV=34,MarginL=40,MarginR=40,WrapStyle=0";
+  const style = "FontName=Bricolage Grotesque,FontSize=11,PrimaryColour=&H002A170F,OutlineColour=&H24FFFFFF,BackColour=&HFF000000,BorderStyle=3,Outline=7,Shadow=0,MarginV=34,MarginL=40,MarginR=40,WrapStyle=0";
   f += `[${cur}]subtitles=${srt}:fontsdir=assets/fonts:force_style='${style}'[v]`;
   const dst = path.join(OUT, 'FlyQ-tur-complet-vertical.mp4');
   ff(['-i', SRC, '-filter_complex', f, '-map', '[v]', '-map', '0:a', '-c:v', 'libx264', '-crf', '19', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', dst], 'vertical');

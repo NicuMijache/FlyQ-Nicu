@@ -46,20 +46,26 @@ class CDP {
       }
     };
   }
-  send(method, params = {}) {
+  // Cu timeout: rar, o pagină headless nu mai răspunde la o captură; atunci apelantul redeschide pagina
+  send(method, params = {}, timeoutMs = 30000) {
     const id = ++this.id;
     this.ws.send(JSON.stringify({ id, method, params }));
-    return new Promise((res, rej) => this.pending.set(id, { res, rej }));
+    return new Promise((res, rej) => {
+      const timer = setTimeout(() => { this.pending.delete(id); rej(new Error(`timeout CDP: ${method}`)); }, timeoutMs);
+      this.pending.set(id, { res: v => { clearTimeout(timer); res(v); }, rej: e => { clearTimeout(timer); rej(e); } });
+    });
   }
   close() { this.ws.close(); }
 }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+let launches = 0;
 async function launch() {
   const exe = CHROME_PATHS.find(p => fs.existsSync(p));
   if (!exe) throw new Error('Nu găsesc Chrome sau Edge. Setează CHROME=calea\\chrome.exe');
-  const port = 9300 + (process.pid % 400);
+  // port nou la fiecare pornire: o instanță abia oprită poate ține încă portul vechi
+  const port = 9300 + ((process.pid * 7 + launches++ * 53) % 600);
   const udd = fs.mkdtempSync(path.join(os.tmpdir(), 'flyq-chrome-'));
   const proc = spawn(exe, [
     '--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${udd}`,
@@ -81,11 +87,16 @@ async function openPage(port, scale) {
   await cdp.send('Page.enable');
   await cdp.send('Runtime.enable');
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: scale, mobile: false });
+  // în fundal, Chrome amână img.decode(): pagina vine în prim-plan cât se încarcă
+  await cdp.send('Page.bringToFront');
   await cdp.send('Page.navigate', { url: PAGE });
   for (let i = 0; i < 600; i++) {
-    const r = await cdp.send('Runtime.evaluate', { expression: 'window.__ready === true', returnByValue: true });
+    const r = await cdp.send('Runtime.evaluate', { expression: 'window.__ready === true', returnByValue: true }, 60000);
     if (r.result.value) break;
-    if (i === 599) throw new Error('Pagina nu a devenit gata (__ready)');
+    if (i === 599) {
+      const s = await cdp.send('Runtime.evaluate', { expression: 'JSON.stringify({ rs: document.readyState, errors: window.__errors, imgs: [...document.images].filter(i => !i.complete).length })', returnByValue: true });
+      throw new Error('Pagina nu a devenit gata (__ready): ' + s.result.value);
+    }
     await sleep(50);
   }
   const errs = await cdp.send('Runtime.evaluate', { expression: 'window.__errors || []', returnByValue: true });
