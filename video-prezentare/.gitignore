@@ -1,0 +1,9 @@
+out/
+tools/
+*.mp4
+*.webm
+*.wav
+!assets/audio/sfx/*.wav
+# capturile brute (PNG de pe emulator) și înregistrările: se refac cu render/adb.js; în git rămân cele pregătite (assets/web, assets/globe)
+assets/screens/
+assets/rec/

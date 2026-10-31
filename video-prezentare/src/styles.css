@@ -1,0 +1,69 @@
+/* Fonturi locale (licențe OFL în assets/fonts) */
+@font-face { font-family: 'Shoulders'; src: url('../assets/fonts/BigShoulders-Bold.ttf'); font-weight: 700; }
+@font-face { font-family: 'Serif'; src: url('../assets/fonts/InstrumentSerif-Italic.ttf'); font-style: italic; }
+@font-face { font-family: 'Hand'; src: url('../assets/fonts/NothingYouCouldDo-Regular.ttf'); }
+@font-face { font-family: 'Brico'; src: url('../assets/fonts/BricolageGrotesque-Regular.ttf'); font-weight: 400; }
+@font-face { font-family: 'Brico'; src: url('../assets/fonts/BricolageGrotesque-Bold.ttf'); font-weight: 700; }
+@font-face { font-family: 'Mono'; src: url('../assets/fonts/JetBrainsMono-Regular.ttf'); }
+
+/* Paleta din AirportApp/src/theme/tokens.ts + hârtia caietului */
+:root {
+  --paper: #F6F1E7;
+  --ink: #1B2F8F;        /* brandDeep */
+  --ink-dark: #0B1430;   /* brandInk */
+  --pencil: #94A3B8;     /* text3 */
+  --accent: #2E5BFF;
+  --indigo: #6366F1;
+  --violet: #8B5CF6;
+  --text: #0F172A;
+  --text2: #334155;
+  --muted: #56657D;
+  --peach: #FFDCD2;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); }
+body { font-family: 'Brico', sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
+
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); }
+#camera { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.layer { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+#paper { background: var(--paper); }
+#sky, #scenes { pointer-events: none; }
+#grain { pointer-events: none; }
+#grain > div { background-repeat: repeat; }
+#vignette { background: radial-gradient(ellipse 75% 70% at 50% 48%, transparent 62%, rgba(27, 47, 143, .10) 100%); pointer-events: none; }
+
+.scene { position: absolute; inset: 0; }
+.scene svg.full { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: visible; }
+.abs { position: absolute; }
+
+/* Tipografie */
+.punch { font-family: 'Shoulders'; font-weight: 700; text-transform: uppercase; line-height: .86; color: var(--ink); letter-spacing: -.5px; }
+.whisper { font-family: 'Serif'; font-style: italic; font-weight: 400; color: var(--accent); }
+.hand { font-family: 'Hand'; color: var(--ink); white-space: nowrap; line-height: 1.1; -webkit-text-stroke: 1.1px currentColor; paint-order: stroke fill; }
+.meta { font-family: 'Mono'; color: var(--muted); }
+/* ș/ț lipsesc din fontul de mână: „s/t” + virgulă desenată (sketch.js → fixRo) */
+.cb { position: relative; display: inline-block; }
+.cb::after { content: ''; position: absolute; left: 36%; bottom: -.2em; width: .11em; height: .19em; border-radius: 0 0 60% 60%; background: currentColor; transform: rotate(16deg); }
+
+/* Sticla: aceeași rețetă ca Glass.tsx (alb 50–64 %, contur luminos sus-stânga, umbră albastră) */
+.glass {
+  position: absolute;
+  background: linear-gradient(135deg, rgba(255,255,255,.72) 0%, rgba(255,255,255,.56) 45%, rgba(255,255,255,.50) 100%);
+  border: 2px solid rgba(255,255,255,.92);
+  border-right-color: rgba(255,255,255,.38);
+  border-bottom-color: rgba(255,255,255,.38);
+  box-shadow: 0 24px 60px rgba(46, 91, 255, .16), inset 0 1px 0 rgba(255,255,255,.9);
+  border-radius: 40px;
+  overflow: hidden;
+}
+.glass::before {
+  content: ''; position: absolute; left: -10%; top: -40%; width: 70%; height: 90%;
+  background: radial-gradient(ellipse at 30% 40%, rgba(255,255,255,.55), rgba(255,255,255,0) 65%);
+  pointer-events: none;
+}
+
+/* Previzualizare (doar cu ?play sau ?hud) */
+#hud { position: fixed; left: 16px; right: 16px; bottom: 12px; display: flex; gap: 12px; align-items: center; font: 14px 'Mono'; color: var(--ink); background: rgba(255,255,255,.8); padding: 8px 14px; border-radius: 12px; z-index: 99; }
+#hud input { flex: 1; }

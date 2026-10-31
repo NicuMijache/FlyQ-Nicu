@@ -1,0 +1,12 @@
+{
+  "name": "flyq-video-prezentare",
+  "private": true,
+  "description": "Videoclipul de prezentare FlyQ: pagină HTML + GSAP, randată cadru cu cadru prin Chrome (CDP) și ffmpeg",
+  "scripts": {
+    "preview": "node render/serve.js",
+    "teaser": "node render/render.js --teaser",
+    "render": "node render/render.js",
+    "render:4k": "node render/render.js --scale 2 --name full-4k",
+    "stills": "node render/render.js --stills 0,2.4,4.6,6.2,9.8 && node render/sheet.js"
+  }
+}

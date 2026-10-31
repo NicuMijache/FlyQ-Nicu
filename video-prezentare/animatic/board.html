@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>FlyQ — animatic</title>
+<style>
+  @font-face { font-family: 'Shoulders'; src: url('../assets/fonts/BigShoulders-Bold.ttf'); font-weight: 700; }
+  @font-face { font-family: 'Serif'; src: url('../assets/fonts/InstrumentSerif-Italic.ttf'); font-style: italic; }
+  @font-face { font-family: 'Hand'; src: url('../assets/fonts/NothingYouCouldDo-Regular.ttf'); }
+  @font-face { font-family: 'Brico'; src: url('../assets/fonts/BricolageGrotesque-Bold.ttf'); font-weight: 700; }
+  @font-face { font-family: 'Brico'; src: url('../assets/fonts/BricolageGrotesque-Regular.ttf'); font-weight: 400; }
+  @font-face { font-family: 'Mono'; src: url('../assets/fonts/JetBrainsMono-Regular.ttf'); }
+
+  :root {
+    --paper: #F6F1E7; --paper2: #EFE8DA; --ink: #1B2F8F; --pencil: #94A3B8; --accent: #2E5BFF;
+    --indigo: #6366F1; --violet: #8B5CF6; --text: #0F172A; --muted: #56657D; --peach: #FFDCD2;
+    --skyTop: #AFC6FF; --skyMid: #C9D6FF; --lav: #E4D9FF;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1920px; background: var(--paper); color: var(--text); font-family: 'Brico', sans-serif; padding: 56px 64px 64px; position: relative; }
+  body::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5; filter: url(#grain); background: var(--paper); mix-blend-mode: multiply; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 36px; position: relative; }
+  h1 { font-family: 'Shoulders'; font-size: 96px; line-height: .9; color: var(--ink); letter-spacing: -1px; text-transform: uppercase; }
+  h1 em { font-family: 'Serif'; font-style: italic; text-transform: none; font-weight: 400; color: var(--accent); letter-spacing: 0; }
+  .meta { font-family: 'Mono'; font-size: 15px; color: var(--muted); text-align: right; line-height: 1.6; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px 30px; position: relative; }
+  .panel { position: relative; }
+  .frame { position: relative; aspect-ratio: 16/9; border-radius: 6px; overflow: hidden; background: var(--paper2); }
+  .frame::after { content: ''; position: absolute; inset: 0; border: 2.5px solid var(--ink); border-radius: 6px; filter: url(#rough); pointer-events: none; }
+  .frame svg.sk { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cap { display: flex; gap: 14px; align-items: baseline; margin-top: 12px; }
+  .tc { font-family: 'Mono'; font-size: 14px; color: var(--accent); white-space: nowrap; }
+  .ttl { font-family: 'Shoulders'; font-size: 30px; text-transform: uppercase; color: var(--ink); line-height: 1; }
+  .vo { font-family: 'Serif'; font-style: italic; font-size: 21px; line-height: 1.25; color: var(--text2, #334155); margin-top: 6px; }
+  .hand { font-family: 'Hand'; color: var(--ink); position: absolute; font-size: 22px; line-height: 1; white-space: nowrap; }
+  .cb { position: relative; display: inline-block; }
+  .cb::after { content: ''; position: absolute; left: 38%; bottom: -.22em; width: .12em; height: .2em; border-radius: 0 0 50% 50%; background: currentColor; transform: rotate(18deg); }
+  .phone { position: absolute; border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 10px 30px rgba(46,91,255,.18); }
+  .phone::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--ink); border-radius: 22px; filter: url(#rough); }
+  .phone img { width: 100%; display: block; }
+  .phone.crop img { margin-top: -6%; }
+  .big { font-family: 'Shoulders'; color: var(--ink); position: absolute; text-transform: uppercase; line-height: .9; }
+  .stamp { position: absolute; font-family: 'Shoulders'; text-transform: uppercase; color: #D93636; border: 3px solid #D93636; padding: 4px 12px; border-radius: 6px; transform: rotate(-9deg); font-size: 26px; opacity: .85; filter: url(#rough); background: rgba(253,227,227,.5); }
+  .sky { position: absolute; inset: 0; background: linear-gradient(180deg, var(--skyTop) 0%, var(--skyMid) 40%, var(--lav) 72%, var(--peach) 100%); }
+  .glass { position: absolute; background: rgba(255,255,255,.58); border: 1.5px solid rgba(255,255,255,.92); border-right-color: rgba(255,255,255,.35); border-bottom-color: rgba(255,255,255,.35); border-radius: 18px; box-shadow: 0 8px 24px rgba(46,91,255,.14); }
+  .legend { margin-top: 40px; display: flex; gap: 36px; font-family: 'Mono'; font-size: 15px; color: var(--muted); }
+  .legend b { color: var(--ink); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" /><feDisplacementMap in="SourceGraphic" scale="3" /></filter>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" /><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .5  0 0 0 0 .42  0 0 0 .22 0" /></filter>
+  <symbol id="logoQ" viewBox="200 30 160 150">
+    <circle cx="270" cy="92" r="56" fill="none" stroke="currentColor" stroke-width="14"/>
+    <path d="M22 0C22-2 20-3 17-3H5L-6-18H-11L-4-3H-14L-18-9H-22L-19 0L-22 9H-18L-14 3H-4L-11 18H-6L5 3H17C20 3 22 2 22 0Z" fill="#3368FF" transform="translate(290 72) rotate(-22) scale(.9)"/>
+    <path d="M310 132L344 166" stroke="currentColor" stroke-width="15" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="plane" viewBox="-24 -20 48 40"><path d="M22 0C22-2 20-3 17-3H5L-6-18H-11L-4-3H-14L-18-9H-22L-19 0L-22 9H-18L-14 3H-4L-11 18H-6L5 3H17C20 3 22 2 22 0Z" fill="currentColor"/></symbol>
+</svg>
+
+<header>
+  <h1>FlyQ · de la schiță <em>la sticlă</em></h1>
+  <div class="meta">ANIMATIC · 9 capitole · 120,0 s + 2 s end card<br>1920×1080 · 30 fps · 120 BPM (o măsură = 2 s)<br>„Tot drumul tău, într-un singur loc. Și fără semnal.”</div>
+</header>
+
+<div class="grid">
+
+  <!-- 0 Hook -->
+  <div class="panel">
+    <div class="frame">
+      <svg class="sk" viewBox="0 0 600 338" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <g filter="url(#rough)" stroke="#1B2F8F">
+          <circle cx="150" cy="170" r="88" stroke-width="3.5"/>
+          <circle cx="150" cy="170" r="80" stroke-width="1.2" stroke="#94A3B8"/>
+          <path d="M150 170 L150 108 M150 170 L196 196" stroke-width="4"/>
+          <path d="M150 88v10M150 242v10M68 170h10M222 170h10" stroke-width="3"/>
+          <path d="M250 130 C 300 90, 330 210, 380 150 S 450 90, 470 170 C 480 230, 380 250, 400 190 S 520 160, 500 230" stroke="#94A3B8" stroke-width="2"/>
+          <path d="M330 180 c 40 -60, 90 40, 60 60 s -80 -30, -30 -70 s 90 10, 60 50" stroke-width="2.4"/>
+        </g>
+        <path d="M480 255 l 30 20 m -8 -18 l 8 18 l -20 2" stroke="#2E5BFF" stroke-width="2.5" filter="url(#rough)"/>
+      </svg>
+      <div class="hand" style="left:262px;top:52px;transform:rotate(-6deg)">Poarta?</div>
+      <div class="hand" style="left:400px;top:70px;transform:rotate(5deg)">Securitate?</div>
+      <div class="hand" style="left:270px;top:262px;transform:rotate(-3deg)">Bagaj?</div>
+      <div class="hand" style="left:420px;top:282px;font-size:20px">Cât mai am?</div>
+      <svg style="position:absolute;right:24px;top:150px;width:100px;height:92px;color:#1B2F8F"><use href="#logoQ"/></svg>
+      <div class="big" style="left:40px;top:22px;font-size:40px">Aeroportul.</div>
+    </div>
+    <div class="cap"><span class="tc">0:00–0:10</span><span class="ttl">0 · Hook + pornire</span></div>
+    <div class="vo">„Aeroportul. Ceasul merge mai repede decât tine… FlyQ pune totul într-un singur loc.” — ghemul de întrebări devine lupa „Q”, apoi pornirea reală și 3 loadere.</div>
+  </div>
+
+  <!-- 1 Bilet -->
+  <div class="panel">
+    <div class="frame">
+      <svg class="sk" viewBox="0 0 600 338" fill="none" stroke-linecap="round">
+        <g filter="url(#rough)" stroke="#1B2F8F" stroke-width="3">
+          <rect x="44" y="34" width="150" height="290" rx="26"/>
+          <path d="M80 92h80M80 140h80M80 188h80" stroke="#94A3B8" stroke-width="2"/>
+          <rect x="70" y="80" width="98" height="30" rx="10" stroke-width="2"/>
+          <rect x="70" y="128" width="98" height="30" rx="10" stroke-width="2"/>
+          <rect x="70" y="176" width="98" height="30" rx="10" stroke-width="2"/>
+          <path d="M330 112 h 240 v 50 a 14 14 0 0 0 0 28 v 90 h -240 v -90 a 14 14 0 0 0 0 -28 Z"/>
+          <path d="M344 176 h 212" stroke-dasharray="3 9" stroke-width="2.5"/>
+        </g>
+        <g stroke="#0F172A" stroke-width="2.4" transform="translate(70 0) scale(.86 1)" style="transform-origin:290px 0">
+          <path d="M290 212v44M296 212v44M305 212v44M310 212v44M318 212v44M327 212v44M331 212v44M340 212v44M348 212v44M352 212v44M361 212v44M370 212v44M374 212v44M383 212v44M390 212v44M398 212v44M405 212v44M411 212v44M420 212v44M428 212v44M432 212v44M441 212v44M450 212v44M455 212v44M463 212v44M470 212v44M478 212v44M486 212v44"/>
+        </g>
+        <path d="M350 234 h 200" stroke="#2E5BFF" stroke-width="3" opacity=".8"/>
+        <text x="350" y="150" font-family="Shoulders" font-size="38" fill="#1B2F8F">CRA → LTN</text>
+      </svg>
+      <div class="hand" style="left:200px;top:80px;font-size:15px">← Scanează</div>
+      <div class="hand" style="left:200px;top:130px;font-size:15px">← Lipește codul</div>
+      <div class="hand" style="left:200px;top:178px;font-size:15px">← Bilet demo</div>
+      <div class="hand" style="left:380px;top:56px;transform:rotate(-4deg)">ca în Wallet ✓</div>
+      <div class="hand" style="left:372px;top:292px;font-size:18px;color:#2E5BFF">Cod valid · IATA 792</div>
+    </div>
+    <div class="cap"><span class="tc">0:10–0:28</span><span class="ttl">1 · Adaugi biletul</span></div>
+    <div class="vo">Scan (lanternă, „Cod găsit”) → BCBP cu eroare și „Cod valid” → loader → biletul desenat se perforează și devine boarding pass-ul real → pastila de sus.</div>
+  </div>
+
+  <!-- 2 Calatorie -->
+  <div class="panel">
+    <div class="frame">
+      <svg class="sk" viewBox="0 0 600 338" fill="none" stroke-linecap="round">
+        <g filter="url(#rough)">
+          <path d="M60 60 V 290" stroke="#0E9F6E" stroke-width="3"/>
+          <path d="M60 172 V 290" stroke="#94A3B8" stroke-width="3" stroke-dasharray="4 10"/>
+          <circle cx="60" cy="60" r="14" fill="#0E9F6E"/><path d="M53 60l5 5 9-10" stroke="#fff" stroke-width="3"/>
+          <circle cx="60" cy="112" r="14" stroke="#94A3B8" stroke-width="2.5" stroke-dasharray="3 5"/>
+          <circle cx="60" cy="164" r="14" fill="#2E5BFF"/><circle cx="60" cy="164" r="24" stroke="#2E5BFF" stroke-width="2" opacity=".5"/><circle cx="60" cy="164" r="33" stroke="#2E5BFF" stroke-width="1.3" opacity=".25"/>
+          <circle cx="60" cy="226" r="11" stroke="#94A3B8" stroke-width="2.5"/>
+          <circle cx="60" cy="284" r="11" stroke="#94A3B8" stroke-width="2.5"/>
+        </g>
+      </svg>
+      <div class="hand" style="left:92px;top:48px">Ajungi la aeroport</div>
+      <div class="hand" style="left:92px;top:100px;color:#56657D">Check-in · Sărit</div>
+      <div class="hand" style="left:100px;top:152px;color:#2E5BFF;font-size:21px"><span class="cb">S</span>ecuritate · acum ~10 min</div>
+      <div class="hand" style="left:92px;top:214px;color:#56657D">Pa<span class="cb">s</span>apoarte</div>
+      <div class="hand" style="left:92px;top:272px;color:#56657D">Poarta 3 → Îmbarcare</div>
+      <div class="phone crop" style="right:28px;top:22px;width:150px;height:300px"><img src="../assets/screens/ref-journey.png"></div>
+    </div>
+    <div class="cap"><span class="tc">0:28–0:46</span><span class="ttl">2 · Călătorie</span></div>
+    <div class="vo">„1 h 34 min” se așază, cronologia se trasează nod cu nod, inelul pulsează pe Securitate; Pregătește; „Gata, am trecut”, „Grăbește-te”, starea goală.</div>
+  </div>
+
+  <!-- 3 Harta -->
+  <div class="panel">
+    <div class="frame">
+      <svg class="sk" viewBox="0 0 600 338" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <g filter="url(#rough)" stroke="#94A3B8" stroke-width="2">
+          <rect x="30" y="40" width="370" height="260" rx="10"/>
+          <path d="M30 140h120v160M150 40v60M260 40v100h140M260 200h140M320 200v100"/>
+          <path d="M60 70l12 12m0-12l-12 12M190 70h40M190 80h40" />
+          <rect x="280" y="226" width="26" height="40" rx="3"/>
+        </g>
+        <g fill="#94A3B8" opacity=".6"><circle cx="90" cy="250" r="3"/><circle cx="120" cy="230" r="3"/><circle cx="90" cy="200" r="3"/><circle cx="200" cy="170" r="3"/><circle cx="230" cy="120" r="3"/><circle cx="330" cy="170" r="3"/></g>
+        <path d="M70 270 C 110 270, 120 180, 200 170 S 300 170, 330 170 L 360 110" stroke="#2E5BFF" stroke-width="5" filter="url(#rough)"/>
+        <circle cx="70" cy="270" r="9" fill="#2E5BFF" stroke="#fff" stroke-width="3"/>
+        <circle cx="360" cy="110" r="8" fill="#8B5CF6"/>
+      </svg>
+      <div class="hand" style="left:46px;top:12px">A* · pas cu pas</div>
+      <div class="hand" style="left:200px;top:134px;font-size:17px;color:#2E5BFF">„În 49 m, la stânga”</div>
+      <div class="hand" style="left:282px;top:272px;font-size:16px">lift ↑ etaj 1</div>
+      <div class="stamp" style="left:140px;top:206px;font-size:20px;line-height:1.05;text-align:center">în curând<br><span style="font-size:14px">plan desenat · filtre · 2.5D</span></div>
+      <div class="phone crop" style="right:28px;top:22px;width:150px;height:300px"><img src="../assets/screens/ref-map.png" style="margin-top:-90%"></div>
+    </div>
+    <div class="cap"><span class="tc">0:46–0:56</span><span class="ttl">3 · Hartă și navigație</span></div>
+    <div class="vo">Ruta, instrucțiunile, foaia de jos, etajul și „recalculez…” sunt reale; planul desenat, filtrele și 2.5D poartă ștampila „în curând”.</div>
+  </div>
+
+  <!-- 4 Offline -->
+  <div class="panel">
+    <div class="frame">
+      <div class="sky"></div>
+      <svg class="sk" viewBox="0 0 600 338" fill="none" stroke-linecap="round">
+        <g filter="url(#rough)" stroke="#1B2F8F" stroke-width="3.5">
+          <path d="M44 120v-14M64 120v-28M84 120v-42M104 120v-56"/>
+          <path d="M34 54 L 118 130 M118 54 L 34 130" stroke="#D93636" stroke-width="4"/>
+        </g>
+        <g transform="translate(395 172)">
+          <circle r="128" fill="#9DBDF5" opacity=".55"/>
+          <circle r="128" stroke="#fff" stroke-width="6" opacity=".9"/>
+          <path d="M-120 20 C -60 -40, 20 -60, 110 -20" stroke="url(#rt)" stroke-width="6"/>
+          <ellipse rx="128" ry="44" stroke="#fff" opacity=".45" stroke-width="1.5"/>
+          <ellipse rx="54" ry="128" stroke="#fff" opacity=".45" stroke-width="1.5"/>
+        </g>
+        <defs><linearGradient id="rt" x1="0" x2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#2E5BFF"/></linearGradient></defs>
+      </svg>
+      <svg style="position:absolute;left:428px;top:104px;width:34px;height:28px;color:#2E5BFF;transform:rotate(-24deg)"><use href="#plane"/></svg>
+      <div class="big" style="left:32px;top:156px;font-size:58px">Fără<br>semnal.</div>
+      <div class="hand" style="left:36px;top:290px;font-family:Serif;font-style:italic;font-size:26px">FlyQ nu.</div>
+      <div class="glass" style="left:300px;top:250px;width:250px;height:60px;padding:8px 14px;font-size:13px;font-weight:700;color:#0F172A">ALTITUDINE 11 280 m · ETA 11:50<div style="margin-top:8px;height:6px;border-radius:9px;background:linear-gradient(90deg,#1B2F8F,#2E5BFF,#5B9BFF);width:62%"></div></div>
+    </div>
+    <div class="cap"><span class="tc">0:56–1:22</span><span class="ttl">4 · Zbor, offline — „wow”</span></div>
+    <div class="vo">O măsură de liniște, semnalul cade, „Sunt în avion” → hârtia devine cer, schița globului devine globul 3D real; telemetrie, GPS vs estimare, „Zbori deasupra”, aterizare.</div>
+  </div>
+
+  <!-- 5 Flo -->
+  <div class="panel">
+    <div class="frame">
+      <svg class="sk" viewBox="0 0 600 338" fill="none"><g filter="url(#rough)" stroke="#1B2F8F" stroke-width="2.5"><path d="M210 70 q 20 -30 50 -10" /></g></svg>
+      <div class="phone crop" style="left:30px;top:22px;width:150px;height:300px"><img src="../assets/screens/ref-assistant.png"></div>
+      <div style="position:absolute;left:220px;top:40px;display:flex;flex-wrap:wrap;gap:10px;width:350px">
+        <span class="glass" style="position:relative;padding:8px 14px;font-size:15px;transform:rotate(-3deg)">Ce loc am?</span>
+        <span class="glass" style="position:relative;padding:8px 14px;font-size:15px;transform:rotate(2deg)">Cât durează securitatea?</span>
+        <span class="glass" style="position:relative;padding:8px 14px;font-size:15px;transform:rotate(1deg)">Când aterizăm?</span>
+        <span class="glass" style="position:relative;padding:8px 14px;font-size:15px;transform:rotate(-2deg)">Ce înseamnă turbulența?</span>
+      </div>
+      <div style="position:absolute;right:30px;top:170px;padding:10px 16px;border-radius:18px 18px 4px 18px;color:#fff;font-size:16px;background:linear-gradient(90deg,#2E5BFF,#6366F1,#8B5CF6);box-shadow:0 6px 18px rgba(99,102,241,.35)">Pot folosi telefonul?</div>
+      <div class="glass" style="left:220px;top:226px;width:300px;padding:10px 14px;font-size:14px;line-height:1.3;border-radius:18px 18px 18px 4px">Da, în modul avion. Wi-Fi-ul de la bord poate fi pornit…</div>
+      <div class="hand" style="left:430px;top:300px">RO ⇄ EN</div>
+    </div>
+    <div class="cap"><span class="tc">1:22–1:34</span><span class="ttl">5 · Flo</span></div>
+    <div class="vo">„Offline · pe telefon”, întrebările sar ca abțibilduri, două răspunsuri, apoi RO ⌄ → EN live.</div>
+  </div>
+
+  <!-- 6 Profil -->
+  <div class="panel">
+    <div class="frame">
+      <div class="phone crop" style="left:30px;top:22px;width:150px;height:300px"><img src="../assets/screens/ref-profile.png"></div>
+      <div style="position:absolute;left:216px;top:34px;width:350px;height:200px;border-radius:14px;overflow:hidden">
+        <div class="sky"></div>
+        <div class="glass" style="left:18px;top:30px;width:150px;height:130px"></div>
+        <div style="position:absolute;left:182px;top:30px;width:150px;height:130px;border-radius:18px;background:#fff;border:1.5px solid #D3DCEE"></div>
+        <svg style="position:absolute;inset:0" viewBox="0 0 350 200"><path d="M175 6 V 194" stroke="#1B2F8F" stroke-width="3" stroke-linecap="round" filter="url(#rough)"/></svg>
+      </div>
+      <div class="hand" style="left:236px;top:244px">sticlă</div><div class="hand" style="left:420px;top:244px">opac</div>
+      <div class="glass" style="left:222px;top:282px;width:340px;padding:8px 12px;font-size:13px;font-weight:700">Ștergi toate datele? <span style="color:#2E5BFF;margin-left:14px">Anulează</span> <span style="color:#D93636;margin-left:8px">Șterge</span></div>
+    </div>
+    <div class="cap"><span class="tc">1:34–1:46</span><span class="ttl">6 · Profil și control</span></div>
+    <div class="vo">Limbă, bilete, la aterizare; „Reduce transparența” înainte/după; ceas +30 min, reia pornirea; dialogul de ștergere, v0.1.</div>
+  </div>
+
+  <!-- 7 Pentru toti -->
+  <div class="panel">
+    <div class="frame">
+      <div class="phone" style="left:26px;top:60px;width:70px;height:150px"><img src="../assets/screens/ref-journey.png"></div>
+      <div class="phone" style="left:106px;top:40px;width:86px;height:180px"><img src="../assets/screens/ref-journey.png"></div>
+      <div class="phone" style="left:202px;top:30px;width:200px;height:150px;border-radius:16px"><img src="../assets/screens/ref-journey.png" style="width:50%;float:right"><div style="position:absolute;left:0;top:0;bottom:0;width:22%;background:#FBFCFF;border-right:1px solid #D3DCEE"></div></div>
+      <div style="position:absolute;left:420px;top:26px;display:grid;grid-template-columns:repeat(3,48px);gap:8px">
+        <div class="glass" style="position:relative;height:84px;border-radius:10px"></div><div class="glass" style="position:relative;height:84px;border-radius:10px"></div><div class="glass" style="position:relative;height:84px;border-radius:10px"></div>
+        <div class="glass" style="position:relative;height:84px;border-radius:10px"></div><div class="glass" style="position:relative;height:84px;border-radius:10px"></div><div class="glass" style="position:relative;height:84px;border-radius:10px"></div>
+      </div>
+      <div class="hand" style="left:428px;top:212px;font-size:18px">lightning ×12 ✓</div>
+      <div class="hand" style="left:40px;top:226px">îngust → normal → tabletă</div>
+      <div style="position:absolute;left:30px;bottom:22px;display:flex;gap:8px;font-family:Mono;font-size:12px;color:#1B2F8F">
+        <span style="border:1.5px solid #1B2F8F;border-radius:99px;padding:3px 9px">React Native 0.88</span><span style="border:1.5px solid #1B2F8F;border-radius:99px;padding:3px 9px">Reanimated 4</span><span style="border:1.5px solid #1B2F8F;border-radius:99px;padding:3px 9px">TypeScript</span><span style="border:1.5px solid #1B2F8F;border-radius:99px;padding:3px 9px">offline-first</span>
+      </div>
+    </div>
+    <div class="cap"><span class="tc">1:46–1:56</span><span class="ttl">7 · Pe orice ecran</span></div>
+    <div class="vo">Responsive + RO ↔ EN, macro pe Liquid Glass, 2 grile de câte 6 microfuncții, tabloul cu 32 de bife.</div>
+  </div>
+
+  <!-- 8 Final -->
+  <div class="panel">
+    <div class="frame">
+      <div class="sky"></div>
+      <svg class="sk" viewBox="0 0 600 338" fill="none"><path d="M-10 250 C 150 210, 380 120, 620 70" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/><path d="M-10 258 C 150 218, 380 128, 620 78" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/></svg>
+      <svg style="position:absolute;left:180px;top:64px;width:240px;height:112px" viewBox="22 23 336 157">
+        <defs><linearGradient id="flow" gradientUnits="userSpaceOnUse" x1="20" y1="50" x2="350" y2="170"><stop offset="0" stop-color="#0B1430"/><stop offset=".4" stop-color="#1B2F8F"/><stop offset=".72" stop-color="#2E5BFF"/><stop offset="1" stop-color="#5B9BFF"/></linearGradient></defs>
+        <path d="M28.35 140V46.41H51.94V140ZM46.99 105.05V85.15H93.39V105.05ZM46.99 66.31V46.41H95.44V66.31Z M101.13 140V43.77H124.16V140Z M151.93 140.16 125.96 75.45H150.55L166.45 128.68H156.78L172.76 75.45H197.28L170.81 140.16ZM136.62 167.39 155.69 125.28 170.81 140.16 159.66 167.39Z" fill="url(#flow)"/>
+        <circle cx="270" cy="92" r="56" fill="none" stroke="url(#flow)" stroke-width="14"/>
+        <path d="M22 0C22-2 20-3 17-3H5L-6-18H-11L-4-3H-14L-18-9H-22L-19 0L-22 9H-18L-14 3H-4L-11 18H-6L5 3H17C20 3 22 2 22 0Z" fill="#3368FF" transform="translate(290 72) rotate(-22) scale(.9)"/>
+        <path d="M310 132L344 166" stroke="url(#flow)" stroke-width="15" stroke-linecap="round"/>
+      </svg>
+      <div style="position:absolute;left:0;right:0;top:200px;text-align:center;font-family:Serif;font-style:italic;font-size:30px;color:#0F172A">Tot drumul tău, într-un singur loc.</div>
+      <div style="position:absolute;left:0;right:0;top:244px;text-align:center;font-family:Shoulders;font-size:26px;letter-spacing:2px;text-transform:uppercase;color:#1B2F8F">Și fără semnal.</div>
+      <div style="position:absolute;left:0;right:0;bottom:16px;text-align:center;font-family:Mono;font-size:12px;color:#56657D">Craiova Hackathon V2.0 · [numele echipei]</div>
+    </div>
+    <div class="cap"><span class="tc">1:56–2:02</span><span class="ttl">8 · Final</span></div>
+    <div class="vo">„FlyQ. Zbori mai liniștit.” — caietul se închide, rămâne sticla FlyQ pe cerul în zori; 2 s end card fără voce.</div>
+  </div>
+
+</div>
+
+<div class="legend">
+  <span><b>Schiță</b> = gândirea (cerneală indigo, creion, hârtie crem)</span>
+  <span><b>Sticlă</b> = rezultatul (capturi reale Liquid Glass)</span>
+  <span><b>Ștampila roșie</b> = încă nu există în aplicație</span>
+</div>
+</body>
+</html>
